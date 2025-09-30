@@ -7,9 +7,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-radius: var(--border-radius-base);
+  border-radius: var(--border-radius-full);
   padding: 0 var(--spacing-4);
-  background: var(--color-gray-900);
+  background: var(--bg-layer-2);
   transition: 0.3s ease all;
   cursor: text;
 

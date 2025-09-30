@@ -9,7 +9,7 @@ import { SystemType, RoleType, RaceType, TraitType } from "@mod20/types";
  */
 export type SystemFormData = Pick<
   SystemType,
-  "name" | "introduction" | "mental" | "mentalName" | "mentalConditions" | "backgroundColorFamily" | "primaryColorFamily"
+  "name" | "introduction" | "mental" | "mentalName" | "mentalConditions" | "backgroundColorFamily" | "primaryColorFamily" | "headerFontFamily" | "bodyFontFamily"
 > & {
   backgroundImageId?: string | null;
   maxLevel: number; // Maximum character level (1-100)
@@ -124,6 +124,8 @@ export const createSystemFormData = (
   mentalConditions: system.mentalConditions || [],
   backgroundColorFamily: system.backgroundColorFamily || "gray",
   primaryColorFamily: system.primaryColorFamily || "blue",
+  headerFontFamily: system.headerFontFamily || "rubik",
+  bodyFontFamily: system.bodyFontFamily || "nunito-sans",
 });
 
 // =============================================================================

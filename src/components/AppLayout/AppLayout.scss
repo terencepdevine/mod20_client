@@ -1,9 +1,17 @@
 .app-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 1fr;
   grid-template-rows: auto 1fr;
   height: 100vh;
   overflow: hidden;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  gap: var(--spacing-6);
+  padding: 0 var(--spacing-6);
 }
 
 .header {
@@ -36,7 +44,7 @@
 .content {
   display: grid;
   grid-template-columns: 1fr 330px;
-  padding: var(--spacing-6);
+  // padding: var(--spacing-6);
   gap: var(--spacing-6);
 }
 

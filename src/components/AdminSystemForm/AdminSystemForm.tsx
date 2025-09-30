@@ -70,7 +70,13 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   );
 
   // Theme context for real-time color preview
-  const { setBackgroundColorFamily, setPrimaryColorFamily, setPreviewMode } = useTheme();
+  const {
+    setBackgroundColorFamily,
+    setPrimaryColorFamily,
+    setHeaderFontFamily,
+    setBodyFontFamily,
+    setPreviewMode
+  } = useTheme();
 
   // Separate state for real-time preview (independent of form)
   const [previewBackgroundColor, setPreviewBackgroundColor] = React.useState<string>(
@@ -78,6 +84,12 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   );
   const [previewPrimaryColor, setPreviewPrimaryColor] = React.useState<string>(
     system.primaryColorFamily || "blue"
+  );
+  const [previewHeaderFont, setPreviewHeaderFont] = React.useState<string>(
+    system.headerFontFamily || "rubik"
+  );
+  const [previewBodyFont, setPreviewBodyFont] = React.useState<string>(
+    system.bodyFontFamily || "nunito-sans"
   );
 
   // Apply the preview colors to theme
@@ -88,6 +100,14 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   React.useEffect(() => {
     setPrimaryColorFamily(previewPrimaryColor as any);
   }, [previewPrimaryColor, setPrimaryColorFamily]);
+
+  React.useEffect(() => {
+    setHeaderFontFamily(previewHeaderFont as any);
+  }, [previewHeaderFont, setHeaderFontFamily]);
+
+  React.useEffect(() => {
+    setBodyFontFamily(previewBodyFont as any);
+  }, [previewBodyFont, setBodyFontFamily]);
 
   // Handle form field changes for real-time preview
   const handleBackgroundColorChange = (value: string) => {
@@ -102,12 +122,26 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     setValue("primaryColorFamily", value);
   };
 
+  const handleHeaderFontChange = (value: string) => {
+    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
+    setPreviewHeaderFont(value);
+    setValue("headerFontFamily", value);
+  };
+
+  const handleBodyFontChange = (value: string) => {
+    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
+    setPreviewBodyFont(value);
+    setValue("bodyFontFamily", value);
+  };
+
   // Event handlers
   const handleFormSubmit: SubmitHandler<SystemFormData> = createProtectedSubmitHandler((data) => {
     onSubmit(data);
     // Keep preview mode enabled, but sync preview states with the submitted values
     setPreviewBackgroundColor(data.backgroundColorFamily || "gray");
     setPreviewPrimaryColor(data.primaryColorFamily || "blue");
+    setPreviewHeaderFont(data.headerFontFamily || "rubik");
+    setPreviewBodyFont(data.bodyFontFamily || "nunito-sans");
   });
 
   // Computed values
@@ -327,7 +361,6 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 <Select
                   label="Background Color Family"
                   placeholder="Select color family..."
-                  description="Choose the background color scheme for this system"
                   options={[
                     { value: "gray", label: "Gray" },
                     { value: "slate", label: "Slate" },
@@ -342,7 +375,6 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 <Select
                   label="Primary Color Family"
                   placeholder="Select color family..."
-                  description="Choose the primary color scheme for buttons, links, and accents"
                   options={[
                     { value: "blue", label: "Blue" },
                     { value: "indigo", label: "Indigo" },
@@ -357,6 +389,28 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                   ]}
                   {...register("primaryColorFamily", {
                     onChange: (e) => handlePrimaryColorChange(e.target.value)
+                  })}
+                />
+                <Select
+                  label="Header Font Family"
+                  placeholder="Select font family..."
+                  options={[
+                    { value: "rubik", label: "Rubik" },
+                    { value: "nunito-sans", label: "Nunito Sans" }
+                  ]}
+                  {...register("headerFontFamily", {
+                    onChange: (e) => handleHeaderFontChange(e.target.value)
+                  })}
+                />
+                <Select
+                  label="Body Font Family"
+                  placeholder="Select font family..."
+                  options={[
+                    { value: "rubik", label: "Rubik" },
+                    { value: "nunito-sans", label: "Nunito Sans" }
+                  ]}
+                  {...register("bodyFontFamily", {
+                    onChange: (e) => handleBodyFontChange(e.target.value)
                   })}
                 />
               </FormDetails>

@@ -18,8 +18,8 @@ const Header: React.FC = () => {
             <h1 className="logo__text">MOD20</h1>
           </Link>
           <NavMain />
-          <Search />
         </div>
+        <Search />
         <div className="header__secondary">
           <NavSocial />
           <NavUser />
