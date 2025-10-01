@@ -11,16 +11,28 @@ import AdminRaceNew from "../pages/admin/AdminRaceNew";
 import AdminTraits from "../pages/admin/AdminTraits";
 import AdminTrait from "../pages/admin/AdminTrait";
 import AdminTraitNew from "../pages/admin/AdminTraitNew";
+import AdminUsers from "../pages/admin/AdminUsers";
+import AdminUserNew from "../pages/admin/AdminUserNew";
+import AdminLogin from "../pages/admin/AdminLogin";
 import { systemLoader } from "../loaders/systemLoader";
 import { roleLoader } from "../loaders/roleLoader";
 import { raceLoader } from "../loaders/raceLoader";
 import { traitLoader } from "../loaders/traitLoader";
 import AdminLayout from "../components/AdminLayout/AdminLayout";
+import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
 const adminRoutes: RouteObject[] = [
   {
     path: "/admin",
-    element: <AdminLayout />,
+    element: <AdminLogin />,
+  },
+  {
+    path: "/admin",
+    element: (
+      <ProtectedRoute>
+        <AdminLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         path: "systems",
@@ -74,6 +86,14 @@ const adminRoutes: RouteObject[] = [
         path: "systems/:systemSlug/traits/:sectionSlug",
         element: <AdminTrait />,
         loader: traitLoader,
+      },
+      {
+        path: "users",
+        element: <AdminUsers />,
+      },
+      {
+        path: "users/new",
+        element: <AdminUserNew />,
       },
     ],
   },

@@ -1,5 +1,6 @@
 import { RaceType, RoleType, SystemType, SystemNavigationType, ImageType } from "@mod20/types";
 import { generateSlug } from "../utils/slugUtils";
+import { getAuthHeaders } from "../utils/fetchWithAuth";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
 
@@ -41,19 +42,17 @@ export async function createEditSystem(
   systemSlug?: string,
 ): Promise<SystemType> {
   let res: Response;
-  
+
   if (!systemSlug) {
     res = await fetch(`${API_URL}/systems/`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify(newSystem),
     });
   } else {
     res = await fetch(`${API_URL}/systems/${systemSlug}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(),
       body: JSON.stringify(newSystem),
     });
   }
@@ -72,7 +71,7 @@ export async function createEditSystem(
 export async function deleteSystem(systemSlug: string): Promise<void> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
   });
   
   if (!res.ok) {
@@ -166,7 +165,7 @@ export async function createRole(
 ): Promise<RoleType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
     body: JSON.stringify(roleData),
   });
   
@@ -189,18 +188,18 @@ export async function createRole(
 export async function updateRole(
   systemSlug: string,
   sectionSlug: string,
-  roleData: { 
-    name: string; 
-    introduction?: string; 
+  roleData: {
+    name: string;
+    introduction?: string;
     hp_dice?: string;
     primaryAbility?: string;
-    backgroundImageId?: string | null; 
-    images?: Array<{ imageId: string; orderby: number }> 
+    backgroundImageId?: string | null;
+    images?: Array<{ imageId: string; orderby: number }>
   }
 ): Promise<RoleType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
     body: JSON.stringify(roleData),
   });
   
@@ -219,7 +218,7 @@ export async function deleteRole(
 ): Promise<void> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
   });
   
   if (!res.ok) {
@@ -231,8 +230,8 @@ export async function deleteRole(
 export async function updateRace(
   systemSlug: string,
   sectionSlug: string,
-  raceData: { 
-    name: string; 
+  raceData: {
+    name: string;
     speedWalking?: number;
     speedFlying?: number;
     speedSwimming?: number;
@@ -241,14 +240,14 @@ export async function updateRace(
     age?: number;
     size?: string;
     languages?: string;
-    backgroundImageId?: string | null; 
+    backgroundImageId?: string | null;
     images?: Array<{ imageId: string; orderby: number }>;
     traits?: Array<{ trait: string; order?: number }>;
   }
 ): Promise<RaceType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/races/${sectionSlug}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
     body: JSON.stringify(raceData),
   });
   
@@ -267,7 +266,7 @@ export async function deleteRace(
 ): Promise<void> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/races/${sectionSlug}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
   });
   
   if (!res.ok) {
@@ -301,7 +300,7 @@ export async function createRace(
 
   const res = await fetch(`${API_URL}/systems/${systemSlug}/races`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
     body: JSON.stringify(raceDataWithSlug),
   });
   
@@ -364,8 +363,16 @@ export async function getImage(imageId: string): Promise<ImageType> {
 }
 
 export async function uploadImage(formData: FormData): Promise<ImageType> {
+  const token = localStorage.getItem("authToken");
+  const headers: HeadersInit = {};
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${API_URL}/images`, {
     method: "POST",
+    headers,
     body: formData,
   });
   
@@ -389,7 +396,7 @@ export async function uploadImage(formData: FormData): Promise<ImageType> {
 export async function updateImage(imageId: string, imageData: Partial<ImageType>): Promise<ImageType> {
   const res = await fetch(`${API_URL}/images/${imageId}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders(),
     body: JSON.stringify(imageData),
   });
   
@@ -402,6 +409,7 @@ export async function updateImage(imageId: string, imageData: Partial<ImageType>
 export async function deleteImage(imageId: string): Promise<void> {
   const res = await fetch(`${API_URL}/images/${imageId}`, {
     method: "DELETE",
+    headers: getAuthHeaders(),
   });
   
   if (!res.ok) throw Error(`Failed deleting image ${imageId}`);
