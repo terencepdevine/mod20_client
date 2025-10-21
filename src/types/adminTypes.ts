@@ -34,6 +34,11 @@ export type SystemFormData = Pick<
 export type RoleFormData = Pick<RoleType, "name" | "introduction"> & {
   hp_dice: string; // Form uses string, API expects number
   primaryAbility?: string; // Form uses ID string, API expects full object
+  characterSheets?: Array<{
+    name: string;
+    fileId: string;
+    orderby: number;
+  }>;
 };
 
 /**
@@ -43,7 +48,7 @@ export type RaceFormData = Pick<
   RaceType,
   | "name"
   | "introduction"
-  | "speedWalking" 
+  | "speedWalking"
   | "speedFlying"
   | "speedSwimming"
   | "speedClimbing"
@@ -55,6 +60,11 @@ export type RaceFormData = Pick<
   traits?: Array<{
     trait: string; // Trait ID
     order?: number;
+  }>;
+  characterSheets?: Array<{
+    name: string;
+    fileId: string;
+    orderby: number;
   }>;
 };
 
@@ -85,6 +95,7 @@ export const createRaceFormData = (race: RaceType): RaceFormData => ({
     trait: trait.id,
     order: trait.order ?? index,
   })) || [],
+  characterSheets: race.characterSheets || [],
 });
 
 /**
@@ -95,6 +106,7 @@ export const createRoleFormData = (role: RoleType): RoleFormData => ({
   introduction: role.introduction || "",
   hp_dice: role.hp_dice?.toString() || "",
   primaryAbility: role.primaryAbility?.id || "",
+  characterSheets: role.characterSheets || [],
 });
 
 /**

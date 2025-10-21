@@ -130,6 +130,14 @@ export async function getRole(
   return data.role;
 }
 
+export async function getRaces(systemSlug: string): Promise<unknown> {
+  const res = await fetch(`${API_URL}/systems/${systemSlug}/races`);
+  if (!res.ok) throw Error(`Failed getting Races for System #${systemSlug}`);
+
+  const { data }: { data: RaceType[] } = await res.json();
+  return data;
+}
+
 export async function getRace(
   systemSlug: string,
   sectionSlug: string,

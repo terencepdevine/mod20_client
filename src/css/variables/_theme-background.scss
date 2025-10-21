@@ -92,9 +92,10 @@
 /* Dynamic Background Color Themes - Dark Mode */
 [data-bg-family="gray"] {
   --bg-page: var(--color-gray-975);
+  --bg-layer-0: var(--color-gray-975);
   --bg-layer-1: var(--color-gray-925);
   --bg-layer-2: var(--color-gray-900);
-  --bg-layer-3: var(--color-gray-850);
+  --bg-layer-3: var(--color-gray-825);
   --bg-input-nested: var(--color-gray-800);
   --bg-sidebar: var(--bg-layer-1);
   --bg-sidebar-item: var(--color-gray-800);

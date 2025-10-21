@@ -1,14 +1,13 @@
+import { useParams } from "react-router-dom";
+import { RoleType } from "@mod20/types";
+import { useRole, useSystem } from "../../hooks/useProvider";
+import { useEntityImages } from "../../hooks/useImages";
 import { RoleProvider } from "../../provider/RoleProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import Hero from "../../components/Hero/Hero";
-import ImageGallery from "../../components/ImageGallery/ImageGallery";
-import { useRole, useSystem } from "../../hooks/useProvider";
-import { Link, useParams } from "react-router-dom";
-import { RoleType, ImageType } from "@mod20/types";
+import EntitySidebar from "../../components/EntitySidebar";
+import { BreadcrumbItem } from "../../components/Breadcrumbs/Breadcrumbs";
 import { joinWithComma } from "../../utils/joinWithComma";
-import { useQuery } from "@tanstack/react-query";
-import { getImages } from "../../services/apiSystem";
-import { getImageUrl } from "../../utils/imageUtils";
 import "./Role.scss";
 
 const Role: React.FC = () => {
@@ -31,12 +30,12 @@ const RoleContent: React.FC = () => {
   const { data: systemData } = useSystem();
   const role = data as RoleType;
 
-  // Query for media library images to resolve Image IDs
-  const { data: allImages = [] } = useQuery({
-    queryKey: ["images", systemData?.id],
-    queryFn: () => getImages(systemData?.id),
-    enabled: !!systemData?.id,
-  });
+  const {
+    galleryImageUrls,
+    backgroundImageUrl: roleBackgroundUrl,
+  } = useEntityImages(role);
+  const { backgroundImageUrl: systemBackgroundUrl } =
+    useEntityImages(systemData);
 
   if (isPending) return <h1>Loading...</h1>;
   if (isError && error !== null)
@@ -46,54 +45,33 @@ const RoleContent: React.FC = () => {
     return <div>Error: Role data is missing.</div>;
   }
 
-  // Helper function to find image by ID from media library
-  const findImageById = (imageId: string): ImageType | undefined => {
-    return allImages.find((img) => img.id === imageId);
-  };
+  const backgroundImageUrl = roleBackgroundUrl || systemBackgroundUrl;
 
-  // Helper function to get role gallery images
-  const getRoleImages = (): ImageType[] => {
-    if (!role?.images || !allImages.length) return [];
-    const orderedImages = role.images.sort((a, b) => a.orderby - b.orderby);
-    return orderedImages
-      .map((item) => findImageById(item.imageId))
-      .filter(Boolean) as ImageType[];
-  };
+  const breadcrumbs: BreadcrumbItem[] = [
+    {
+      label: systemData?.name || "System",
+      href: `/systems/${systemData?.slug}`,
+    },
+    {
+      label: "Roles",
+    },
+  ];
 
-  // Helper function to get background image
-  const getBackgroundImage = (): ImageType | null => {
-    if (!role?.backgroundImageId || !allImages.length) return null;
-    return findImageById(role.backgroundImageId) || null;
-  };
-
-
-  // Get background image URL for Hero component (role first, then system fallback)
-  const getBackgroundImageUrl = (): string | undefined => {
-    // First try role's background image
-    const roleBackgroundImage = getBackgroundImage();
-    if (roleBackgroundImage) {
-      return `${getImageUrl(roleBackgroundImage.filename, 'background')}?t=${Date.now()}`;
-    }
-    
-    // Fallback to system's background image
-    if (systemData?.backgroundImageId && allImages.length) {
-      const systemBackgroundImage = findImageById(systemData.backgroundImageId);
-      if (systemBackgroundImage) {
-        return `${getImageUrl(systemBackgroundImage.filename, 'background')}?t=${Date.now()}`;
-      }
-    }
-    
-    return undefined;
-  };
+  const navItems = [
+    { id: "hit-points", label: "Hit Points" },
+    { id: "proficiencies", label: "Proficiencies" },
+  ];
 
   return (
     <div className="content-wrap">
-      <Hero name={role.name} backgroundImage={getBackgroundImageUrl()} />
       <div className="content">
-        <div className="content__main wysiwyg">
+        <div className="content__main">
+          <Hero name={role.name} backgroundImage={backgroundImageUrl} breadcrumbs={breadcrumbs} />
+          <div className="wysiwyg">
 
           {role.introduction && (
             <div
+              id="introduction"
               className="text-lg"
               dangerouslySetInnerHTML={{ __html: role.introduction as string }}
             ></div>
@@ -166,41 +144,15 @@ const RoleContent: React.FC = () => {
               </p>
             )}
           </div>
-        </div>
-        <div className="content__sidebar">
-          {/* Featured Images Gallery */}
-          {(() => {
-            const roleImages = getRoleImages();
-            return (
-              roleImages.length > 0 && (
-                <ImageGallery
-                  images={roleImages.map(
-                    (img) => getImageUrl(img.filename, 'gallery')
-                  )}
-                  basePath=""
-                  alt={`${role.name} images`}
-                />
-              )
-            );
-          })()}
-          <div className="nav-page-wrap">
-            <nav className="nav-page">
-              <h4>On This Page</h4>
-              <ul className="nav-page__list">
-                <li className="nav-page__item">
-                  <Link to="#hit-points" className="nav-page__link">
-                    Hit Points
-                  </Link>
-                </li>
-                <li className="nav-page__item">
-                  <Link to="#proficiencies" className="nav-page__link">
-                    Proficiencies
-                  </Link>
-                </li>
-              </ul>
-            </nav>
           </div>
         </div>
+        <EntitySidebar
+          entityName={role.name}
+          galleryImageUrls={galleryImageUrls}
+          characterSheets={role.characterSheets}
+          category="roles"
+          navItems={navItems}
+        />
       </div>
     </div>
   );

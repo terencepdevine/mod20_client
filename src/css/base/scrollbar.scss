@@ -1,5 +1,5 @@
 *::-webkit-scrollbar {
-  width: var(--spacing-3);
+  width: var(--spacing-2);
 }
 
 *::-webkit-scrollbar-track {
@@ -7,7 +7,6 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  margin: 0 4px;
   background-color: var(--scrollbar-thumb);
-  /* border-radius: var(--border-radius-lg); */
+  border-radius: var(--border-radius-base);
 }

@@ -1,12 +1,9 @@
 import { useParams } from "react-router-dom";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
+import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
-import Loading from "../components/Loading/Loading";
-import { ArmorTaxonomyType, WeaponTaxonomyType, ImageType } from "@mod20/types";
-import { useQuery } from "@tanstack/react-query";
-import { getImages } from "../services/apiSystem";
-import { getImageUrl } from "../utils/imageUtils";
+import { ArmorTaxonomyType, WeaponTaxonomyType } from "@mod20/types";
 import { getAbilityAbbreviation } from "../utils/formUtils";
 
 const System: React.FC = () => {
@@ -25,15 +22,9 @@ const System: React.FC = () => {
 
 const SystemContent: React.FC = () => {
   const { data: system, isPending, isError, error } = useSystem();
+  const { backgroundImageUrl } = useEntityImages(system);
 
-  // Query for media library images to resolve Image IDs
-  const { data: allImages = [] } = useQuery({
-    queryKey: ["images", system?.id],
-    queryFn: () => getImages(system?.id),
-    enabled: !!system?.id,
-  });
-
-  if (isPending) return <Loading />;
+  if (isPending) return <h1>Loading...</h1>;
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -41,36 +32,21 @@ const SystemContent: React.FC = () => {
     return <div>Error: System is missing.</div>;
   }
 
-  // Helper function to find image by ID from media library
-  const findImageById = (imageId: string): ImageType | undefined => {
-    return allImages.find((img) => img.id === imageId);
-  };
-
-  // Get background image URL for Hero component
-  const getBackgroundImageUrl = (): string | undefined => {
-    if (system?.backgroundImageId && allImages.length) {
-      const systemBackgroundImage = findImageById(system.backgroundImageId);
-      if (systemBackgroundImage) {
-        return `${getImageUrl(systemBackgroundImage.filename, "background")}?t=${Date.now()}`;
-      }
-    }
-    return undefined;
-  };
-
   return (
     <div className="content-wrap">
-      <Hero
-        name={system.name}
-        backgroundImage={getBackgroundImageUrl()}
-      />
       <div className="content">
-        <div className="content__main wysiwyg">
-          {system.introduction && (
-            <div
-              className="text-lg"
-              dangerouslySetInnerHTML={{ __html: system.introduction }}
-            ></div>
-          )}
+        <div className="content__main">
+          <Hero
+            name={system.name}
+            backgroundImage={backgroundImageUrl}
+          />
+          <div className="wysiwyg">
+            {system.introduction && (
+              <div
+                className="text-lg"
+                dangerouslySetInnerHTML={{ __html: system.introduction }}
+              ></div>
+            )}
 
           {/* Abilities Section */}
           {system.abilities && system.abilities.length > 0 && (
@@ -186,34 +162,37 @@ const SystemContent: React.FC = () => {
               </div>
             </section>
           )}
+          </div>
         </div>
-        <aside className="content__sidebar">
-          <nav className="nav-page">
-            <h3 className="nav-page__title">On This Page</h3>
-            <ul className="nav-page__list">
-              {system.abilities && system.abilities.length > 0 && (
-                <li className="nav-page__item">
-                  <a href="#abilities">Abilities</a>
-                </li>
-              )}
-              {system.skills && system.skills.length > 0 && (
-                <li className="nav-page__item">
-                  <a href="#skills">Skills</a>
-                </li>
-              )}
-              {system.character.races && system.character.races.length > 0 && (
-                <li className="nav-page__item">
-                  <a href="#races">Races</a>
-                </li>
-              )}
-              {system.character.roles && system.character.roles.length > 0 && (
-                <li className="nav-page__item">
-                  <a href="#roles">Roles</a>
-                </li>
-              )}
-            </ul>
-          </nav>
-        </aside>
+        <div className="content__sidebar">
+          <div className="nav-page-wrap">
+            <nav className="nav-page">
+              <h4>On This Page</h4>
+              <ul className="nav-page__list">
+                {system.abilities && system.abilities.length > 0 && (
+                  <li className="nav-page__item">
+                    <a href="#abilities" className="nav-page__link">Abilities</a>
+                  </li>
+                )}
+                {system.skills && system.skills.length > 0 && (
+                  <li className="nav-page__item">
+                    <a href="#skills" className="nav-page__link">Skills</a>
+                  </li>
+                )}
+                {system.character.races && system.character.races.length > 0 && (
+                  <li className="nav-page__item">
+                    <a href="#races" className="nav-page__link">Races</a>
+                  </li>
+                )}
+                {system.character.roles && system.character.roles.length > 0 && (
+                  <li className="nav-page__item">
+                    <a href="#roles" className="nav-page__link">Roles</a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          </div>
+        </div>
       </div>
     </div>
   );

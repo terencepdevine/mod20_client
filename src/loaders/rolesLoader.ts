@@ -2,19 +2,19 @@ import { LoaderFunctionArgs } from "react-router-dom";
 import { getRoles } from "../services/apiSystem";
 import { queryClient } from "../query/queryClient";
 
-export const rolesQuery = (systemId: string) => ({
-  queryKey: ["roles", systemId],
-  queryFn: async () => getRoles(systemId),
+export const rolesQuery = (systemSlug: string) => ({
+  queryKey: ["roles", systemSlug],
+  queryFn: async () => getRoles(systemSlug),
 });
 
 export const rolesLoader = async ({ params }: LoaderFunctionArgs) => {
-  const systemId = params.systemId;
+  const systemSlug = params.systemSlug;
 
-  if (!systemId) {
-    throw new Error("Missing required parameter: systemId");
+  if (!systemSlug) {
+    throw new Error("Missing required parameter: systemSlug");
   }
 
-  const query = rolesQuery(systemId);
+  const query = rolesQuery(systemSlug);
 
   return (
     queryClient.getQueryData(query.queryKey) ??

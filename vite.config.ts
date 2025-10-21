@@ -9,4 +9,12 @@ export default defineConfig({
       "@mod20/types": path.resolve(__dirname, "../mod20_types"),
     },
   },
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
 });

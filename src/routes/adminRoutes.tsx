@@ -4,8 +4,10 @@ import AdminSystems from "../pages/admin/AdminSystems";
 import AdminSystem from "../pages/admin/AdminSystem";
 import AdminSystemNew from "../pages/admin/AdminSystemNew";
 import AdminSystemPanic from "../pages/admin/AdminSystemPanic";
+import AdminRoles from "../pages/admin/AdminRoles";
 import AdminRole from "../pages/admin/AdminRole";
 import AdminRoleNew from "../pages/admin/AdminRoleNew";
+import AdminRaces from "../pages/admin/AdminRaces";
 import AdminRace from "../pages/admin/AdminRace";
 import AdminRaceNew from "../pages/admin/AdminRaceNew";
 import AdminTraits from "../pages/admin/AdminTraits";
@@ -53,6 +55,11 @@ const adminRoutes: RouteObject[] = [
         loader: systemLoader,
       },
       {
+        path: "systems/:systemSlug/roles",
+        element: <AdminRoles />,
+        loader: systemLoader,
+      },
+      {
         path: "systems/:systemSlug/roles/new",
         element: <AdminRoleNew />,
         loader: systemLoader,
@@ -61,6 +68,11 @@ const adminRoutes: RouteObject[] = [
         path: "systems/:systemSlug/roles/:sectionSlug",
         element: <AdminRole />,
         loader: roleLoader,
+      },
+      {
+        path: "systems/:systemSlug/races",
+        element: <AdminRaces />,
+        loader: systemLoader,
       },
       {
         path: "systems/:systemSlug/races/new",

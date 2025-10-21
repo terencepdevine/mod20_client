@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { useParams } from "react-router-dom";
 
 import { RoleType } from "@mod20/types";
 import {
@@ -23,6 +24,7 @@ import { MediaLibraryImageField } from "../MediaLibrary";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
+import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 
 export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   role,
@@ -41,10 +43,15 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     reset,
     control,
     formState: { errors },
+    watch,
+    setValue,
   } = useForm<RoleFormData>();
 
   // Create ability options for the dropdown from the system's abilities
   const abilityOptions = createAbilityOptions(system?.abilities || []);
+
+  // Watch character sheets value
+  const characterSheets = watch("characterSheets") || [];
 
   React.useEffect(() => {
     if (role && !optimisticData) {
@@ -54,6 +61,10 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
 
   const handleFormSubmit: SubmitHandler<RoleFormData> = (data) => {
     onSubmit(data);
+  };
+
+  const handleCharacterSheetsChange = (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => {
+    setValue("characterSheets", pdfs, { shouldDirty: true });
   };
 
   // Computed values
@@ -161,6 +172,17 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
             maxCount={1}
             fieldKey="backgroundImageId"
           />
+
+          {/* Character Sheets */}
+          {!isNewRole && system?.id && (
+            <DownloadableFiles
+              systemId={system.id}
+              value={characterSheets}
+              onChange={handleCharacterSheetsChange}
+              label="Character Sheets"
+              description="Select PDF character sheets from library or upload new ones"
+            />
+          )}
         </aside>
       </Form>
     </div>

@@ -101,9 +101,8 @@ const Sidebar: React.FC = () => {
     },
     {
       name: "Traits",
-      slug: "traits", 
+      slug: "traits",
       children: [
-        { name: "Manage Traits", slug: "" },
         { name: "+ Add Trait", slug: "new", isAddButton: true }
       ]
     }
@@ -169,14 +168,32 @@ const AdminSidebarNavigationItem: React.FC<AdminSidebarNavigationItemProps> = ({
     return `/admin/systems/${systemSlug}/${parentSlug}/${childSlug}`;
   };
 
+  const sectionLink = item.slug === "system" ? null : `/admin/systems/${systemSlug}/${item.slug}`;
+
+  const handleLinkClick = () => {
+    if (!active) {
+      setActive(true);
+    }
+  };
+
   return (
     <li
       className={`nav-sidebar__item ${active ? "nav-sidebar__item--active" : ""}`}
     >
-      <button className="nav-sidebar__link" onClick={handleClick}>
-        {item.name}
-        <ChevronDownIcon className="nav-sidebar__link-arrow" />
-      </button>
+      <div className="nav-sidebar__link-wrapper">
+        {sectionLink ? (
+          <Link to={sectionLink} className="nav-sidebar__link" onClick={handleLinkClick}>
+            {item.name}
+          </Link>
+        ) : (
+          <button className="nav-sidebar__link" onClick={handleClick}>
+            {item.name}
+          </button>
+        )}
+        <button className="nav-sidebar__toggle" onClick={handleClick}>
+          <ChevronDownIcon className="nav-sidebar__link-arrow" />
+        </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {item.children && active && (

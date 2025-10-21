@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 
@@ -19,21 +19,51 @@ const SidebarNavigationItem = ({
   systemSlug,
   item,
 }: SidebarNavigationItemProps) => {
-  const [active, setActive] = useState<boolean>(false);
   const { sectionSlug } = useParams();
+  const location = useLocation();
 
-  const handleClick = () => {
+  // Check if current URL matches this section
+  const isCurrentSection = location.pathname.includes(`/${item.slug}/`);
+
+  const [active, setActive] = useState<boolean>(isCurrentSection);
+
+  // Update active state when route changes
+  useEffect(() => {
+    setActive(isCurrentSection);
+  }, [isCurrentSection]);
+
+  const handleToggle = () => {
     setActive((s) => !s);
+  };
+
+  const handleLinkClick = () => {
+    if (!active && item.children && item.children.length > 0) {
+      setActive(true);
+    }
   };
 
   return (
     <li
       className={`nav-sidebar__item ${active ? "nav-sidebar__item--active" : ""}`}
     >
-      <button className="nav-sidebar__link" onClick={handleClick}>
-        {item.name}
-        <ChevronDownIcon className="nav-sidebar__link-arrow" />
-      </button>
+      <div className="nav-sidebar__link-wrapper">
+        <Link
+          to={`/systems/${systemSlug}/${item.slug}`}
+          className="nav-sidebar__link"
+          onClick={handleLinkClick}
+        >
+          {item.name}
+        </Link>
+        {item.children && item.children.length > 0 && (
+          <button
+            className="nav-sidebar__toggle"
+            onClick={handleToggle}
+            aria-label={`Toggle ${item.name} submenu`}
+          >
+            <ChevronDownIcon className="nav-sidebar__link-arrow" />
+          </button>
+        )}
+      </div>
 
       <AnimatePresence initial={false}>
         {item.children && active && (

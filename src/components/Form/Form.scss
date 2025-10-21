@@ -21,11 +21,3 @@
     grid-template-columns: repeat(8, 1fr);
   }
 }
-
-.content {
-  &__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-6);
-  }
-}

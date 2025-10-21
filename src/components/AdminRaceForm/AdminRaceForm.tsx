@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
 
 import {
@@ -25,6 +25,7 @@ import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import { TraitsSection } from "../TraitsSection/TraitsSection";
 import { createTrait } from "../../services/apiTrait";
+import PdfLibraryField from "../PdfLibraryField";
 
 export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   race,
@@ -44,8 +45,12 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     control,
     setValue,
     getValues,
+    watch,
     // formState: { errors },
   } = useForm<RaceFormData>();
+
+  // Watch character sheets value
+  const characterSheets = watch("characterSheets") || [];
 
   // Traits field array for drag and drop ordering
   const {
@@ -68,7 +73,13 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   );
 
   // Event handlers
-  const handleFormSubmit: SubmitHandler<RaceFormData> = createProtectedSubmitHandler(onSubmit);
+  const handleFormSubmit: SubmitHandler<RaceFormData> = createProtectedSubmitHandler((data) => {
+    onSubmit(data);
+  });
+
+  const handleCharacterSheetsChange = (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => {
+    setValue("characterSheets", pdfs, { shouldDirty: true });
+  };
 
   // Computed values
   const showDeleteButton = onDelete && systemSlug && sectionSlug && race.name;
@@ -237,6 +248,17 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             maxCount={9}
             fieldKey="images"
           />
+
+          {/* Character Sheets */}
+          {!isNewRace && system?.id && (
+            <PdfLibraryField
+              label="Character Sheets"
+              description="Select PDF character sheets from library or upload new ones"
+              systemId={system.id}
+              value={characterSheets}
+              onChange={handleCharacterSheetsChange}
+            />
+          )}
         </aside>
       </Form>
     </div>

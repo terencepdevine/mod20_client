@@ -1,12 +1,10 @@
 import { useParams, Link } from "react-router-dom";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
+import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
-import Loading from "../components/Loading/Loading";
-import { RoleType, ImageType } from "@mod20/types";
-import { useQuery } from "@tanstack/react-query";
-import { getImages } from "../services/apiSystem";
-import { getImageUrl } from "../utils/imageUtils";
+import { RoleType } from "@mod20/types";
+import { BreadcrumbItem } from "../components/Breadcrumbs/Breadcrumbs";
 
 const Roles: React.FC = () => {
   const { systemSlug } = useParams();
@@ -24,15 +22,9 @@ const Roles: React.FC = () => {
 
 const RolesContent: React.FC = () => {
   const { data: system, isPending, isError, error } = useSystem();
+  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
 
-  // Query for media library images to resolve Image IDs
-  const { data: allImages = [] } = useQuery({
-    queryKey: ["images", system?.id],
-    queryFn: () => getImages(system?.id),
-    enabled: !!system?.id,
-  });
-
-  if (isPending) return <Loading />;
+  if (isPending) return <h1>Loading...</h1>;
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -40,68 +32,43 @@ const RolesContent: React.FC = () => {
     return <div>Error: System is missing.</div>;
   }
 
-  // Helper function to find image by ID from media library
-  const findImageById = (imageId: string): ImageType | undefined => {
-    return allImages.find((img) => img.id === imageId);
-  };
-
-  // Get background image URL for Hero component (system background)
-  const getBackgroundImageUrl = (): string | undefined => {
-    if (system?.backgroundImageId && allImages.length) {
-      const systemBackgroundImage = findImageById(system.backgroundImageId);
-      if (systemBackgroundImage) {
-        return `${getImageUrl(systemBackgroundImage.filename, 'background')}?t=${Date.now()}`;
-      }
-    }
-    return undefined;
-  };
-
-  // Get role background image URL with system fallback
-  const getRoleBackgroundImageUrl = (role: RoleType): string | undefined => {
-    // First try role's background image
-    if (role.backgroundImageId && allImages.length) {
-      const roleBackgroundImage = findImageById(role.backgroundImageId);
-      if (roleBackgroundImage) {
-        return `${getImageUrl(roleBackgroundImage.filename, 'background')}?t=${Date.now()}`;
-      }
-    }
-    
-    // Fallback to system's background image
-    return getBackgroundImageUrl();
-  };
+  const breadcrumbs: BreadcrumbItem[] = [
+    {
+      label: system?.name || "System",
+      href: `/systems/${system?.slug}`,
+    },
+    {
+      label: "Roles",
+    },
+  ];
 
   return (
     <div className="content-wrap">
-      <Hero name="Roles" backgroundImage={getBackgroundImageUrl()} />
       <div className="content">
         <div className="content__main">
-          <div className="roles-grid">
-            {system.character?.roles?.map((role: RoleType) => (
-              <div key={role.id} className="role-card">
-                <Link to={`/systems/${system.slug}/roles/${role.slug}`}>
-                  <div 
-                    className="role-card__hero"
-                    style={{
-                      backgroundImage: getRoleBackgroundImageUrl(role) 
-                        ? `url(${getRoleBackgroundImageUrl(role)})` 
-                        : undefined
-                    }}
-                  >
-                    <h3 className="role-card__title">{role.name}</h3>
-                  </div>
-                  {role.introduction && (
-                    <div className="role-card__content">
-                      <div 
-                        className="role-card__intro"
-                        dangerouslySetInnerHTML={{ 
-                          __html: role.introduction.substring(0, 150) + (role.introduction.length > 150 ? '...' : '')
-                        }}
-                      />
+          <Hero name="Roles" backgroundImage={systemBackgroundUrl} breadcrumbs={breadcrumbs} />
+          <div className="wysiwyg">
+            <div className="roles-grid">
+              {system.character?.roles?.map((role: RoleType) => (
+                <div key={role.id} className="role-card">
+                  <Link to={`/systems/${system.slug}/roles/${role.slug}`}>
+                    <div className="role-card__hero">
+                      <h3 className="role-card__title">{role.name}</h3>
                     </div>
-                  )}
-                </Link>
-              </div>
-            ))}
+                    {role.introduction && (
+                      <div className="role-card__content">
+                        <div
+                          className="role-card__intro"
+                          dangerouslySetInnerHTML={{
+                            __html: role.introduction.substring(0, 150) + (role.introduction.length > 150 ? '...' : '')
+                          }}
+                        />
+                      </div>
+                    )}
+                  </Link>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
         <div className="content__sidebar">

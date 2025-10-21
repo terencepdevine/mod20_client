@@ -1,7 +1,11 @@
+import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import { useSystemNavigation } from "../../hooks/useProvider";
 import SidebarNavigation from "./SidebarNavigation";
 import "./Sidebar.scss";
 
 const Sidebar: React.FC = () => {
+  const { data } = useSystemNavigation();
+
   return (
     <aside className="main__sidebar">
       <div className="main__sidebar-top">
@@ -11,7 +15,15 @@ const Sidebar: React.FC = () => {
         <SidebarNavigation />
       </div>
       <div className="main__sidebar-bottom">
-        <h1>Sidebar Bottom</h1>
+        <button className="sidebar-downloads">
+          <div className="sidebar-downloads__content">
+            <span className="sidebar-downloads__subheading">
+              {data?.system || "System"}
+            </span>
+            <h4 className="sidebar-downloads__heading">Downloads</h4>
+          </div>
+          <ArrowDownTrayIcon className="sidebar-downloads__icon" />
+        </button>
       </div>
     </aside>
   );

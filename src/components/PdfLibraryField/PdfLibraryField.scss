@@ -1,0 +1,111 @@
+.pdf-field {
+  margin-bottom: var(--spacing-6);
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    background-color: var(--color-background-secondary);
+    border-radius: var(--border-radius-base);
+    border: 1px solid var(--color-border);
+    transition: all 0.2s ease;
+
+    &--dragging {
+      opacity: 0.5;
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  &__item-drag-handle {
+    cursor: grab;
+    color: var(--color-text-secondary);
+    padding: var(--spacing-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    svg {
+      width: var(--spacing-5);
+      height: var(--spacing-5);
+    }
+  }
+
+  &__item-icon {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+
+  &__item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__item-title {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__item-view {
+    padding: var(--spacing-2) var(--spacing-4);
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--border-radius-sm);
+    text-decoration: none;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  &__item-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    padding: var(--spacing-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-sm);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-background);
+      color: var(--color-danger, red);
+    }
+
+    svg {
+      width: var(--spacing-5);
+      height: var(--spacing-5);
+    }
+  }
+
+  &__empty {
+    text-align: center;
+    padding: var(--spacing-8) var(--spacing-4);
+    color: var(--color-text-secondary);
+
+    p {
+      margin: 0;
+    }
+  }
+}

@@ -1,5 +1,15 @@
 .card {
-  background-color: var(--bg-card);
+  background-color: var(--bg-layer-1);
   padding: var(--spacing-2);
-  border-radius: var(--border-radius-base);
+  border-radius: var(--border-radius-0);
+
+  .card {
+    background-color: var(--bg-layer-2);
+    border-radius: var(--border-radius-1);
+
+    .card {
+      background-color: var(--bg-layer-3);
+      border-radius: var(--border-radius-2);
+    }
+  }
 }

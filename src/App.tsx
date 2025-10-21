@@ -11,6 +11,7 @@ import systemRoutes from "./routes/systemRoutes";
 import adminRoutes from "./routes/adminRoutes";
 import { ToastContainer } from "react-toastify";
 import { AuthProvider } from "./contexts/AuthContext";
+import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 const router = createBrowserRouter([
   {
@@ -20,6 +21,8 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
+  useSmoothScroll();
+
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClient}>

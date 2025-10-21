@@ -9,11 +9,13 @@ import Trait from "../pages/Trait";
 
 import { systemsLoader } from "../loaders/systemsLoader";
 import Roles from "../pages/Roles";
+import Races from "../pages/Races";
 
 import { roleLoader } from "../loaders/roleLoader";
 import { raceLoader } from "../loaders/raceLoader";
 import { traitLoader } from "../loaders/traitLoader";
 import { rolesLoader } from "../loaders/rolesLoader";
+import { racesLoader } from "../loaders/racesLoader";
 
 const systemRoutes: RouteObject[] = [
   {
@@ -40,6 +42,11 @@ const systemRoutes: RouteObject[] = [
         path: "roles/:sectionSlug",
         element: <Role />,
         loader: roleLoader,
+      },
+      {
+        path: "races",
+        element: <Races />,
+        loader: racesLoader,
       },
       {
         path: "races/:sectionSlug",
