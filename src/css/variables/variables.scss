@@ -5,23 +5,14 @@
  * while preserving the single entry point for the CSS variables system.
  */
 
-/* Foundation Variables - Typography, Spacing, Basic Styles */
-@import 'foundations';
-
 /* Color Palettes - Neutral color families (gray, slate, zinc, neutral, stone) */
-@import 'color-palettes';
+@use "color-palettes";
 
 /* Semantic Colors - Named color palettes (red, blue, green, etc.) */
-@import 'color-semantic';
+@use "color-semantic";
 
 /* Base Theme - Default theme variables and light mode overrides */
-@import 'theme-base';
-
-/* Background Themes - Dynamic background color family theming */
-@import 'theme-background';
-
-/* Primary Color Themes - Dynamic primary color family theming */
-@import 'theme-primary';
+@use "theme-base";
 
 /* Font Family Themes - Dynamic font family theming */
-@import 'theme-fonts';
+@use "theme-fonts";

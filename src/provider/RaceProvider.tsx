@@ -13,13 +13,14 @@ export const RaceProvider: React.FC<{
   children: ReactNode;
 }> = ({ systemSlug, sectionSlug, children }) => {
   const query = raceQuery(systemSlug, sectionSlug);
-  const { data, isPending, isError, error } = useQuery(query);
+  const { data, isPending, isFetching, isError, error } = useQuery(query);
 
   return (
     <RaceContext.Provider
       value={{
         data: data || null,
         isPending,
+        isFetching,
         isError,
         error: error as Error | null,
       }}

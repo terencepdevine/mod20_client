@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { useTheme } from "../../contexts/ThemeContext";
 
 import "./NavUser.scss";
+import NavMainItem from "../NavMainItem/NavMainItem";
+import IconSocial from "../IconSocial";
 
 const NavUser = () => {
   const [showNav, setShowNav] = useState<boolean>(false);
@@ -36,6 +38,10 @@ const NavUser = () => {
 
   return (
     <nav className="nav-user" ref={navRef}>
+      <div className="nav-user__secondary">
+        <NavMainItem text="Social" to="/about" icon={IconSocial} />
+      </div>
+
       <button className="profile-img-wrap" onClick={() => handleClickProfile()}>
         <img src="/src/assets/profile-img.png" className="profile-img" />
       </button>
@@ -62,7 +68,7 @@ const NavUser = () => {
                   User Profile
                 </Link>
               </li>
-              <li className="nav-user__item">
+              {/* <li className="nav-user__item">
                 <button
                   className="nav-user__link nav-user__theme-toggle"
                   onClick={() => {
@@ -72,7 +78,7 @@ const NavUser = () => {
                 >
                   {theme === "dark" ? "Light Mode" : "Dark Mode"}
                 </button>
-              </li>
+              </li> */}
               <li className="nav-user__item">
                 <Link
                   to="/"

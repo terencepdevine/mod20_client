@@ -13,15 +13,17 @@ export const RoleProvider: React.FC<{
   children: ReactNode;
 }> = ({ systemSlug, sectionSlug, children }) => {
   const query = roleQuery(systemSlug, sectionSlug);
-  const { data, isPending, isError, error } = useQuery(query);
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery(query);
 
   return (
     <RoleContext.Provider
       value={{
         data: data || null,
         isPending,
+        isFetching,
         isError,
         error: (error as Error) || null,
+        refetch,
       }}
     >
       {children}

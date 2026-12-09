@@ -1,7 +1,4 @@
 import { Link } from "react-router-dom";
-
-import Search from "../Search/Search";
-import NavSocial from "../NavSocial/NavSocial";
 import NavMain from "../NavMain/NavMain";
 import IconD20 from "../IconD20/IconD20";
 import NavUser from "../NavUser/NavUser";
@@ -19,9 +16,7 @@ const Header: React.FC = () => {
           </Link>
           <NavMain />
         </div>
-        <Search />
         <div className="header__secondary">
-          <NavSocial />
           <NavUser />
         </div>
       </header>

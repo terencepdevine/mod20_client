@@ -2,12 +2,39 @@
   background-color: var(--bg-layer-1);
   padding: var(--spacing-2);
   border-radius: var(--border-radius-0);
+  overflow: hidden;
+
+  &--no-padding {
+    padding: 0 !important;
+  }
+
+  &--no-border-radius {
+    border-radius: 0 !important;
+  }
+
+  &--hoverable {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--bg-layer-1-hover);
+    }
+  }
 
   .card {
     background-color: var(--bg-layer-2);
     border-radius: var(--border-radius-1);
 
+    &--hoverable {
+      &:hover {
+        background-color: var(--bg-layer-2-hover);
+      }
+    }
+
     .card {
+      padding: var(--spacing-1);
       background-color: var(--bg-layer-3);
       border-radius: var(--border-radius-2);
     }

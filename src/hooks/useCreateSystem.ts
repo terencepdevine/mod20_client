@@ -1,24 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { SystemFormData } from "../types/adminTypes";
 import { createEditSystem } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
-
-interface CreateSystemData {
-  name: string;
-  version?: string;
-  introduction?: string;
-  backgroundImageId?: string | null;
-  abilities?: Array<{ name: string; description?: string }>;
-  images?: Array<{ imageId: string; orderby: number }>;
-}
 
 export const useCreateSystem = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (systemData: CreateSystemData) => createEditSystem(systemData),
+    mutationFn: (systemData: SystemFormData) => createEditSystem(systemData),
     onSuccess: (createdSystem) => {
       
       if (createdSystem && createdSystem.name) {

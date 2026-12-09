@@ -1,10 +1,58 @@
 .admin-layout {
-  width: 100%;
-  overflow-y: auto;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &__content {
+    flex: 1;
+    overflow-y: auto;
+  }
 }
 
-.sidebar {
-  background: var(--bg-sidebar);
-  padding: var(--spacing-2);
-  border-radius: var(--border-radius-0);
+.main {
+  display: flex;
+  flex: 1;
+
+  &__sidebar {
+    overflow: hidden;
+    width: 100%;
+    max-width: 240px;
+    border-right: solid 1px var(--color-border-0);
+  }
+
+  &__sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    height: 100%;
+  }
+}
+
+.sidebar__section {
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+  }
+
+  a {
+    color: var(--text-action);
+    font-size: var(--font-size-sm);
+
+    &:hover {
+      color: var(--text-action-hover);
+    }
+  }
 }

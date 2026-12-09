@@ -1,45 +1,52 @@
-import { TraitType } from "@mod20/types";
+import { TraitInput, TraitType } from "@mod20/types";
 import { getAuthHeaders } from "../utils/fetchWithAuth";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
 
-export async function getTraits(systemId?: string): Promise<TraitType[]> {
-  const url = systemId 
-    ? `${API_URL}/traits?system=${systemId}`
-    : `${API_URL}/traits`;
-  
-  const res = await fetch(url);
-  if (!res.ok) throw Error(`Failed getting traits`);
+// Traits belong to a system and their slugs are only unique within it
+const traitsUrl = (systemSlug: string) =>
+  `${API_URL}/systems/${systemSlug}/traits`;
+
+const errorMessage = async (res: Response, fallback: string) => {
+  const errorData = await res
+    .json()
+    .catch(() => ({ message: res.statusText }));
+  return errorData.message || fallback;
+};
+
+export async function getTraits(systemSlug: string): Promise<TraitType[]> {
+  const res = await fetch(traitsUrl(systemSlug));
+  if (!res.ok) throw new Error(`Failed getting traits for ${systemSlug}`);
 
   const { data }: { data: TraitType[] } = await res.json();
   return data;
 }
 
-export async function getTrait(traitSlug: string): Promise<TraitType> {
-  const res = await fetch(`${API_URL}/traits/${traitSlug}`);
-  if (!res.ok) throw Error(`Failed getting trait ${traitSlug}`);
+export async function getTrait(
+  systemSlug: string,
+  traitSlug: string,
+): Promise<TraitType> {
+  const res = await fetch(`${traitsUrl(systemSlug)}/${traitSlug}`);
+  if (!res.ok) throw new Error(`Failed getting trait ${traitSlug}`);
 
   const { data }: { data: { trait: TraitType } } = await res.json();
   return data.trait;
 }
 
 export async function createTrait(
-  newTrait: {
-    name: string;
-    description?: string;
-    system: string;
-    order?: number;
-  }
+  systemSlug: string,
+  newTrait: TraitInput,
 ): Promise<TraitType> {
-  const res = await fetch(`${API_URL}/traits/`, {
+  const res = await fetch(traitsUrl(systemSlug), {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(newTrait),
   });
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: 'Unknown error' }));
-    throw new Error(`Failed to create trait: ${errorData.message || res.statusText}`);
+    throw new Error(
+      `Failed to create trait: ${await errorMessage(res, "Unknown error")}`,
+    );
   }
 
   const { data }: { data: { trait: TraitType } } = await res.json();
@@ -47,37 +54,38 @@ export async function createTrait(
 }
 
 export async function updateTrait(
+  systemSlug: string,
   traitSlug: string,
-  updatedTrait: {
-    name?: string;
-    description?: string;
-    system?: string;
-    order?: number;
-  }
+  updatedTrait: Partial<TraitInput>,
 ): Promise<TraitType> {
-  const res = await fetch(`${API_URL}/traits/${traitSlug}`, {
+  const res = await fetch(`${traitsUrl(systemSlug)}/${traitSlug}`, {
     method: "PATCH",
     headers: getAuthHeaders(),
     body: JSON.stringify(updatedTrait),
   });
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: 'Unknown error' }));
-    throw new Error(`Failed to update trait: ${errorData.message || res.statusText}`);
+    throw new Error(
+      `Failed to update trait: ${await errorMessage(res, "Unknown error")}`,
+    );
   }
 
   const { data }: { data: { trait: TraitType } } = await res.json();
   return data.trait;
 }
 
-export async function deleteTrait(traitSlug: string): Promise<void> {
-  const res = await fetch(`${API_URL}/traits/${traitSlug}`, {
+export async function deleteTrait(
+  systemSlug: string,
+  traitSlug: string,
+): Promise<void> {
+  const res = await fetch(`${traitsUrl(systemSlug)}/${traitSlug}`, {
     method: "DELETE",
     headers: getAuthHeaders(),
   });
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: 'Unknown error' }));
-    throw new Error(`Failed to delete trait: ${errorData.message || res.statusText}`);
+    throw new Error(
+      `Failed to delete trait: ${await errorMessage(res, "Unknown error")}`,
+    );
   }
 }

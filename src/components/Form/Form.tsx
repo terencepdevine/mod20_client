@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import "./Form.scss";
 
 interface FormProps {
@@ -8,17 +8,19 @@ interface FormProps {
   style?: React.CSSProperties;
 }
 
-const Form: React.FC<FormProps> = ({
+const Form = forwardRef<HTMLFormElement, FormProps>(({
   onSubmit,
   children,
   className,
   style,
-}) => {
+}, ref) => {
   return (
-    <form onSubmit={onSubmit} className={className} style={style}>
+    <form ref={ref} onSubmit={onSubmit} className={className} style={style}>
       {children}
     </form>
   );
-};
+});
+
+Form.displayName = "Form";
 
 export default Form;

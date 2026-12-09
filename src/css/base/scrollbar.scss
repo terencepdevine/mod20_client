@@ -1,12 +1,9 @@
+/* Hide scrollbars */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
 *::-webkit-scrollbar {
-  width: var(--spacing-2);
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border-radius: var(--border-radius-base);
+  display: none; /* Chrome, Safari, Opera */
 }

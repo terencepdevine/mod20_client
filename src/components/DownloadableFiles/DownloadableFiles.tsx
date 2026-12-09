@@ -11,8 +11,8 @@ import {
   getPdfsBySystem,
   uploadPdf,
   deletePdf,
-  getPdfUrl,
 } from "../../services/apiPdf";
+import { getPdfUrl } from "../../utils/imageUtils";
 import {
   DndContext,
   closestCenter,
@@ -215,7 +215,15 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
     }
   };
 
-  const selectedPdfIds = selectedPdfs.map((p) => p.id).filter(Boolean) as string[];
+  // Map selected PDFs to their library IDs, matching by either id or fileId
+  const selectedPdfIds = selectedPdfs
+    .map((p) => {
+      // If PDF has an id, use it directly
+      if (p.id) return p.id;
+      // Otherwise, find the library PDF by matching fileId to filename
+      return libraryPdfs.find((lib) => lib.filename === p.fileId)?.id;
+    })
+    .filter(Boolean) as string[];
 
   return (
     <div className="downloadable-files">

@@ -1,20 +1,15 @@
 import { LoaderFunctionArgs } from "react-router-dom";
 import { queryClient } from "../query/queryClient";
-import { getTrait } from "../services/apiTrait";
-
-const traitQuery = (traitSlug: string) => ({
-  queryKey: ["trait", traitSlug],
-  queryFn: async () => getTrait(traitSlug),
-});
+import { traitQuery } from "../hooks/useTraits";
 
 export const traitLoader = async ({ params }: LoaderFunctionArgs) => {
-  const { sectionSlug } = params;
+  const { systemSlug, sectionSlug } = params;
 
-  if (!sectionSlug) {
-    throw new Error("Missing required parameters: sectionSlug");
+  if (!systemSlug || !sectionSlug) {
+    throw new Error("Missing required parameters: systemSlug and sectionSlug");
   }
 
-  const query = traitQuery(sectionSlug);
+  const query = traitQuery(systemSlug, sectionSlug);
 
   return (
     queryClient.getQueryData(query.queryKey) ??

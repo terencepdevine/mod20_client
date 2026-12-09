@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  useForm,
-  useFieldArray,
-  SubmitHandler,
-  useWatch,
-} from "react-hook-form";
+import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { TrashIcon } from "@heroicons/react/16/solid";
 
 import {
@@ -13,13 +8,12 @@ import {
   createSystemFormData,
 } from "../../types/adminTypes";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
-import { useTheme } from "../../contexts/ThemeContext";
 
 // Components
 import AbilityScoresSection from "../AbilityScoresSection";
+import { LanguagesFieldArray } from "../LanguagesFieldArray";
 import Button from "../Button/Button";
 import Card from "../Card/Card";
-import Checkbox from "../Checkbox/Checkbox";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
 import { FormDate } from "../FormDate/FormDate";
@@ -40,6 +34,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   onSubmit,
   formatAbilitiesForForm,
   formatSkillsForForm,
+  formatLanguagesForForm,
   systemSlug,
   onDelete,
   isDeleting = false,
@@ -49,7 +44,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     useForm<SystemFormData>();
   const { fields, append, remove, move } = useFieldArray({
     control,
-    name: "abilities",
+    name: "gameplay.abilities",
   });
   const {
     fields: skillFields,
@@ -57,92 +52,47 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     remove: removeSkill,
   } = useFieldArray({
     control,
-    name: "skills",
+    name: "gameplay.skills",
+  });
+  const {
+    fields: languageFields,
+    append: appendLanguage,
+    remove: removeLanguage,
+    move: moveLanguage,
+  } = useFieldArray({
+    control,
+    name: "gameplay.languages",
   });
 
   // Prevent form field flashing during save operations
-  const { createProtectedSubmitHandler, isFormSubmitting } = useFormSubmissionProtection(
+  const { createProtectedSubmitHandler } = useFormSubmissionProtection(
     system,
     isUpdating,
     optimisticData,
     reset,
-    (sys) => createSystemFormData(sys, formatAbilitiesForForm, formatSkillsForForm)
+    (sys) =>
+      createSystemFormData(
+        sys,
+        formatAbilitiesForForm,
+        formatSkillsForForm,
+        formatLanguagesForForm,
+      ),
   );
-
-  // Theme context for real-time color preview
-  const {
-    setBackgroundColorFamily,
-    setPrimaryColorFamily,
-    setHeaderFontFamily,
-    setBodyFontFamily,
-    setPreviewMode
-  } = useTheme();
-
-  // Separate state for real-time preview (independent of form)
-  const [previewBackgroundColor, setPreviewBackgroundColor] = React.useState<string>(
-    system.backgroundColorFamily || "gray"
-  );
-  const [previewPrimaryColor, setPreviewPrimaryColor] = React.useState<string>(
-    system.primaryColorFamily || "blue"
-  );
-  const [previewHeaderFont, setPreviewHeaderFont] = React.useState<string>(
-    system.headerFontFamily || "rubik"
-  );
-  const [previewBodyFont, setPreviewBodyFont] = React.useState<string>(
-    system.bodyFontFamily || "nunito-sans"
-  );
-
-  // Apply the preview colors to theme
-  React.useEffect(() => {
-    setBackgroundColorFamily(previewBackgroundColor as any);
-  }, [previewBackgroundColor, setBackgroundColorFamily]);
-
-  React.useEffect(() => {
-    setPrimaryColorFamily(previewPrimaryColor as any);
-  }, [previewPrimaryColor, setPrimaryColorFamily]);
-
-  React.useEffect(() => {
-    setHeaderFontFamily(previewHeaderFont as any);
-  }, [previewHeaderFont, setHeaderFontFamily]);
-
-  React.useEffect(() => {
-    setBodyFontFamily(previewBodyFont as any);
-  }, [previewBodyFont, setBodyFontFamily]);
-
-  // Handle form field changes for real-time preview
-  const handleBackgroundColorChange = (value: string) => {
-    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
-    setPreviewBackgroundColor(value);
-    setValue("backgroundColorFamily", value);
-  };
-
-  const handlePrimaryColorChange = (value: string) => {
-    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
-    setPreviewPrimaryColor(value);
-    setValue("primaryColorFamily", value);
-  };
-
-  const handleHeaderFontChange = (value: string) => {
-    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
-    setPreviewHeaderFont(value);
-    setValue("headerFontFamily", value);
-  };
-
-  const handleBodyFontChange = (value: string) => {
-    setPreviewMode(true); // Enable preview mode to prevent AppLayout from overriding
-    setPreviewBodyFont(value);
-    setValue("bodyFontFamily", value);
-  };
 
   // Event handlers
-  const handleFormSubmit: SubmitHandler<SystemFormData> = createProtectedSubmitHandler((data) => {
-    onSubmit(data);
-    // Keep preview mode enabled, but sync preview states with the submitted values
-    setPreviewBackgroundColor(data.backgroundColorFamily || "gray");
-    setPreviewPrimaryColor(data.primaryColorFamily || "blue");
-    setPreviewHeaderFont(data.headerFontFamily || "rubik");
-    setPreviewBodyFont(data.bodyFontFamily || "nunito-sans");
-  });
+  const handleFormSubmit: SubmitHandler<SystemFormData> =
+    createProtectedSubmitHandler((data) => {
+      // Ensure languages have correct order based on array position
+      if (data.gameplay?.languages) {
+        data.gameplay.languages = data.gameplay.languages.map(
+          (lang, index) => ({
+            ...lang,
+            order: index,
+          }),
+        );
+      }
+      onSubmit(data);
+    });
 
   // Computed values
   const showDeleteButton = onDelete && systemSlug && system.name;
@@ -159,8 +109,8 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   // Sort skills alphabetically by name
   const sortedSkillFields = React.useMemo(() => {
     return [...skillFields].sort((a, b) => {
-      const nameA = a.name || "";
-      const nameB = b.name || "";
+      const nameA = (a as any).name || "";
+      const nameB = (b as any).name || "";
       return nameA.localeCompare(nameB);
     });
   }, [skillFields]);
@@ -169,17 +119,17 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   const abilityOptions = React.useMemo(() => {
     // For existing systems, use the actual system abilities (with real ObjectIds)
     if (
-      system.abilities &&
-      Array.isArray(system.abilities) &&
-      system.abilities.length > 0
+      system.gameplay?.abilities &&
+      Array.isArray(system.gameplay.abilities) &&
+      system.gameplay.abilities.length > 0
     ) {
-      return system.abilities.map((ability: any) => ({
+      return system.gameplay.abilities.map((ability: any) => ({
         value: ability.id,
         label: ability.name,
       }));
     }
 
-    // For new systems or when system.abilities is empty, use form fields
+    // For new systems or when system.gameplay.abilities is empty, use form fields
     if (fields && Array.isArray(fields) && fields.length > 0) {
       return fields.map((ability: any, index: number) => ({
         value: ability.id || `temp-${index}`,
@@ -188,7 +138,9 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     }
 
     return [];
-  }, [system.abilities, fields]);
+  }, [system.gameplay?.abilities, fields]);
+
+  console.log("System Object:", system);
 
   return (
     <div className="content-wrap">
@@ -198,6 +150,10 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
         isDeleting={isDeleting}
         entityName={system.name}
         entityType="system"
+        onSave={handleSubmit(handleFormSubmit)}
+        isSaving={isUpdating}
+        saveButtonText={submitButtonText}
+        saveButtonTargetId="primary-save-button"
       >
         {title}
       </ContentTitle>
@@ -221,8 +177,8 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
 
           <TextEditor
             control={control}
-            defaultValue={system.introduction}
-            name="introduction"
+            defaultValue={system.introduction?.introduction || ""}
+            name="introduction.introduction"
             label="Introduction"
             placeholder="Enter system introduction..."
           />
@@ -234,7 +190,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             remove={remove}
             append={append}
             move={move}
-            setValue={setValue}
+            setValue={setValue as any}
           />
 
           {/* Skills Section */}
@@ -253,16 +209,19 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                         type="text"
                         placeholder="Skill name"
                         label="Skill Name"
-                        {...register(`skills.${originalIndex}.name` as const, {
-                          required: "Skill name is required",
-                        })}
+                        {...register(
+                          `gameplay.skills.${originalIndex}.name` as const,
+                          {
+                            required: "Skill name is required",
+                          },
+                        )}
                       />
                       <Input
                         type="text"
                         placeholder="Skill description"
                         label="Description"
                         {...register(
-                          `skills.${originalIndex}.description` as const,
+                          `gameplay.skills.${originalIndex}.description` as const,
                         )}
                       />
                       <Select
@@ -270,7 +229,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                         placeholder="Select ability..."
                         options={abilityOptions}
                         {...register(
-                          `skills.${originalIndex}.relatedAbility` as const,
+                          `gameplay.skills.${originalIndex}.relatedAbility` as const,
                         )}
                       />
                       <div style={{ display: "flex", alignItems: "end" }}>
@@ -291,6 +250,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                   variant="outline"
                   onClick={() =>
                     appendSkill({
+                      id: `temp-${Date.now()}`,
                       name: "",
                       description: "",
                       relatedAbility: "",
@@ -302,6 +262,16 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
               </FormDetails>
             </Card>
           </div>
+
+          {/* Languages Section */}
+          <LanguagesFieldArray
+            fields={languageFields}
+            register={register}
+            remove={removeLanguage}
+            append={appendLanguage}
+            move={moveLanguage}
+            control={control}
+          />
         </div>
 
         <aside className="content__sidebar">
@@ -317,102 +287,15 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                   </div>
                 )}
 
-
-                <Button disabled={isUpdating} size="lg" type="submit">
+                <Button
+                  id="primary-save-button"
+                  disabled={isUpdating}
+                  size="lg"
+                  type="submit"
+                >
                   {submitButtonText}
                   <IconD20 className="w-5 h-5" />
                 </Button>
-              </FormDetails>
-            </Card>
-          </FormGroup>
-
-          {/* Character Level */}
-          <FormGroup>
-            <Label>Character Level</Label>
-            <Card>
-              <FormDetails>
-                <Input
-                  type="number"
-                  placeholder="20"
-                  label="Maximum Character Level"
-                  description="The highest level characters can reach in this system (1-100)"
-                  {...register("maxLevel", {
-                    required: "Maximum level is required",
-                    min: {
-                      value: 1,
-                      message: "Maximum level must be at least 1"
-                    },
-                    max: {
-                      value: 100,
-                      message: "Maximum level cannot exceed 100"
-                    },
-                    valueAsNumber: true
-                  })}
-                />
-              </FormDetails>
-            </Card>
-          </FormGroup>
-
-          {/* Styling Options */}
-          <FormGroup>
-            <Label>Styling</Label>
-            <Card>
-              <FormDetails>
-                <Select
-                  label="Background Color Family"
-                  placeholder="Select color family..."
-                  options={[
-                    { value: "gray", label: "Gray" },
-                    { value: "slate", label: "Slate" },
-                    { value: "zinc", label: "Zinc" },
-                    { value: "neutral", label: "Neutral" },
-                    { value: "stone", label: "Stone" }
-                  ]}
-                  {...register("backgroundColorFamily", {
-                    onChange: (e) => handleBackgroundColorChange(e.target.value)
-                  })}
-                />
-                <Select
-                  label="Primary Color Family"
-                  placeholder="Select color family..."
-                  options={[
-                    { value: "blue", label: "Blue" },
-                    { value: "indigo", label: "Indigo" },
-                    { value: "purple", label: "Purple" },
-                    { value: "green", label: "Green" },
-                    { value: "red", label: "Red" },
-                    { value: "orange", label: "Orange" },
-                    { value: "yellow", label: "Yellow" },
-                    { value: "teal", label: "Teal" },
-                    { value: "cyan", label: "Cyan" },
-                    { value: "sky", label: "Sky" }
-                  ]}
-                  {...register("primaryColorFamily", {
-                    onChange: (e) => handlePrimaryColorChange(e.target.value)
-                  })}
-                />
-                <Select
-                  label="Header Font Family"
-                  placeholder="Select font family..."
-                  options={[
-                    { value: "rubik", label: "Rubik" },
-                    { value: "nunito-sans", label: "Nunito Sans" }
-                  ]}
-                  {...register("headerFontFamily", {
-                    onChange: (e) => handleHeaderFontChange(e.target.value)
-                  })}
-                />
-                <Select
-                  label="Body Font Family"
-                  placeholder="Select font family..."
-                  options={[
-                    { value: "rubik", label: "Rubik" },
-                    { value: "nunito-sans", label: "Nunito Sans" }
-                  ]}
-                  {...register("bodyFontFamily", {
-                    onChange: (e) => handleBodyFontChange(e.target.value)
-                  })}
-                />
               </FormDetails>
             </Card>
           </FormGroup>
@@ -425,6 +308,15 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             isMultiple={false}
             maxCount={1}
             fieldKey="backgroundImageId"
+          />
+
+          <MediaLibraryImageField
+            type="thumbnail"
+            label="Thumbnail Image"
+            description="Small thumbnail image for header navigation"
+            isMultiple={false}
+            maxCount={1}
+            fieldKey="introduction.thumbnailImageId"
           />
         </aside>
       </Form>

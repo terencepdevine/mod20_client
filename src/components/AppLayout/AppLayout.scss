@@ -1,25 +1,39 @@
+@use "../../css/mixins/breakpoints" as *;
+
 // App Layout Grid
 .app-layout {
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr;
   height: 100vh;
   overflow: hidden;
 }
 
-// Header
-.header {
-  grid-column: span 2;
+.main-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--spacing-2) 0 0;
+  overflow: hidden;
+  background-color: var(--bg-layer-1);
+
+  @include bp(md, max) {
+    margin: 0;
+  }
 }
 
-// Main Content Area
 .main-content {
+  position: relative;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   flex: 1;
+  height: 100%;
   min-height: 0;
-  gap: var(--spacing-6);
-  padding-left: var(--spacing-6);
+  z-index: 1;
+
+  @include bp(lg, max) {
+    flex-direction: column;
+    overflow-y: auto;
+  }
 }
 
 .main {
@@ -27,23 +41,22 @@
   flex: 1;
 
   &__sidebar {
-    display: flex;
-    gap: var(--spacing-2);
     overflow: hidden;
     width: 100%;
-    max-width: 280px;
-    flex-direction: column;
-    background: var(--bg-sidebar);
-    padding: var(--spacing-2);
-    margin-bottom: var(--spacing-6);
-    border-radius: var(--border-radius-0);
+    max-width: 240px;
+    border-right: solid 1px var(--color-border-0);
 
-    h1 {
-      padding: var(--spacing-2);
-      background: var(--bg-layer-2);
-      color: var(--text-primary);
-      border-radius: var(--border-radius-base);
+    @include bp(lg, max) {
+      max-width: none;
+      flex: none;
     }
+  }
+
+  &__sidebar-card {
+    display: flex;
+    gap: var(--spacing-2);
+    flex-direction: column;
+    height: 100%;
   }
 
   &__sidebar-content {
@@ -60,35 +73,100 @@
 
 // Content Wrapper
 .content-wrap {
+  position: relative;
   flex: 1;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+
+  @include bp(lg, max) {
+    flex: none;
+  }
 }
 
 .content {
   display: grid;
   grid-template-columns: 1fr 320px;
-  grid-template-rows: auto;
-  gap: var(--spacing-6);
   overflow-y: auto;
   flex: 1;
   min-height: 0;
-  padding-right: var(--spacing-4);
-  scrollbar-gutter: stable;
+
+  @include bp(lg, max) {
+    grid-template-columns: 1fr;
+    padding: var(--spacing-4);
+    overflow-y: visible;
+    flex: none;
+  }
+
+  @include bp(md, max) {
+    padding: var(--spacing-2);
+  }
+
+  &__main-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-right: solid 1px var(--color-border-0);
+  }
 
   &__main {
+    flex: 1;
+    min-width: 0;
+    padding: var(--spacing-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+
+    @include bp(md, max) {
+      padding: var(--spacing-4);
+      gap: var(--spacing-6);
+    }
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  &__main-block {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-6);
-    padding-bottom: var(--spacing-6);
+
+    @include bp(md, max) {
+      gap: var(--spacing-4);
+    }
   }
 
   &__sidebar {
     display: grid;
-    grid-template-rows: auto auto;
-    gap: var(--spacing-6);
+    grid-template-rows: auto;
+    gap: var(--spacing-4);
     align-content: start;
+
+    @include bp(lg, max) {
+      width: 100%;
+    }
+
+    &-inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-8);
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+
+      @include bp(lg, max) {
+        position: static;
+        gap: var(--spacing-6);
+      }
+
+      @include bp(md, max) {
+        gap: var(--spacing-4);
+      }
+    }
   }
 }
 
@@ -96,7 +174,8 @@
 .nav-page-wrap {
   position: -webkit-sticky;
   position: sticky;
-  top: 0;
+  padding: var(--spacing-4);
+  top: var(--spacing-1);
   background-color: var(--color-background);
   z-index: 10;
   align-self: start;
@@ -136,6 +215,7 @@
   }
 
   &__link {
+    font-weight: var(--font-weight-bold);
     color: var(--text-primary);
     text-decoration: none;
     transition: color 0.2s;
@@ -143,6 +223,18 @@
     &:hover,
     &--active {
       color: var(--text-action);
+    }
+  }
+}
+
+.admin-layout {
+  .content {
+    &__sidebar {
+      padding-top: var(--spacing-6);
+
+      @include bp(lg, max) {
+        padding-top: var(--spacing-4);
+      }
     }
   }
 }

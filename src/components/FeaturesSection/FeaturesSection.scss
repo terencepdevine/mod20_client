@@ -1,0 +1,97 @@
+.features-section {
+  &__empty-state {
+    color: var(--color-text-secondary);
+    font-style: italic;
+    margin: 0;
+  }
+
+  &__feature {
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-2);
+  }
+
+  &__feature-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: var(--spacing-2);
+  }
+
+  &__feature-title {
+    margin: 0;
+    font-size: var(--font-size-base);
+  }
+
+  &__feature-actions {
+    display: flex;
+    gap: var(--spacing-2);
+  }
+
+  &__action-button {
+    padding: var(--spacing-1) var(--spacing-2);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    transition: background-color 0.2s;
+
+    &:hover:not(:disabled) {
+      background: var(--color-background-secondary);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__action-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__feature-description {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  &__create-new {
+    padding: var(--spacing-4);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--border-radius-base);
+    margin-bottom: var(--spacing-2);
+  }
+
+  &__create-title {
+    margin-top: 0;
+    margin-bottom: var(--spacing-3);
+  }
+
+  &__editor-wrapper {
+    margin-top: var(--spacing-3);
+  }
+
+  &__textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: var(--spacing-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    resize: vertical;
+  }
+
+  &__create-actions {
+    display: flex;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-3);
+  }
+}

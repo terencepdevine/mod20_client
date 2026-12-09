@@ -1,7 +1,8 @@
-@import "./css/libs/normalize.scss";
-@import "./css/variables/variables.scss";
-@import "./css/base/scrollbar.scss";
-@import "./css/base/typography.scss";
+@use "./css/libs/normalize.scss";
+@use "./css/variables/variables.scss";
+@use "./css/mixins/breakpoints" as *;
+@use "./css/base/scrollbar.scss";
+@use "./css/base/typography.scss";
 
 .bg-page {
   background: var(--bg-layer-0);

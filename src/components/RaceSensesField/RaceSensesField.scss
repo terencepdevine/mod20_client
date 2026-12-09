@@ -1,0 +1,37 @@
+.race-senses-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-base);
+  }
+
+  &__inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+    width: 100%;
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  &__error {
+    color: var(--color-red-600);
+    font-size: var(--font-size-sm);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+}

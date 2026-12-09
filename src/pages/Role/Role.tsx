@@ -1,4 +1,5 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigation } from "react-router-dom";
+import { motion } from "motion/react";
 import { RoleType } from "@mod20/types";
 import { useRole, useSystem } from "../../hooks/useProvider";
 import { useEntityImages } from "../../hooks/useImages";
@@ -6,8 +7,12 @@ import { RoleProvider } from "../../provider/RoleProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import Hero from "../../components/Hero/Hero";
 import EntitySidebar from "../../components/EntitySidebar";
-import { BreadcrumbItem } from "../../components/Breadcrumbs/Breadcrumbs";
+import Breadcrumbs, {
+  BreadcrumbItem,
+} from "../../components/Breadcrumbs/Breadcrumbs";
+import { Heading } from "../../components/Heading";
 import { joinWithComma } from "../../utils/joinWithComma";
+import Loading from "../../components/Loading/Loading";
 import "./Role.scss";
 
 const Role: React.FC = () => {
@@ -26,64 +31,84 @@ const Role: React.FC = () => {
 };
 
 const RoleContent: React.FC = () => {
-  const { data, isPending, isError, error } = useRole();
+  const navigation = useNavigation();
+  const { data, isError, error } = useRole();
   const { data: systemData } = useSystem();
+
   const role = data as RoleType;
 
-  const {
-    galleryImageUrls,
-    backgroundImageUrl: roleBackgroundUrl,
-  } = useEntityImages(role);
+  const { galleryImageUrls, backgroundImageUrl: roleBackgroundUrl } =
+    useEntityImages(role);
   const { backgroundImageUrl: systemBackgroundUrl } =
     useEntityImages(systemData);
 
-  if (isPending) return <h1>Loading...</h1>;
+  // Show loading during navigation
+  if (navigation.state === "loading" || !data) {
+    return (
+      <div className="content-wrap">
+        <div className="content">
+          <Loading />
+        </div>
+      </div>
+    );
+  }
+
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
-
-  if (!data) {
-    return <div>Error: Role data is missing.</div>;
-  }
 
   const backgroundImageUrl = roleBackgroundUrl || systemBackgroundUrl;
 
   const breadcrumbs: BreadcrumbItem[] = [
     {
-      label: systemData?.name || "System",
-      href: `/systems/${systemData?.slug}`,
-    },
-    {
       label: "Roles",
+      href: `/systems/${systemData?.slug}/roles`,
+    },
+    // Add current role as last item (will be disabled)
+    {
+      label: role.name,
     },
   ];
+
+  const features = [...(role.features || [])].sort(
+    (a, b) => (a.level || 0) - (b.level || 0) || (a.order || 0) - (b.order || 0),
+  );
 
   const navItems = [
     { id: "hit-points", label: "Hit Points" },
     { id: "proficiencies", label: "Proficiencies" },
+    ...(features.length > 0 ? [{ id: "features", label: "Features" }] : []),
   ];
 
   return (
-    <div className="content-wrap">
+    <motion.div
+      className="content-wrap"
+      initial={{ opacity: 0, y: 0 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+    >
       <div className="content">
-        <div className="content__main">
-          <Hero name={role.name} backgroundImage={backgroundImageUrl} breadcrumbs={breadcrumbs} />
-          <div className="wysiwyg">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+        <div className="content__main-wrapper">
+          <Hero name={role.name} backgroundImage={backgroundImageUrl} />
+          <div className="content__main wysiwyg">
+            {role.introduction && (
+              <div
+                id="introduction"
+                className="text-lg"
+                dangerouslySetInnerHTML={{
+                  __html: role.introduction as string,
+                }}
+              />
+            )}
 
-          {role.introduction && (
-            <div
-              id="introduction"
-              className="text-lg"
-              dangerouslySetInnerHTML={{ __html: role.introduction as string }}
-            ></div>
-          )}
-
-          <div>
-            <h2>Class Features</h2>
+            <Heading size="large" id="class-features">
+              Class Features
+            </Heading>
             <p>As a {role.name}, you gain the following class features.</p>
-          </div>
 
-          <div id="hit-points">
-            <h3>Hit Points</h3>
+            <Heading size="medium" id="hit-points">
+              Hit Points
+            </Heading>
             <p>
               <strong>Hit Points:</strong> 1d{role.hp_dice} per {role.name}{" "}
               level
@@ -97,37 +122,16 @@ const RoleContent: React.FC = () => {
               your {role.primaryAbility?.name || "primary ability"} modifier per{" "}
               {role.name} level after 1st.
             </p>
-          </div>
 
-          <div id="proficiencies">
-            <h3>Proficiencies</h3>
-            {role.armorTaxonomies && (
-              <p>
-                <strong>Armor: </strong>
-                {role.armorTaxonomies
-                  ? joinWithComma(role.armorTaxonomies.map((item) => item.name))
-                  : "None"}
-              </p>
-            )}
-            {role.weaponTaxonomies && (
-              <p>
-                <strong>Weapons: </strong>
-                {role.weaponTaxonomies
-                  ? joinWithComma(
-                      role.weaponTaxonomies.map((item) => item.name),
-                    )
-                  : "None"}
-              </p>
-            )}
-            <p>
-              <strong>Tools: </strong>
-              {role.tools ? joinWithComma(role.tools) : "None"}
-            </p>
+            <Heading size="medium" id="proficiencies">
+              Proficiencies
+            </Heading>
+            {/* Armor, weapon and tool proficiencies come with role proficiency grants */}
             {role.savingThrows && (
               <p>
                 <strong>Saving Throws: </strong>
-                {role.savingThrows
-                  ? joinWithComma(role.savingThrows)
+                {role.savingThrows.length
+                  ? joinWithComma(role.savingThrows.map((item) => item.name))
                   : "None"}
               </p>
             )}
@@ -135,26 +139,44 @@ const RoleContent: React.FC = () => {
               <p>
                 <strong>Skills: </strong>
                 {role.skills
-                  ? joinWithComma(role.skills.map((item) => 
-                      item.relatedAbility 
-                        ? `${item.name} (${item.relatedAbility.name})`
-                        : item.name
-                    ))
+                  ? joinWithComma(
+                      role.skills.map((item) =>
+                        item.relatedAbility
+                          ? `${item.name} (${item.relatedAbility.name})`
+                          : item.name,
+                      ),
+                    )
                   : "None"}
               </p>
             )}
-          </div>
+
+            {features.length > 0 && (
+              <Heading size="large" id="features">
+                Features
+              </Heading>
+            )}
+            {features.map((feature) => (
+              <section key={feature.id}>
+                <Heading size="medium" id={`feature-${feature.id}`}>
+                  Level {feature.level}: {feature.name}
+                </Heading>
+                {feature.description && (
+                  <div
+                    dangerouslySetInnerHTML={{ __html: feature.description }}
+                  />
+                )}
+              </section>
+            ))}
           </div>
         </div>
         <EntitySidebar
           entityName={role.name}
           galleryImageUrls={galleryImageUrls}
           characterSheets={role.characterSheets}
-          category="roles"
           navItems={navItems}
         />
       </div>
-    </div>
+    </motion.div>
   );
 };
 

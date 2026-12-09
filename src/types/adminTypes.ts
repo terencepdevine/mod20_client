@@ -1,72 +1,335 @@
-import { SystemType, RoleType, RaceType, TraitType } from "@mod20/types";
+import {
+  SystemType,
+  RoleType,
+  RoleInput,
+  RoleHitDice,
+  RaceType,
+  RaceInput,
+  RaceSenseInput,
+  RaceSenseType,
+  RaceTraitInput,
+  RaceTraitType,
+  ProficiencyCategory,
+  ProficiencyGrantInput,
+  ProficiencyGrantType,
+  TraitRecharge,
+  TraitType,
+  AbilityType,
+  SkillInput,
+  LanguageType,
+  SystemGameplay,
+} from "@mod20/types";
 
 // =============================================================================
 // FORM DATA TYPES
 // =============================================================================
 
 /**
- * Form data for System admin components
+ * Form representation of an Ability
+ * Differs from AbilityType because:
+ * - id is optional (new abilities don't have IDs until saved)
+ * - system is omitted (inherited from parent System)
  */
-export type SystemFormData = Pick<
-  SystemType,
-  "name" | "introduction" | "mental" | "mentalName" | "mentalConditions" | "backgroundColorFamily" | "primaryColorFamily" | "headerFontFamily" | "bodyFontFamily"
-> & {
-  backgroundImageId?: string | null;
-  maxLevel: number; // Maximum character level (1-100)
-  abilities?: Array<{
-    id?: string; // Preserve ID for existing abilities
-    name: string;
-    description?: string;
-    abbr?: string;
-    order?: number;
-  }>;
-  skills?: Array<{
-    id?: string; // Preserve ID for existing skills
-    name: string;
-    description?: string;
-    relatedAbility?: string;
-  }>;
+export type AbilityFormData = Omit<AbilityType, 'id' | 'system'> & {
+  id?: string;
+};
+
+/**
+ * Form representation of a Skill
+ * Same as SkillInput except relatedAbility is never null ("" = none, for select inputs)
+ */
+export type SkillFormData = Omit<SkillInput, 'relatedAbility'> & {
+  relatedAbility?: string;
+};
+
+/**
+ * Form representation of a Language
+ * Differs from LanguageType because:
+ * - id is optional (new languages don't have IDs until saved)
+ * - system is omitted (inherited from parent System)
+ */
+export type LanguageFormData = Omit<LanguageType, 'id' | 'system' | 'slug' | 'createdAt' | 'updatedAt'> & {
+  id?: string;
+};
+
+/**
+ * Form representation of SystemGameplay
+ * Uses form-specific types for abilities, skills, and languages
+ */
+// maxLevel isn't edited by the system form, so it's optional here
+export type SystemGameplayFormData = Omit<SystemGameplay, 'abilities' | 'skills' | 'languages' | 'maxLevel'> & {
+  maxLevel?: number;
+  abilities?: AbilityFormData[];
+  skills?: SkillFormData[];
+  languages?: LanguageFormData[];
+};
+
+/**
+ * Form data for System admin components
+ * Uses form-specific types for nested arrays that differ from API representation
+ */
+export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
+  gameplay?: SystemGameplayFormData;
 };
 
 /**
  * Form data for Role admin components
  */
-export type RoleFormData = Pick<RoleType, "name" | "introduction"> & {
-  hp_dice: string; // Form uses string, API expects number
-  primaryAbility?: string; // Form uses ID string, API expects full object
-  characterSheets?: Array<{
-    name: string;
-    fileId: string;
-    orderby: number;
-  }>;
+export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterSheets"> & {
+  hp_dice: string; // Select values are strings; converted to RoleHitDice in roleFormToInput
+  primaryAbility?: string; // Ability ID ("" = none)
 };
 
 /**
- * Form data for Race admin components
+ * A race's defense lists. Damage defenses pick from the system's damage types,
+ * condition defenses from its conditions.
  */
-export type RaceFormData = Pick<
-  RaceType,
-  | "name"
-  | "introduction"
-  | "speedWalking"
-  | "speedFlying"
-  | "speedSwimming"
-  | "speedClimbing"
-  | "speedBurrowing"
-  | "age"
-  | "size"
-  | "languages"
-> & {
-  traits?: Array<{
-    trait: string; // Trait ID
-    order?: number;
-  }>;
-  characterSheets?: Array<{
-    name: string;
-    fileId: string;
-    orderby: number;
-  }>;
+export type RaceDamageDefenseList = "resistances" | "immunities" | "vulnerabilities";
+export type RaceConditionDefenseList = "conditionAdvantages" | "conditionImmunities";
+
+/**
+ * Row labels for each defense list. Keyed by every list, in display order.
+ */
+export const DAMAGE_DEFENSE_LABELS: Record<RaceDamageDefenseList, string> = {
+  resistances: "Resistance",
+  immunities: "Immunity",
+  vulnerabilities: "Vulnerability",
 };
+export const CONDITION_DEFENSE_LABELS: Record<RaceConditionDefenseList, string> = {
+  conditionAdvantages: "Advantage on saves",
+  conditionImmunities: "Immunity",
+};
+
+const DAMAGE_DEFENSE_LISTS = Object.keys(DAMAGE_DEFENSE_LABELS) as RaceDamageDefenseList[];
+const CONDITION_DEFENSE_LISTS = Object.keys(CONDITION_DEFENSE_LABELS) as RaceConditionDefenseList[];
+
+/**
+ * One defense row in the race form: an item (damage type or condition) and the
+ * list it goes in. The form edits each group as one list of rows, so an item
+ * can only be picked once per group; raceFormToInput splits the rows back into
+ * the API's lists.
+ */
+export interface RaceDefenseFormData {
+  item: string; // Damage type or condition item id
+  list: RaceDamageDefenseList | RaceConditionDefenseList;
+  note: string; // "" = no note
+}
+
+/**
+ * Form data for Race admin components
+ * Same as RaceInput (ids) except parentRace uses "" for "none", and the
+ * defense lists are edited as two groups of rows.
+ * Images are managed by the MediaLibrary, not the form.
+ */
+export type RaceFormData = Omit<
+  RaceInput,
+  | "parentRace"
+  | "traits"
+  | "senses"
+  | RaceDamageDefenseList
+  | RaceConditionDefenseList
+  | "lore"
+  | "images"
+  | "backgroundImageId"
+> & {
+  parentRace?: string; // Parent race ID ("" = base race)
+  traits: RaceTraitFormData[];
+  senses: RaceSenseFormData[];
+  damageDefenses: RaceDefenseFormData[];
+  conditionDefenses: RaceDefenseFormData[];
+  lore: RaceLoreSectionFormData[]; // In order; order is set from position on submit
+};
+
+/**
+ * One lore section in the race form. The section's id is kept as sectionId,
+ * because useFieldArray uses `id` for its own row keys.
+ */
+export interface RaceLoreSectionFormData {
+  sectionId: string; // "" = new section
+  title: string;
+  body: string; // Rich text HTML
+}
+
+// Titles offered as quick-add lore sections
+export const LORE_SECTION_PRESETS = [
+  "Appearance",
+  "Culture",
+  "Age",
+  "Naming",
+  "Relations",
+] as const;
+
+// The rows of one defense list, as sent to the API
+const defenseRowsIn = (rows: RaceDefenseFormData[], list: RaceDefenseFormData["list"]) =>
+  rows
+    .filter((row) => row.list === list)
+    .map((row) => ({ item: row.item, note: row.note.trim() || undefined }));
+
+const toDamageDefenses = (rows: RaceDefenseFormData[], list: RaceDamageDefenseList) =>
+  defenseRowsIn(rows, list).map(({ item, note }) => ({ damageType: item, note }));
+
+const toConditionDefenses = (rows: RaceDefenseFormData[], list: RaceConditionDefenseList) =>
+  defenseRowsIn(rows, list).map(({ item, note }) => ({ condition: item, note }));
+
+/**
+ * One trait row in the race form. Inputs hold text, so the numbers and the
+ * uses choice are converted in raceFormToInput.
+ */
+export interface RaceTraitFormData {
+  trait: string; // Trait id
+  level: string; // "" = from level 1
+  usesType: "" | "fixed" | "proficiencyBonus"; // "" = no limit on uses
+  usesAmount: string; // Number of uses when usesType is "fixed"
+  usesRecharge: "" | TraitRecharge;
+  proficiencies: ProficiencyGrantFormData[]; // What the trait grants on this race
+}
+
+/**
+ * One proficiency grant in a form. count is input text, used for choices;
+ * proficiencyGrantToInput converts it.
+ */
+export interface ProficiencyGrantFormData {
+  category: ProficiencyCategory;
+  type: ProficiencyGrantInput["type"];
+  count: string;
+  options: string[]; // Skill or list item ids
+}
+
+export const EMPTY_PROFICIENCY_GRANT: ProficiencyGrantFormData = {
+  category: "skill",
+  type: "choice",
+  count: "1",
+  options: [],
+};
+
+export const proficiencyGrantToFormData = (
+  grant: ProficiencyGrantType,
+): ProficiencyGrantFormData => ({
+  category: grant.category,
+  type: grant.type,
+  count: grant.type === "choice" ? grant.count.toString() : "1",
+  options: grant.options.map((option) => option.id),
+});
+
+export const proficiencyGrantToInput = ({
+  category,
+  type,
+  count,
+  options,
+}: ProficiencyGrantFormData): ProficiencyGrantInput =>
+  type === "choice"
+    ? { category, type, count: Number(count), options }
+    : { category, type, options };
+
+/**
+ * One sense row in the race form (range from a number input)
+ */
+export interface RaceSenseFormData {
+  sense: string; // Sense item id
+  range: number; // Feet
+  note: string; // "" = no note
+}
+
+export const EMPTY_RACE_SENSE: RaceSenseFormData = {
+  sense: "",
+  range: 60,
+  note: "",
+};
+
+const raceSenseToFormData = (entry: RaceSenseType): RaceSenseFormData => ({
+  sense: entry.sense.id,
+  range: entry.range,
+  note: entry.note ?? "",
+});
+
+const raceSenseToInput = (row: RaceSenseFormData): RaceSenseInput => ({
+  sense: row.sense,
+  range: row.range,
+  note: row.note.trim() || undefined,
+});
+
+export const EMPTY_RACE_TRAIT: RaceTraitFormData = {
+  trait: "",
+  level: "",
+  usesType: "",
+  usesAmount: "",
+  usesRecharge: "",
+  proficiencies: [],
+};
+
+const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
+  trait: link.trait.id,
+  level: link.level?.toString() ?? "",
+  usesType: !link.uses
+    ? ""
+    : link.uses.amount === "proficiencyBonus"
+      ? "proficiencyBonus"
+      : "fixed",
+  usesAmount:
+    typeof link.uses?.amount === "number" ? link.uses.amount.toString() : "",
+  usesRecharge: link.uses?.recharge ?? "",
+  proficiencies: link.proficiencies.map(proficiencyGrantToFormData),
+});
+
+const raceTraitToInput = (row: RaceTraitFormData): RaceTraitInput => ({
+  trait: row.trait,
+  proficiencies: row.proficiencies.map(proficiencyGrantToInput),
+  level: row.level ? Number(row.level) : undefined,
+  uses: row.usesType
+    ? {
+        amount:
+          row.usesType === "proficiencyBonus"
+            ? "proficiencyBonus"
+            : Number(row.usesAmount),
+        recharge: row.usesRecharge as TraitRecharge,
+      }
+    : undefined,
+});
+
+// =============================================================================
+// FORM -> INPUT CONVERSION
+// =============================================================================
+
+/**
+ * Converts Race form values to the RaceInput payload sent to the API
+ */
+export const raceFormToInput = ({
+  damageDefenses,
+  conditionDefenses,
+  lore,
+  ...data
+}: RaceFormData): RaceInput => ({
+  ...data,
+  lore: lore.map(({ sectionId, title, body }, order) => ({
+    ...(sectionId && { id: sectionId }),
+    title: title.trim(),
+    body,
+    order,
+  })),
+  resistances: toDamageDefenses(damageDefenses, "resistances"),
+  immunities: toDamageDefenses(damageDefenses, "immunities"),
+  vulnerabilities: toDamageDefenses(damageDefenses, "vulnerabilities"),
+  conditionAdvantages: toConditionDefenses(conditionDefenses, "conditionAdvantages"),
+  conditionImmunities: toConditionDefenses(conditionDefenses, "conditionImmunities"),
+  parentRace: data.parentRace || null,
+  // "" until a creature type is picked; the API then defaults to Humanoid
+  creatureType: data.creatureType || undefined,
+  size: data.size && {
+    options: data.size.options,
+    description: data.size.description?.trim() || undefined,
+  },
+  traits: data.traits.map(raceTraitToInput),
+  senses: data.senses.map(raceSenseToInput),
+});
+
+/**
+ * Converts Role form values to the RoleInput payload sent to the API
+ */
+export const roleFormToInput = (data: RoleFormData): RoleInput => ({
+  ...data,
+  hp_dice: data.hp_dice ? (Number(data.hp_dice) as RoleHitDice) : undefined,
+  primaryAbility: data.primaryAbility || null,
+});
 
 /**
  * Form data for Trait admin components
@@ -78,66 +341,107 @@ export type TraitFormData = Pick<TraitType, "name" | "description">;
 // =============================================================================
 
 /**
- * Creates form data for Race from entity data
+ * Creates form data for Race from entity data (no race = empty create form)
  */
-export const createRaceFormData = (race: RaceType): RaceFormData => ({
-  name: race.name || "",
-  introduction: race.introduction || "",
-  size: race.size || "",
-  languages: race.languages || "",
-  speedWalking: race.speedWalking,
-  speedFlying: race.speedFlying,
-  speedSwimming: race.speedSwimming,
-  speedClimbing: race.speedClimbing,
-  speedBurrowing: race.speedBurrowing,
-  age: race.age,
-  traits: race.traits?.map((trait, index) => ({
-    trait: trait.id,
-    order: trait.order ?? index,
-  })) || [],
-  characterSheets: race.characterSheets || [],
+export const createRaceFormData = (race?: RaceType): RaceFormData => ({
+  name: race?.name || "",
+  introduction: race?.introduction || "",
+  size: {
+    options: race?.size.options.map((option) => option.id) ?? [],
+    description: race?.size.description || "",
+  },
+  parentRace: race?.parentRace?.id || "",
+  creatureType: race?.creatureType.id || "",
+  speedWalking: race?.speedWalking,
+  speedFlying: race?.speedFlying,
+  speedSwimming: race?.speedSwimming,
+  speedClimbing: race?.speedClimbing,
+  speedBurrowing: race?.speedBurrowing,
+  lore: [...(race?.lore ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .map((section) => ({
+      sectionId: section.id,
+      title: section.title,
+      body: section.body,
+    })),
+  features_description: race?.features_description || "",
+  traits: race?.traits.map(raceTraitToFormData) ?? [],
+  senses: race?.senses.map(raceSenseToFormData) ?? [],
+  damageDefenses: DAMAGE_DEFENSE_LISTS.flatMap((list) =>
+    (race?.[list] ?? []).map((entry) => ({
+      item: entry.damageType.id,
+      list,
+      note: entry.note ?? "",
+    })),
+  ),
+  conditionDefenses: CONDITION_DEFENSE_LISTS.flatMap((list) =>
+    (race?.[list] ?? []).map((entry) => ({
+      item: entry.condition.id,
+      list,
+      note: entry.note ?? "",
+    })),
+  ),
+  hiddenParentTraits: race?.hiddenParentTraits ?? [],
+  characterSheets: race?.characterSheets || [],
+});
+
+// Hit dice a new role starts with
+const DEFAULT_HIT_DICE: RoleHitDice = 8;
+
+/**
+ * Creates form data for Role from entity data (no role = empty create form)
+ */
+export const createRoleFormData = (role?: RoleType): RoleFormData => ({
+  name: role?.name || "",
+  introduction: role?.introduction || "",
+  hp_dice: (role?.hp_dice ?? DEFAULT_HIT_DICE).toString(),
+  primaryAbility: role?.primaryAbility?.id || "",
+  characterSheets: role?.characterSheets || [],
 });
 
 /**
- * Creates form data for Role from entity data
+ * Creates form data for Trait from entity data (no trait = empty create form)
  */
-export const createRoleFormData = (role: RoleType): RoleFormData => ({
-  name: role.name || "",
-  introduction: role.introduction || "",
-  hp_dice: role.hp_dice?.toString() || "",
-  primaryAbility: role.primaryAbility?.id || "",
-  characterSheets: role.characterSheets || [],
-});
-
-/**
- * Creates form data for Trait from entity data
- */
-export const createTraitFormData = (trait: TraitType): TraitFormData => ({
-  name: trait.name || "",
-  description: trait.description || "",
+export const createTraitFormData = (trait?: TraitType): TraitFormData => ({
+  name: trait?.name || "",
+  description: trait?.description || "",
 });
 
 /**
  * Creates form data for System from entity data
+ * Returns proper nested structure matching SystemType
  */
 export const createSystemFormData = (
   system: SystemType,
-  formatAbilitiesForForm: (abilities: any[]) => any[],
-  formatSkillsForForm: (skills: any[]) => any[]
+  formatAbilitiesForForm?: (abilities: any[]) => any[],
+  formatSkillsForForm?: (skills: any[]) => any[],
+  formatLanguagesForForm?: (languages: any[]) => any[]
 ): SystemFormData => ({
   name: system.name || "",
-  introduction: system.introduction || "",
-  backgroundImageId: system.backgroundImageId,
-  maxLevel: system.character?.maxLevel || 20,
-  abilities: formatAbilitiesForForm(system.abilities || []),
-  skills: formatSkillsForForm(system.skills || []),
-  mental: system.mental || false,
-  mentalName: system.mentalName || "",
-  mentalConditions: system.mentalConditions || [],
-  backgroundColorFamily: system.backgroundColorFamily || "gray",
-  primaryColorFamily: system.primaryColorFamily || "blue",
-  headerFontFamily: system.headerFontFamily || "rubik",
-  bodyFontFamily: system.bodyFontFamily || "nunito-sans",
+  introduction: {
+    introduction: system.introduction?.introduction || "",
+    excerpt: system.introduction?.excerpt || "",
+    featuredImageId: system.introduction?.featuredImageId,
+    thumbnailImageId: system.introduction?.thumbnailImageId,
+  },
+  gameplay: {
+    abilities: formatAbilitiesForForm
+      ? formatAbilitiesForForm(system.gameplay?.abilities || [])
+      : system.gameplay?.abilities || [],
+    skills: formatSkillsForForm
+      ? formatSkillsForForm(system.gameplay?.skills || [])
+      : system.gameplay?.skills || [],
+    languages: formatLanguagesForForm
+      ? formatLanguagesForForm(system.gameplay?.languages || [])
+      : system.gameplay?.languages || [],
+    mentalSystem: {
+      enabled: system.gameplay?.mentalSystem?.enabled || false,
+      statName: system.gameplay?.mentalSystem?.statName || "",
+      conditions: system.gameplay?.mentalSystem?.conditions || [],
+      tiers: system.gameplay?.mentalSystem?.tiers || [],
+    },
+  },
+  guide: system.guide || {},
 });
 
 // =============================================================================
@@ -150,10 +454,10 @@ export interface SystemMutationData {
 }
 
 /**
- * Base interface for all admin form components
+ * Base interface for entity admin forms. Each form takes its entity under its
+ * own name (race, role, trait); leaving it out puts the form in create mode.
  */
-interface BaseAdminFormProps<TEntity, TFormData> {
-  entity: TEntity;
+interface BaseAdminFormProps<TFormData> {
   isUpdating: boolean;
   optimisticData: Partial<TFormData> | null;
   onSubmit: (data: TFormData) => void;
@@ -174,6 +478,7 @@ export interface AdminSystemFormProps {
   onSubmit: (data: SystemFormData) => void;
   formatAbilitiesForForm: (abilities: any[]) => any[];
   formatSkillsForForm: (skills: any[]) => any[];
+  formatLanguagesForForm: (languages: any[]) => any[];
   // Optional delete functionality
   systemSlug?: string;
   onDelete?: () => void;
@@ -183,23 +488,23 @@ export interface AdminSystemFormProps {
 /**
  * Admin form props for Role components
  */
-export interface AdminRoleFormProps extends BaseAdminFormProps<RoleType, RoleFormData> {
-  role: RoleType;
+export interface AdminRoleFormProps extends BaseAdminFormProps<RoleFormData> {
+  role?: RoleType; // undefined = create a new role
   system: SystemType;
+  onRefetch?: () => void;
 }
 
 /**
  * Admin form props for Race components
  */
-export interface AdminRaceFormProps extends BaseAdminFormProps<RaceType, RaceFormData> {
-  race: RaceType;
+export interface AdminRaceFormProps extends BaseAdminFormProps<RaceFormData> {
+  race?: RaceType; // undefined = create a new race
   system: SystemType;
 }
 
 /**
  * Admin form props for Trait components
  */
-export interface AdminTraitFormProps extends BaseAdminFormProps<TraitType, TraitFormData> {
-  trait?: TraitType | null;
-  system: SystemType;
+export interface AdminTraitFormProps extends BaseAdminFormProps<TraitFormData> {
+  trait?: TraitType; // undefined = create a new trait
 }

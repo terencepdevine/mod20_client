@@ -1,35 +1,73 @@
+@use "../../css/mixins/breakpoints" as *;
+
 .image-gallery {
   $el: &;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
+  padding: var(--spacing-2);
+  border-bottom: solid 1px var(--color-border-0);
+
+  &__desktop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+
+    @include bp(md, max) {
+      display: none;
+    }
+  }
+
+  &__mobile {
+    display: none;
+
+    @include bp(md, max) {
+      display: block;
+    }
+  }
+
   &__item {
     position: relative;
-    border-radius: var(--border-radius-0);
+    border-radius: var(--border-radius-base);
     overflow: hidden;
+    background: var(--color-primary-500);
 
     &--featured {
       width: 100%;
     }
 
     &:hover {
+      #{$el}__icon {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
       #{$el}__image {
         opacity: 0.4;
       }
 
       #{$el}__overlay {
-        color: var(--text-action);
+        background-color: color-mix(in srgb, var(--bg-layer-0) 0%, transparent);
       }
     }
   }
 
+  &__icon {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+    transition: 0.15s ease all;
+    pointer-events: none;
+  }
+
   &__thumbnails {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--spacing-2);
 
-    .image-gallery__item {
-      flex: 1 1 0;
-      min-width: 0;
+    #{$el}__icon {
+      width: var(--spacing-6);
+      height: var(--spacing-6);
     }
   }
 
@@ -57,7 +95,34 @@
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
     color: var(--text-primary);
-    background-color: color-mix(in srgb, var(--bg-layer-0) 80%, transparent);
+    background-color: color-mix(in srgb, var(--bg-layer-0) 60%, transparent);
     pointer-events: none;
+    transition: 0.15s ease all;
+  }
+
+  &__swiper {
+    width: 100%;
+    padding: 0 var(--spacing-4);
+
+    .swiper-slide {
+      width: calc(100% - 80px) !important;
+      height: 250px !important;
+      opacity: 0.5;
+      transition: opacity 0.3s ease;
+      overflow: hidden;
+
+      &-active {
+        opacity: 1;
+      }
+
+      img {
+        width: 100% !important;
+        height: 250px !important;
+        max-width: 100% !important;
+        object-fit: cover !important;
+        cursor: pointer;
+        display: block;
+      }
+    }
   }
 }

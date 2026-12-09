@@ -6,16 +6,17 @@ import { AdminTraitForm } from "../../components/AdminTraitForm/AdminTraitForm";
 import Loading from "../../components/Loading/Loading";
 import { useUpdateTrait } from "../../hooks/useUpdateTrait";
 import { useDeleteTrait } from "../../hooks/useDeleteTrait";
-import { TraitFormData } from "../../components/AdminTraitForm/AdminTraitForm";
+import { TraitFormData } from "../../types/adminTypes";
 import { useQuery } from "@tanstack/react-query";
-import { getTrait } from "../../services/apiTrait";
+import { traitQuery } from "../../hooks/useTraits";
 
 const AdminTrait: React.FC = () => {
-  const { systemSlug, sectionSlug } = useParams<{ 
-    systemSlug: string; 
-    sectionSlug: string; 
+  // Both params are always present on this route (systems/:systemSlug/traits/:sectionSlug)
+  const { systemSlug = "", sectionSlug = "" } = useParams<{
+    systemSlug: string;
+    sectionSlug: string;
   }>();
-  
+
   const {
     data: system,
     isPending: systemPending,
@@ -28,25 +29,19 @@ const AdminTrait: React.FC = () => {
     isPending: traitPending,
     isError: traitError,
     error: traitErrorMessage,
-  } = useQuery({
-    queryKey: ["trait", sectionSlug],
-    queryFn: () => getTrait(sectionSlug as string),
-    enabled: !!sectionSlug,
-  });
+  } = useQuery(traitQuery(systemSlug, sectionSlug));
 
   const { mutate: updateTrait, isPending: isUpdating } = useUpdateTrait(
-    sectionSlug as string,
-    system?.id,
+    systemSlug,
+    sectionSlug,
   );
-  
-  const { mutate: deleteTrait, isPending: isDeleting } = useDeleteTrait(
-    systemSlug as string,
-    system?.id,
-  );
+
+  const { mutate: deleteTrait, isPending: isDeleting } =
+    useDeleteTrait(systemSlug);
 
   // Loading and error states
   if (systemPending || traitPending) {
-    return <Loading message="Loading..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
   
   if (systemError && systemErrorMessage !== null) {
@@ -92,7 +87,6 @@ const AdminTrait: React.FC = () => {
   return (
     <AdminTraitForm
       trait={trait}
-      system={system}
       isUpdating={isUpdating}
       optimisticData={null}
       onSubmit={handleFormSubmit}

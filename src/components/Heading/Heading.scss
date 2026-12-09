@@ -1,39 +1,44 @@
 .heading {
+  $el: &;
   display: flex;
   align-items: center;
-  gap: var(--spacing-2);
+  gap: var(--spacing-1);
   margin: 0;
 
   &--small {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-xl) !important;
   }
 
   &--medium {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-2xl) !important;
   }
 
   &--large {
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-3xl) !important;
+  }
+
+  &__icon-link {
+    fill: var(--icon-secondary);
+    transition: 0.15s ease all;
   }
 
   &__link-button {
+    position: relative;
     background: none;
     border: none;
-    padding: var(--spacing-1);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--border-radius-sm);
-    color: var(--text-secondary);
-    transition:
-      opacity 0.2s,
-      color 0.2s,
-      background-color 0.2s;
+    transition: 0.15s ease all;
 
     &:hover {
       color: var(--text-action);
       background-color: var(--bg-layer-1);
+
+      #{$el}__icon-link {
+        fill: var(--icon-primary-hover);
+      }
     }
 
     &:active {
@@ -41,12 +46,28 @@
     }
   }
 
+  &__copied-tooltip {
+    position: absolute;
+    top: calc(100% + var(--spacing-1));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--spacing-1) var(--spacing-2);
+    background-color: var(--bg-layer-3);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    border-radius: var(--border-radius-3);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+  }
+
   &:hover &__link-button {
     opacity: 1;
   }
 
-  &__link-icon {
-    width: 1.25rem;
-    height: 1.25rem;
+  &__divider {
+    flex-grow: 1;
+    height: 1px;
+    background-color: var(--color-border-0);
   }
 }

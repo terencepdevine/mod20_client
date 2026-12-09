@@ -3,28 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
-
-interface CreateRaceData {
-  name: string;
-  system: string;
-  speedWalking?: number;
-  speedFlying?: number;
-  speedSwimming?: number;
-  speedClimbing?: number;
-  speedBurrowing?: number;
-  age?: number;
-  size?: string;
-  languages?: string;
-  images?: Array<{ imageId: string; orderby: number }>;
-  backgroundImageId?: string | null;
-}
+import { RaceInput } from "@mod20/types";
 
 export const useCreateRace = (systemSlug: string) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (raceData: CreateRaceData) => createRace(systemSlug, raceData),
+    mutationFn: (raceData: RaceInput) => createRace(systemSlug, raceData),
     onSuccess: (createdRace) => {
       
       if (createdRace && createdRace.name) {

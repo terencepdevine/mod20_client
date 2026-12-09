@@ -1,0 +1,13 @@
+.system-layout {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    overflow: hidden;
+    min-height: 0;
+  }
+}

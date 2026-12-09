@@ -15,7 +15,7 @@ const AdminSystemNew: React.FC = () => {
       // Include current image data
       backgroundImageId: systemData.backgroundImageId,
       images: systemData.images,
-    };
+    } as any;
     createSystem(finalSystemData);
   };
 
@@ -43,13 +43,17 @@ const AdminSystemNew: React.FC = () => {
     return Promise.resolve({ [fieldKey]: value });
   };
 
-  // Simple format functions for abilities and skills (empty arrays for new system)
+  // Simple format functions for abilities, skills, and languages (empty arrays for new system)
   const formatAbilitiesForForm = (abilities: any[]) => {
     return abilities || [];
   };
 
   const formatSkillsForForm = (skills: any[]) => {
     return skills || [];
+  };
+
+  const formatLanguagesForForm = (languages: any[]) => {
+    return languages || [];
   };
 
   // Keep form visible during creation - AdminSystemForm will handle the creating state
@@ -70,6 +74,7 @@ const AdminSystemNew: React.FC = () => {
         onSubmit={handleFormSubmit}
         formatAbilitiesForForm={formatAbilitiesForForm}
         formatSkillsForForm={formatSkillsForForm}
+        formatLanguagesForForm={formatLanguagesForForm}
       />
     </MediaLibraryProvider>
   );

@@ -9,7 +9,7 @@ interface SearchProps {
   placeholder?: string;
 }
 
-const Search: React.FC<SearchProps> = ({ placeholder = "Search" }) => {
+const Search: React.FC<SearchProps> = ({ placeholder = "Search System" }) => {
   const [search, setSearch] = useState<string>("");
   const [isFocused, setIsFocused] = useState<boolean>(false);
 
@@ -63,7 +63,7 @@ const Search: React.FC<SearchProps> = ({ placeholder = "Search" }) => {
             type="text"
             ref={inputRef}
             className="search__input"
-            placeholder="Search"
+            placeholder={placeholder}
             value={search}
             onChange={handleSearchChange}
             onFocus={handleFocus}
@@ -77,9 +77,6 @@ const Search: React.FC<SearchProps> = ({ placeholder = "Search" }) => {
             </PillWrap>
           )}
         </div>
-        {/* <div className="search__systems">
-          <span className="search__systems-active">Cybrutalist 2345</span>
-        </div> */}
       </div>
     </div>
   );

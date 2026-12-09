@@ -10,7 +10,9 @@ import { useDeleteSystem } from "../../hooks/useDeleteSystem";
 import {
   formatAbilitiesForForm,
   formatSkillsForForm,
+  formatLanguagesForForm,
   mergeLocalChanges,
+  expandNestedKeys,
 } from "../../utils/formUtils";
 import { SystemFormData } from "../../types/adminTypes";
 
@@ -46,7 +48,20 @@ const AdminSystemContent: React.FC = () => {
 
   // Form submission handler
   const handleFormSubmit = (data: SystemFormData) => {
-    const updateData = { ...data, ...localImageChanges };
+    // Expand nested keys from localImageChanges (e.g., "introduction.thumbnailImageId" -> { introduction: { thumbnailImageId: ... } })
+    const expandedImageChanges = expandNestedKeys(localImageChanges);
+
+    // Deep merge the expanded changes with form data
+    const updateData = {
+      ...data,
+      ...expandedImageChanges,
+      // Merge introduction fields specifically to preserve both form data and image changes
+      introduction: {
+        ...data.introduction,
+        ...expandedImageChanges.introduction,
+      }
+    };
+
     mutate({ newSystem: updateData, systemSlug: systemSlug as string });
   };
 
@@ -71,6 +86,7 @@ const AdminSystemContent: React.FC = () => {
         onSubmit={handleFormSubmit}
         formatAbilitiesForForm={formatAbilitiesForForm}
         formatSkillsForForm={formatSkillsForForm}
+        formatLanguagesForForm={formatLanguagesForForm}
         systemSlug={systemSlug}
         onDelete={handleDelete}
         isDeleting={isDeleting}

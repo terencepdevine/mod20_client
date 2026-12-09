@@ -1,12 +1,16 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router-dom";
+import { RoleInput } from "@mod20/types";
 
 import { useSystem } from "../../hooks/useProvider";
 import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibraryProvider";
 import { AdminRoleForm } from "../../components/AdminRoleForm/AdminRoleForm";
 import Loading from "../../components/Loading/Loading";
 import { useCreateRole } from "../../hooks/useCreateRole";
-import { RoleFormData } from "../../types/adminTypes";
+import { RoleFormData, roleFormToInput } from "../../types/adminTypes";
+
+// Images picked in the media library before the role exists
+type RoleImageFields = Pick<RoleInput, "backgroundImageId" | "images">;
 
 const AdminRoleNew: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
@@ -19,10 +23,13 @@ const AdminRoleNew: React.FC = () => {
   const { mutate: createRole, isPending: isCreating } = useCreateRole(
     systemSlug as string,
   );
+  const [imageFields, setImageFields] = useState<RoleImageFields>({
+    backgroundImageId: null,
+    images: [],
+  });
 
-  // Loading and error states
   if (systemPending || !system) {
-    return <Loading message="Loading system..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
   if (isError && error !== null) {
     return (
@@ -34,52 +41,25 @@ const AdminRoleNew: React.FC = () => {
     );
   }
 
-  // Form submission handler
+  const updateImageField = async (fieldKey: string, value: unknown) => {
+    setImageFields((previous) => ({ ...previous, [fieldKey]: value }));
+    return { [fieldKey]: value };
+  };
+
   const handleFormSubmit = (formData: RoleFormData) => {
-    const finalRoleData = {
-      ...formData,
-      // Include current image data
-      backgroundImageId: roleData.backgroundImageId,
-      images: roleData.images,
-      system: system.id,
-      hp_dice: parseInt(formData.hp_dice),
-    };
-    createRole(finalRoleData);
+    createRole({ ...roleFormToInput(formData), ...imageFields });
   };
-
-  // Create stable role object for the form with image fields
-  const [roleData] = useState(() => ({
-    name: "",
-    introduction: "",
-    hp_dice: 8,
-    primaryAbility: undefined,
-    createdAt: null,
-    updatedAt: null,
-    // Image fields - these will be mutated directly
-    backgroundImageId: null,
-    images: [],
-  }));
-
-  // Update function for MediaLibrary - directly mutate the object to avoid re-renders
-  const updateField = async (fieldKey: string, value: any) => {
-    // Directly mutate the object to avoid triggering useEffect in AdminRoleForm
-    (roleData as any)[fieldKey] = value;
-    return Promise.resolve({ [fieldKey]: value });
-  };
-
-  // Keep form visible during creation - AdminRoleForm will handle the creating state
 
   return (
     <MediaLibraryProvider
       entityType="role"
-      entityData={roleData}
+      entityData={imageFields}
       queryKey={["role", "new"]}
-      updateEntity={updateField}
+      updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}
     >
       <AdminRoleForm
-        role={roleData}
         system={system}
         isUpdating={isCreating}
         optimisticData={null}

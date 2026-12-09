@@ -22,7 +22,7 @@ const AdminTraits: React.FC = () => {
     isPending: traitsPending,
     isError: traitsError,
     error: traitsErrorMessage,
-  } = useTraits(system?.id);
+  } = useTraits(systemSlug as string);
 
   // Loading states
   if (systemPending) {

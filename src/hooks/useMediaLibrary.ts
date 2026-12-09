@@ -19,12 +19,17 @@ interface UseMediaLibraryProps {
   systemId?: string; // System ID for filtering images
 }
 
-export const useMediaLibrary = ({ 
-  entityType, 
-  entityData, 
-  queryKey, 
+// Helper function to get nested value from object using dot notation
+const getNestedValue = (obj: any, path: string): any => {
+  return path.split('.').reduce((current, key) => current?.[key], obj);
+};
+
+export const useMediaLibrary = ({
+  entityType,
+  entityData,
+  queryKey,
   updateEntity,
-  systemId 
+  systemId
 }: UseMediaLibraryProps) => {
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
@@ -146,7 +151,7 @@ export const useMediaLibrary = ({
   // Generic mutation for adding image to entity field
   const { mutate: addImageMutation } = useMutation({
     mutationFn: async ({ imageId, config }: { imageId: string, config: ImageFieldConfig }) => {
-      const currentValue = entityData[config.fieldKey];
+      const currentValue = getNestedValue(entityData, config.fieldKey);
       let newValue;
       
       if (config.isMultiple) {
@@ -179,7 +184,7 @@ export const useMediaLibrary = ({
   // Generic mutation for removing image from entity field
   const { mutate: removeImageMutation } = useMutation({
     mutationFn: async ({ imageId, config }: { imageId: string, config: ImageFieldConfig }) => {
-      const currentValue = entityData[config.fieldKey];
+      const currentValue = getNestedValue(entityData, config.fieldKey);
       let newValue;
       
       if (config.isMultiple) {
@@ -213,7 +218,7 @@ export const useMediaLibrary = ({
       return [];
     }
 
-    const fieldValue = entityData[config.fieldKey];
+    const fieldValue = getNestedValue(entityData, config.fieldKey);
     let imageIdentifiers: string[] = [];
     
     if (config.isMultiple && Array.isArray(fieldValue)) {

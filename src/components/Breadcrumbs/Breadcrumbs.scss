@@ -1,4 +1,14 @@
 .breadcrumbs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 321px;
+  z-index: 9;
+  background: color-mix(in srgb, var(--bg-layer-1) 90%, transparent);
+  backdrop-filter: blur(24px);
+  border-bottom: solid 1px var(--color-border-0);
+  padding: 0 var(--spacing-6);
+
   &__list {
     display: flex;
     align-items: center;
@@ -28,12 +38,16 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: var(--color-text-primary);
+      color: var(--text-action);
     }
   }
 
   &__text {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+
+    &--disabled {
+      color: var(--text-disabled);
+    }
   }
 }

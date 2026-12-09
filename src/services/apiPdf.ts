@@ -79,8 +79,3 @@ export const updatePdf = async (
   const data = await response.json();
   return data.data.pdf;
 };
-
-// Get PDF URL
-export const getPdfUrl = (filename: string): string => {
-  return `http://localhost:3000/public/pdf/library/${filename}`;
-};

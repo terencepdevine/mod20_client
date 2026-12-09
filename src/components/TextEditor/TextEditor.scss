@@ -6,7 +6,7 @@
 
 .text-editor {
   border-radius: var(--border-radius-base);
-  background: var(--bg-input);
+  background: var(--bg-layer-2);
   overflow: hidden;
 
   &__toolbar {
@@ -14,7 +14,7 @@
     flex-wrap: wrap;
     gap: var(--spacing-1);
     padding: var(--spacing-2) var(--spacing-3);
-    background: var(--bg-card);
+    background: var(--bg-layer-1);
     border-bottom: 1px solid var(--border-primary);
   }
 
@@ -37,7 +37,7 @@
     width: 32px;
     height: 32px;
     border: 1px solid transparent;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--border-radius-base);
     background: transparent;
     color: var(--text-secondary);
     font-size: var(--font-size-sm);
@@ -189,7 +189,7 @@
       }
 
       code {
-        background: var(--bg-card);
+        background: var(--bg-layer-0);
         color: var(--color-primary-300);
         padding: var(--spacing-05) var(--spacing-1);
         border-radius: var(--border-radius-sm);
@@ -198,7 +198,7 @@
       }
 
       pre {
-        background: var(--bg-card);
+        background: var(--bg-layer-0);
         color: var(--text-primary);
         padding: var(--spacing-3);
         border-radius: var(--border-radius-base);
@@ -227,6 +227,63 @@
       [data-text-align="justify"] {
         text-align: justify;
       }
+    }
+  }
+}
+
+.card .text-editor {
+  background-color: var(--bg-layer-2);
+  border-radius: var(--border-radius-1);
+
+  .text-editor__toolbar {
+    background: var(--bg-layer-2);
+  }
+
+  .tiptap-editor {
+    code {
+      background: var(--bg-layer-1);
+    }
+
+    pre {
+      background: var(--bg-layer-1);
+    }
+  }
+}
+
+.card .card .text-editor {
+  background-color: var(--bg-layer-3);
+  border-radius: var(--border-radius-2);
+
+  .text-editor__toolbar {
+    background: var(--bg-layer-2);
+  }
+
+  .tiptap-editor {
+    code {
+      background: var(--bg-layer-2);
+    }
+
+    pre {
+      background: var(--bg-layer-2);
+    }
+  }
+}
+
+.card .card .card .text-editor {
+  background-color: var(--bg-layer-4);
+  border-radius: var(--border-radius-2);
+
+  .text-editor__toolbar {
+    background: var(--bg-layer-3);
+  }
+
+  .tiptap-editor {
+    code {
+      background: var(--bg-layer-3);
+    }
+
+    pre {
+      background: var(--bg-layer-3);
     }
   }
 }

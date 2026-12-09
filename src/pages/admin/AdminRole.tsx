@@ -9,7 +9,7 @@ import { AdminRoleForm } from "../../components/AdminRoleForm/AdminRoleForm";
 import { useRoleMutation } from "../../hooks/useRoleMutation";
 import { useDeleteRole } from "../../hooks/useDeleteRole";
 import { mergeRoleWithLocalChanges } from "../../utils/roleUtils";
-import { RoleFormData } from "../../types/adminTypes";
+import { RoleFormData, roleFormToInput } from "../../types/adminTypes";
 
 const AdminRole = () => {
   const { systemSlug, sectionSlug } = useParams<{
@@ -35,7 +35,7 @@ const AdminRole = () => {
 const AdminRoleContent: React.FC = () => {
   const { systemSlug, sectionSlug } = useParams();
   const { data: system, isPending: systemPending } = useSystem();
-  const { data: role, isPending, isError, error } = useRole();
+  const { data: role, isPending, isError, error, refetch } = useRole();
 
   const {
     mutate,
@@ -72,8 +72,7 @@ const AdminRoleContent: React.FC = () => {
 
   // Form submission handler
   const handleFormSubmit = (data: RoleFormData) => {
-    const updateData = { ...data, ...localImageChanges };
-    mutate(updateData);
+    mutate({ ...roleFormToInput(data), ...localImageChanges });
   };
 
   // Delete handler
@@ -101,6 +100,7 @@ const AdminRoleContent: React.FC = () => {
         sectionSlug={sectionSlug}
         onDelete={handleDelete}
         isDeleting={isDeleting}
+        onRefetch={refetch}
       />
     </MediaLibraryProvider>
   );

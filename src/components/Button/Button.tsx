@@ -4,8 +4,7 @@ import "./Button.scss";
 type ButtonProps = {
   children: React.ReactNode;
   disabled?: boolean;
-  icon?: React.ElementType;
-  variant?: "primary" | "outline" | "danger";
+  variant?: "primary" | "secondary" | "outline" | "danger";
   width?: "auto" | "full";
   size?: "sm" | "base" | "lg" | "xl";
   type?: "link" | "submit" | "button";
@@ -18,7 +17,6 @@ type ButtonProps = {
 const Button: React.FC<ButtonProps> = ({
   children,
   disabled = false,
-  icon: Icon,
   onClick,
   type = "link",
   variant,
@@ -33,21 +31,13 @@ const Button: React.FC<ButtonProps> = ({
     "button",
     size !== "base" ? `button--${size}` : "",
     width === "full" ? "button--full" : "",
+    variant === "secondary" ? "button--secondary" : "",
     variant === "outline" ? "button--outline" : "",
     variant === "danger" ? "button--danger" : "",
-    className || ""
-  ].filter(Boolean).join(" ");
-
-  // Generate icon size classes based on button size
-  const getIconClasses = () => {
-    const sizeMap = {
-      sm: "h-4 w-4",
-      base: "h-5 w-5", 
-      lg: "h-6 w-6",
-      xl: "h-7 w-7"
-    };
-    return `${sizeMap[size]} fill-sky-500`;
-  };
+    className || "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   if (type === "submit" || type === "button") {
     return (
@@ -58,19 +48,13 @@ const Button: React.FC<ButtonProps> = ({
         onClick={onClick}
         className={buttonClasses}
       >
-        {Icon && <Icon className={getIconClasses()} />}
         {children}
       </button>
     );
   }
 
   return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className={buttonClasses}
-    >
-      {Icon && <Icon className={getIconClasses()} />}
+    <Link to={to} onClick={onClick} className={buttonClasses}>
       {children}
     </Link>
   );

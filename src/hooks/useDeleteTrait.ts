@@ -2,23 +2,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { deleteTrait } from "../services/apiTrait";
+import { traitsQueryKey } from "./useTraits";
 
-export function useDeleteTrait(systemSlug: string, systemId?: string) {
+export function useDeleteTrait(systemSlug: string) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: deleteTrait, // deleteTrait now takes traitSlug
+    mutationFn: (traitSlug: string) => deleteTrait(systemSlug, traitSlug),
     onSuccess: () => {
-      // Invalidate traits query to refetch
-      if (systemId) {
-        queryClient.invalidateQueries({ queryKey: ["traits", systemId] });
-      }
-      
-      // Navigate back to traits list
+      queryClient.invalidateQueries({ queryKey: traitsQueryKey(systemSlug) });
+      // Races drop a deleted trait from their trait lists
+      queryClient.invalidateQueries({ queryKey: ["race", systemSlug] });
       navigate(`/admin/systems/${systemSlug}/traits`);
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast.error(error.message || "Failed to delete trait");
     },
   });

@@ -84,8 +84,26 @@
   }
   
   &__item-select {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
     min-width: 0;
+  }
+
+  &__item-mechanics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  &__item-error {
+    color: var(--color-red-600);
+    font-size: var(--font-size-sm);
   }
   
   &__item-remove {

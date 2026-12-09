@@ -1,6 +1,14 @@
-import { RaceType, RoleType, SystemType, SystemNavigationType, ImageType } from "@mod20/types";
-import { generateSlug } from "../utils/slugUtils";
+import {
+  RaceType,
+  RaceInput,
+  RoleType,
+  RoleInput,
+  SystemType,
+  SystemNavigationType,
+  ImageType,
+} from "@mod20/types";
 import { getAuthHeaders } from "../utils/fetchWithAuth";
+import { SystemFormData } from "../types/adminTypes";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
 
@@ -21,46 +29,30 @@ export async function getSystems(): Promise<SystemType[]> {
 }
 
 export async function createEditSystem(
-  newSystem: {
-    name?: string;
-    introduction?: string;
-    backgroundImageId?: string | null;
-    abilities?: Array<{ name: string; description?: string; order?: number }>;
-    skills?: Array<{ name: string; description?: string; relatedAbility?: string }>;
-    mental?: boolean;
-    mentalName?: string;
-    mentalConditions?: Array<{
-      id?: string;
-      name: string;
-      description?: string;
-      severity?: number;
-      minPercentage?: number;
-      maxPercentage?: number;
-      order?: number;
-    }>;
-  },
+  systemData: SystemFormData,
   systemSlug?: string,
 ): Promise<SystemType> {
+
   let res: Response;
 
   if (!systemSlug) {
     res = await fetch(`${API_URL}/systems/`, {
       method: "POST",
       headers: getAuthHeaders(),
-      body: JSON.stringify(newSystem),
+      body: JSON.stringify(systemData),
     });
   } else {
     res = await fetch(`${API_URL}/systems/${systemSlug}`, {
       method: "PATCH",
       headers: getAuthHeaders(),
-      body: JSON.stringify(newSystem),
+      body: JSON.stringify(systemData),
     });
   }
 
   if (!res.ok) {
     const errorData = await res.json();
     throw Error(
-      `Failed to create System: ${errorData.message || res.statusText}`,
+      `Failed to ${systemSlug ? 'update' : 'create'} System: ${errorData.message || res.statusText}`,
     );
   }
 
@@ -161,15 +153,7 @@ export async function getNavigation(systemSlug: string): Promise<SystemNavigatio
 
 export async function createRole(
   systemSlug: string,
-  roleData: {
-    name: string;
-    system: string;
-    hp_dice?: number;
-    introduction?: string;
-    primaryAbility?: string;
-    images?: Array<{ imageId: string; orderby: number }>;
-    backgroundImageId?: string | null;
-  }
+  roleData: RoleInput
 ): Promise<RoleType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles`, {
     method: "POST",
@@ -178,8 +162,8 @@ export async function createRole(
   });
   
   if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed creating Role: ${res.status}`);
+    const errorData = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(errorData.message || `Failed creating Role: ${res.status}`);
   }
 
   const response = await res.json();
@@ -196,14 +180,7 @@ export async function createRole(
 export async function updateRole(
   systemSlug: string,
   sectionSlug: string,
-  roleData: {
-    name: string;
-    introduction?: string;
-    hp_dice?: string;
-    primaryAbility?: string;
-    backgroundImageId?: string | null;
-    images?: Array<{ imageId: string; orderby: number }>
-  }
+  roleData: Partial<RoleInput>
 ): Promise<RoleType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`, {
     method: "PATCH",
@@ -238,20 +215,7 @@ export async function deleteRole(
 export async function updateRace(
   systemSlug: string,
   sectionSlug: string,
-  raceData: {
-    name: string;
-    speedWalking?: number;
-    speedFlying?: number;
-    speedSwimming?: number;
-    speedClimbing?: number;
-    speedBurrowing?: number;
-    age?: number;
-    size?: string;
-    languages?: string;
-    backgroundImageId?: string | null;
-    images?: Array<{ imageId: string; orderby: number }>;
-    traits?: Array<{ trait: string; order?: number }>;
-  }
+  raceData: Partial<RaceInput>
 ): Promise<RaceType> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/races/${sectionSlug}`, {
     method: "PATCH",
@@ -278,43 +242,26 @@ export async function deleteRace(
   });
   
   if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed deleting Race ${sectionSlug}: ${res.status} - ${errorText}`);
+    // e.g. "Elf still has subraces (...)"
+    const errorData = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(errorData.message || `Failed deleting Race ${sectionSlug}: ${res.status}`);
   }
 }
 
 export async function createRace(
   systemSlug: string,
-  raceData: {
-    name: string;
-    system: string;
-    speedWalking?: number;
-    speedFlying?: number;
-    speedSwimming?: number;
-    speedClimbing?: number;
-    speedBurrowing?: number;
-    age?: number;
-    size?: string;
-    languages?: string;
-    images?: Array<{ imageId: string; orderby: number }>;
-    backgroundImageId?: string | null;
-  }
+  raceData: RaceInput
 ): Promise<RaceType> {
-  // Add slug to the race data
-  const raceDataWithSlug = {
-    ...raceData,
-    slug: generateSlug(raceData.name),
-  };
-
+  // The API derives the slug from the name
   const res = await fetch(`${API_URL}/systems/${systemSlug}/races`, {
     method: "POST",
     headers: getAuthHeaders(),
-    body: JSON.stringify(raceDataWithSlug),
+    body: JSON.stringify(raceData),
   });
   
   if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed creating Race: ${res.status}`);
+    const errorData = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(errorData.message || `Failed creating Race: ${res.status}`);
   }
 
   const response = await res.json();

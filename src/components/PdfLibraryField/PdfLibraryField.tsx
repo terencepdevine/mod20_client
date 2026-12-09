@@ -12,8 +12,8 @@ import {
   getPdfsBySystem,
   uploadPdf,
   deletePdf,
-  getPdfUrl,
 } from "../../services/apiPdf";
+import { getPdfUrl } from "../../utils/imageUtils";
 import {
   DndContext,
   closestCenter,

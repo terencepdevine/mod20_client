@@ -1,13 +1,23 @@
-import React, { useState } from "react";
-import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
+import React, { useEffect } from "react";
+import { useForm, SubmitHandler, useFieldArray, Controller } from "react-hook-form";
+import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
 
 import {
   RaceFormData,
   AdminRaceFormProps,
+  CONDITION_DEFENSE_LABELS,
+  DAMAGE_DEFENSE_LABELS,
   createRaceFormData,
 } from "../../types/adminTypes";
-import { SIZE_OPTIONS } from "../../utils/raceUtils";
+import {
+  DEFAULT_CREATURE_TYPE_SLUG,
+  createParentRaceOptions,
+} from "../../utils/raceUtils";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
+import { useSystemList } from "../../hooks/useSystemList";
+import { useQuery } from "@tanstack/react-query";
+import { raceQuery } from "../../loaders/raceLoader";
+import { htmlToText } from "../../utils/htmlUtils";
 
 import Button from "../Button/Button";
 import Card from "../Card/Card";
@@ -19,13 +29,19 @@ import FormRow from "../FormRow/FormRow";
 import IconD20 from "../IconD20/IconD20";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
+import Checkbox from "../Checkbox/Checkbox";
+import Textarea from "../Textarea/Textarea";
 import { MediaLibraryImageField } from "../MediaLibrary";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import { TraitsSection } from "../TraitsSection/TraitsSection";
+import { RaceSensesField } from "../RaceSensesField";
+import { RaceDefensesField } from "../RaceDefensesField";
+import { LoreSection } from "../LoreSection";
 import { createTrait } from "../../services/apiTrait";
-import PdfLibraryField from "../PdfLibraryField";
+import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
+import "./AdminRaceForm.scss";
 
 export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   race,
@@ -46,11 +62,64 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     setValue,
     getValues,
     watch,
-    // formState: { errors },
-  } = useForm<RaceFormData>();
+    formState: { dirtyFields },
+  } = useForm<RaceFormData>({ defaultValues: createRaceFormData(race) });
+
+  // The chosen parent race, loaded in full for its traits and creature type
+  const parentRaceId = watch("parentRace");
+  const parentSlug = system.character?.races?.find(
+    (systemRace) => systemRace.id === parentRaceId,
+  )?.slug;
+  const { data: parentRace } = useQuery({
+    ...raceQuery(system.slug, parentSlug ?? ""),
+    enabled: !!parentSlug,
+  });
+
+  // A new subrace starts with its parent's creature type unless one was picked
+  useEffect(() => {
+    if (race || !parentRace || dirtyFields.creatureType) return;
+    setValue("creatureType", parentRace.creatureType.id);
+  }, [race, parentRace, dirtyFields.creatureType, setValue]);
+
+  // Parent traits this subrace shows; its own traits can't repeat them
+  const hiddenParentTraits = watch("hiddenParentTraits") ?? [];
+  const shownParentTraitIds =
+    parentRace?.traits
+      .map((link) => link.trait.id)
+      .filter((id) => !hiddenParentTraits.includes(id)) ?? [];
 
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
+
+  // Creature types come from the system's list; new races start as Humanoid
+  const { data: creatureTypes = [], isSuccess: creatureTypesLoaded } =
+    useSystemList(system.slug, "creature-types");
+  const { data: sizes = [] } = useSystemList(system.slug, "sizes");
+  const { data: senseTypes = [] } = useSystemList(system.slug, "sense-types");
+  const { data: damageTypes = [] } = useSystemList(system.slug, "damage-types");
+  const { data: conditions = [] } = useSystemList(system.slug, "conditions");
+
+  // What trait proficiency grants can offer: the system's skills and lists
+  const { data: weaponProficiencies = [] } = useSystemList(system.slug, "weapon-proficiencies");
+  const { data: armorProficiencies = [] } = useSystemList(system.slug, "armor-proficiencies");
+  const { data: toolProficiencies = [] } = useSystemList(system.slug, "tool-proficiencies");
+  const proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]> = {
+    skill: system.gameplay.skills ?? [],
+    weapon: weaponProficiencies,
+    armor: armorProficiencies,
+    tool: toolProficiencies,
+  };
+  const creatureTypeOptions = creatureTypes.map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
+  useEffect(() => {
+    if (race || getValues("creatureType")) return;
+    const humanoid = creatureTypes.find(
+      (item) => item.slug === DEFAULT_CREATURE_TYPE_SLUG,
+    );
+    if (humanoid) setValue("creatureType", humanoid.id);
+  }, [race, creatureTypes, getValues, setValue]);
 
   // Traits field array for drag and drop ordering
   const {
@@ -69,22 +138,25 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     isUpdating,
     optimisticData,
     reset,
-    (raceData) => createRaceFormData(raceData)
+    createRaceFormData,
   );
 
   // Event handlers
-  const handleFormSubmit: SubmitHandler<RaceFormData> = createProtectedSubmitHandler((data) => {
-    onSubmit(data);
-  });
+  const handleFormSubmit: SubmitHandler<RaceFormData> =
+    createProtectedSubmitHandler((data) => {
+      onSubmit(data);
+    });
 
-  const handleCharacterSheetsChange = (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => {
+  const handleCharacterSheetsChange = (
+    pdfs: Array<{ name: string; fileId: string; orderby: number }>,
+  ) => {
     setValue("characterSheets", pdfs, { shouldDirty: true });
   };
 
   // Computed values
-  const showDeleteButton = onDelete && systemSlug && sectionSlug && race.name;
-  const isNewRace = !race.name;
-  const title = isNewRace ? "Create New Race" : `Edit ${race.name}`;
+  const showDeleteButton = onDelete && systemSlug && sectionSlug && race;
+  const isNewRace = !race;
+  const title = race ? `Edit ${race.name}` : "Create New Race";
   const submitButtonText = isUpdating
     ? isNewRace
       ? "Creating..."
@@ -92,6 +164,12 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     : isNewRace
       ? "Create Race"
       : "Update Race";
+
+  // Parent race options (only base races, excluding current race)
+  const parentRaceOptions = createParentRaceOptions(
+    system?.character?.races || [],
+    race?.id,
+  );
 
   return (
     <div className="content-wrap">
@@ -103,6 +181,10 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
         isDeleting={isDeleting}
         entityName={race?.name}
         entityType="race"
+        onSave={handleSubmit(handleFormSubmit)}
+        isSaving={isUpdating}
+        saveButtonText={submitButtonText}
+        saveButtonTargetId="primary-save-button"
       >
         {title}
       </ContentTitle>
@@ -124,9 +206,67 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             {...register("name", { required: "Race name is required" })}
           />
 
+          {/* Parent Race Selector (subraces are one level deep) */}
+          <FormGroup>
+            <Select
+              label="Parent Race (Optional)"
+              placeholder="Select parent race for variant/subrace"
+              options={parentRaceOptions}
+              disabled={!!race?.subraces.length}
+              {...register("parentRace", {
+                // Hidden traits belong to one parent
+                onChange: () => setValue("hiddenParentTraits", []),
+              })}
+            />
+            {!!race?.subraces.length && (
+              <p className="admin-race-form__hint">
+                {race.name} has subraces (
+                {race.subraces.map((subrace) => subrace.name).join(", ")}), so it
+                can't become a subrace itself.
+              </p>
+            )}
+          </FormGroup>
+
+          {/* Parent traits: shown on this subrace unless hidden */}
+          {parentRace && parentRace.traits.length > 0 && (
+            <FormGroup>
+              <Label description="Traits this subrace gets from its parent. Untick one to hide it, for example to replace it with its own version.">
+                Traits from {parentRace.name}
+              </Label>
+              <Controller
+                control={control}
+                name="hiddenParentTraits"
+                render={({ field }) => (
+                  <div className="admin-race-form__parent-traits">
+                    {parentRace.traits.map((link) => {
+                      const hidden = field.value?.includes(link.trait.id) ?? false;
+                      return (
+                        <Checkbox
+                          key={link.trait.id}
+                          id={`parent-trait-${link.trait.id}`}
+                          label={link.trait.name}
+                          checked={!hidden}
+                          onChange={(event) =>
+                            field.onChange(
+                              event.target.checked
+                                ? (field.value ?? []).filter(
+                                    (id) => id !== link.trait.id,
+                                  )
+                                : [...(field.value ?? []), link.trait.id],
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              />
+            </FormGroup>
+          )}
+
           <TextEditor
             control={control}
-            defaultValue={race.introduction}
+            defaultValue={race?.introduction}
             name="introduction"
             label="Introduction"
             placeholder="Enter race introduction..."
@@ -168,25 +308,90 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
 
           {/* Physical Attributes */}
           <FormRow columns={5}>
-            <Input
-              type="number"
-              placeholder="Age..."
-              label="Age"
-              {...register("age", { valueAsNumber: true })}
-            />
-            <Select
-              placeholder="Select size"
-              label="Size"
-              options={SIZE_OPTIONS}
-              {...register("size")}
-            />
-            <Input
-              type="text"
-              placeholder="Languages spoken..."
-              label="Languages"
-              {...register("languages")}
-            />
+            {/* Rendered once the list has loaded, so the select can show the stored value */}
+            {creatureTypesLoaded && (
+              <Select
+                placeholder="Select creature type"
+                label="Creature Type"
+                options={creatureTypeOptions}
+                {...register("creatureType", {
+                  required: "Creature type is required",
+                })}
+              />
+            )}
           </FormRow>
+
+          {/* Size: every size members of this race can be, from the system's list */}
+          <FormGroup>
+            <Label description="Pick every size a member of this race can be. With more than one, the size is chosen when the race is picked.">
+              Size
+            </Label>
+            <Controller
+              control={control}
+              name="size.options"
+              render={({ field }) => (
+                <div className="admin-race-form__size-options">
+                  {sizes.map((item) => (
+                    <Checkbox
+                      key={item.id}
+                      id={`size-option-${item.id}`}
+                      label={item.name}
+                      description={htmlToText(item.description)}
+                      checked={field.value?.includes(item.id) ?? false}
+                      onChange={(event) => {
+                        const selected = new Set(field.value ?? []);
+                        if (event.target.checked) selected.add(item.id);
+                        else selected.delete(item.id);
+                        // Keep the list's own order (smallest to largest)
+                        field.onChange(
+                          sizes
+                            .filter((size) => selected.has(size.id))
+                            .map((size) => size.id),
+                        );
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            />
+            <Textarea
+              label="Size Description (Optional)"
+              placeholder="For example: about 4 to 7 feet tall"
+              rows={2}
+              {...register("size.description")}
+            />
+          </FormGroup>
+
+          {/* Senses: shared rules from the system list, range per race */}
+          <RaceSensesField
+            control={control}
+            register={register}
+            senseTypes={senseTypes}
+          />
+
+          {/* Defenses: damage types and conditions from the system lists */}
+          <RaceDefensesField
+            control={control}
+            register={register}
+            name="damageDefenses"
+            label="Damage Defenses"
+            description="Damage types this race resists, is immune to or is vulnerable to. A subrace with none shows its parent's."
+            itemLabel="Damage type"
+            items={damageTypes}
+            listLabels={DAMAGE_DEFENSE_LABELS}
+            emptyHint="This system has no damage types yet. Add them under Lists → Damage Types."
+          />
+          <RaceDefensesField
+            control={control}
+            register={register}
+            name="conditionDefenses"
+            label="Condition Defenses"
+            description="Conditions this race has advantage on saving throws against, or is immune to. A subrace with none shows its parent's."
+            itemLabel="Condition"
+            items={conditions}
+            listLabels={CONDITION_DEFENSE_LABELS}
+            emptyHint="This system has no conditions yet. Add them under Lists → Conditions."
+          />
 
           {/* Traits Section */}
           <TraitsSection
@@ -196,69 +401,89 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             append={appendTrait}
             move={moveTrait}
             setValue={setValue}
-            systemId={system.id}
+            systemSlug={system.slug}
+            maxLevel={system.gameplay.maxLevel}
+            inheritedTraitIds={shownParentTraitIds}
+            proficiencyOptions={proficiencyOptions}
             control={control}
             getValues={getValues}
-            onCreateTrait={async (traitData) => {
-              return await createTrait({
-                name: traitData.name,
-                description: traitData.description,
-                system: system.id,
-              });
-            }}
+            onCreateTrait={(traitData) => createTrait(system.slug, traitData)}
+          />
+
+          {/* Lore: titled rich-text sections (flavour, not mechanics) */}
+          <LoreSection control={control} register={register} />
+
+          {/* Features Description */}
+          <TextEditor
+            control={control}
+            defaultValue={race?.features_description}
+            name="features_description"
+            label="Features Description"
+            placeholder="Enter a description of the features for this race..."
           />
         </div>
 
         <aside className="content__sidebar">
-          <FormGroup>
-            <Label>Race Details</Label>
-            <Card>
-              <FormDetails>
-                {!isNewRace && (
-                  <div className="form-date-wrapper">
-                    <FormDate label="Created at" date={race.createdAt} />
-                    <FormDate label="Updated at" date={race.updatedAt} />
-                  </div>
-                )}
+          <div className="content__sidebar-inner">
+            <FormGroup>
+              <Label>Race Details</Label>
+              <Card>
+                <FormDetails>
+                  {race && (
+                    <div className="form-date-wrapper">
+                      <FormDate label="Created at" date={race.createdAt} />
+                      <FormDate label="Updated at" date={race.updatedAt} />
+                    </div>
+                  )}
 
-                {/* Actions */}
-                <Button disabled={isUpdating} variant="primary" type="submit">
-                  {submitButtonText}
-                  <IconD20 className="w-5 h-5" />
-                </Button>
-              </FormDetails>
-            </Card>
-          </FormGroup>
+                  {/* Actions */}
+                  <Button
+                    id="primary-save-button"
+                    disabled={isUpdating}
+                    variant="primary"
+                    type="submit"
+                  >
+                    {submitButtonText}
+                    <IconD20 className="w-5 h-5" />
+                  </Button>
+                </FormDetails>
+              </Card>
+            </FormGroup>
 
-          {/* Media */}
-          <MediaLibraryImageField
-            type="background"
-            label="Background Image"
-            description="Single background image for this race"
-            isMultiple={false}
-            maxCount={1}
-            fieldKey="backgroundImageId"
-          />
+            {/* Media */}
+            <FormGroup>
+              <MediaLibraryImageField
+                type="background"
+                label="Background Image"
+                description="Single background image for this race"
+                isMultiple={false}
+                maxCount={1}
+                fieldKey="backgroundImageId"
+              />
+            </FormGroup>
 
-          <MediaLibraryImageField
-            type="gallery"
-            label="Featured Images"
-            description="Multiple images that represent this race"
-            isMultiple={true}
-            maxCount={9}
-            fieldKey="images"
-          />
+            <FormGroup>
+              <MediaLibraryImageField
+                type="gallery"
+                label="Featured Images"
+                description="Multiple images that represent this race"
+                isMultiple={true}
+                maxCount={9}
+                fieldKey="images"
+              />
+            </FormGroup>
 
-          {/* Character Sheets */}
-          {!isNewRace && system?.id && (
-            <PdfLibraryField
-              label="Character Sheets"
-              description="Select PDF character sheets from library or upload new ones"
-              systemId={system.id}
-              value={characterSheets}
-              onChange={handleCharacterSheetsChange}
-            />
-          )}
+            {/* Character Sheets */}
+            {!isNewRace && system?.id && (
+              <DownloadableFiles
+                systemId={system.id}
+                value={characterSheets}
+                onChange={handleCharacterSheetsChange}
+                label="Character Sheets"
+                description="Select PDF character sheets from library or upload new ones"
+              />
+            )}
+          </div>
         </aside>
       </Form>
     </div>

@@ -2,22 +2,21 @@
   $el: &;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
+
   &__header {
     display: flex;
     align-items: center;
-    gap: var(--spacing-3);
+    gap: var(--spacing-2);
     justify-content: space-between;
     width: 100%;
-    padding: var(--spacing-2) var(--spacing-3);
+    padding: var(--spacing-4) var(--spacing-4);
     background: none;
     border: none;
-    border-radius: var(--border-radius-base);
     cursor: pointer;
     text-align: left;
+    border-bottom: solid 1px var(--color-border-0);
 
-    &:hover,
-    &--active {
+    &:hover {
       #{$el}__heading {
         color: var(--text-action);
       }
@@ -52,7 +51,7 @@
 
   &__subheading {
     display: block;
-    margin-top: var(--spacing-1);
+    margin-top: var(--spacing-05);
     font-size: var(--font-size-xs);
     font-style: italic;
     color: var(--text-secondary);
@@ -73,5 +72,8 @@
 
   &__content {
     overflow: hidden;
+    padding: var(--spacing-2);
+    border-bottom: solid 1px var(--color-border-0);
+    background: var(--bg-layer-2);
   }
 }

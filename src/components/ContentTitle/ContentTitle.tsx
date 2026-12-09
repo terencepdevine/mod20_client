@@ -1,12 +1,15 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./ContentTitle.scss";
 import { Link } from "react-router-dom";
+import { motion, AnimatePresence } from "motion/react";
 import {
   EllipsisVerticalIcon,
   EyeIcon,
   TrashIcon,
 } from "@heroicons/react/16/solid";
 import Tooltip from "../Tooltip/Tooltip";
+import IconD20 from "../IconD20/IconD20";
+import Button from "../Button/Button";
 
 interface ContentTitleProps {
   children: React.ReactNode;
@@ -18,6 +21,10 @@ interface ContentTitleProps {
   isDeleting?: boolean;
   entityName?: string;
   entityType?: string;
+  onSave?: () => void;
+  isSaving?: boolean;
+  saveButtonText?: string;
+  saveButtonTargetId?: string;
 }
 
 export const ContentTitle: React.FC<ContentTitleProps> = ({
@@ -30,7 +37,14 @@ export const ContentTitle: React.FC<ContentTitleProps> = ({
   isDeleting = false,
   entityName,
   entityType = "item",
+  onSave,
+  isSaving = false,
+  saveButtonText = "Save",
+  saveButtonTargetId = "primary-save-button",
 }) => {
+  const [showSaveButton, setShowSaveButton] = useState(false);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
   let linkTo = "";
   let linkLabel = "";
 
@@ -41,6 +55,31 @@ export const ContentTitle: React.FC<ContentTitleProps> = ({
     linkTo = `/systems/${systemSlug}`;
     linkLabel = "View System";
   }
+
+  useEffect(() => {
+    if (!onSave || !saveButtonTargetId) return;
+
+    const targetElement = document.getElementById(saveButtonTargetId);
+    if (!targetElement) return;
+
+    observerRef.current = new IntersectionObserver(
+      ([entry]) => {
+        setShowSaveButton(!entry.isIntersecting);
+      },
+      {
+        threshold: 0,
+        rootMargin: "-80px 0px 0px 0px",
+      },
+    );
+
+    observerRef.current.observe(targetElement);
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [onSave, saveButtonTargetId]);
 
   const handleDelete = () => {
     if (!onDelete || !entityName) return;
@@ -96,6 +135,27 @@ export const ContentTitle: React.FC<ContentTitleProps> = ({
           </button>
         </Tooltip>
       </div>
+      <AnimatePresence>
+        {onSave && showSaveButton && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12, ease: "easeOut" }}
+          >
+            <Button
+              onClick={onSave}
+              disabled={isSaving}
+              type="button"
+              variant="primary"
+              size="base"
+              icon={IconD20}
+            >
+              {isSaving ? "Saving..." : saveButtonText}
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

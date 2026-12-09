@@ -1,9 +1,10 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigation } from "react-router-dom";
+import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
 import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
-import { ArmorTaxonomyType, WeaponTaxonomyType } from "@mod20/types";
+import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
 
 const System: React.FC = () => {
@@ -21,39 +22,54 @@ const System: React.FC = () => {
 };
 
 const SystemContent: React.FC = () => {
-  const { data: system, isPending, isError, error } = useSystem();
+  const navigation = useNavigation();
+  const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl } = useEntityImages(system);
 
-  if (isPending) return <h1>Loading...</h1>;
+  console.log('System data:', system);
+  console.log('Introduction check:', system?.introduction);
+  console.log('Introduction.introduction check:', system?.introduction?.introduction);
+
+  // Show loading during navigation
+  if (navigation.state === "loading" || !system) {
+    return (
+      <div className="content-wrap">
+        <div className="content">
+          <Loading />
+        </div>
+      </div>
+    );
+  }
+
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
-  if (!system) {
-    return <div>Error: System is missing.</div>;
-  }
-
   return (
-    <div className="content-wrap">
+    <motion.div
+      className="content-wrap"
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+    >
       <div className="content">
-        <div className="content__main">
+        <div className="content__main-wrapper">
           <Hero
             name={system.name}
             backgroundImage={backgroundImageUrl}
           />
-          <div className="wysiwyg">
-            {system.introduction && (
+          <div className="content__main wysiwyg">
+            {system.introduction?.introduction && (
               <div
                 className="text-lg"
-                dangerouslySetInnerHTML={{ __html: system.introduction }}
+                dangerouslySetInnerHTML={{ __html: system.introduction.introduction }}
               ></div>
             )}
 
-          {/* Abilities Section */}
-          {system.abilities && system.abilities.length > 0 && (
+          {system.gameplay?.abilities && system.gameplay.abilities.length > 0 && (
             <section className="system-section" id="abilities">
               <h2>Abilities</h2>
               <div className="abilities-grid">
-                {system.abilities
+                {system.gameplay.abilities
                   .sort((a, b) => (a.order || 0) - (b.order || 0))
                   .map((ability, index) => (
                     <div key={ability.id || `ability-${index}`} className="ability-card">
@@ -70,12 +86,11 @@ const SystemContent: React.FC = () => {
             </section>
           )}
 
-          {/* Skills Section */}
-          {system.skills && system.skills.length > 0 && (
+          {system.gameplay?.skills && system.gameplay.skills.length > 0 && (
             <section className="system-section" id="skills">
               <h2>Skills</h2>
               <div className="skills-grid">
-                {system.skills
+                {system.gameplay.skills
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((skill, index) => (
                     <div key={skill.id || `skill-${index}`} className="skill-card">
@@ -108,11 +123,6 @@ const SystemContent: React.FC = () => {
                         dangerouslySetInnerHTML={{ __html: race.introduction }}
                       ></div>
                     )}
-                    {race.alignment?.value && (
-                      <p className="race-alignment">
-                        <strong>Alignment:</strong> {race.alignment.value}
-                      </p>
-                    )}
                   </div>
                 ))}
               </div>
@@ -133,30 +143,6 @@ const SystemContent: React.FC = () => {
                         dangerouslySetInnerHTML={{ __html: role.introduction }}
                       ></div>
                     )}
-                    {role.armorTaxonomies && role.armorTaxonomies.length > 0 && (
-                      <div className="role-armor">
-                        <h4>Armor</h4>
-                        <div className="armor-list">
-                          {role.armorTaxonomies.map((armor: ArmorTaxonomyType, armorIndex: number) => (
-                            <span key={armor.name || `armor-${armorIndex}`} className="armor-item">
-                              {armor.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {role.weaponTaxonomies && role.weaponTaxonomies.length > 0 && (
-                      <div className="role-weapons">
-                        <h4>Weapons</h4>
-                        <div className="weapons-list">
-                          {role.weaponTaxonomies.map((weapon: WeaponTaxonomyType, weaponIndex: number) => (
-                            <span key={weapon.id || `weapon-${weaponIndex}`} className="weapon-item">
-                              {weapon.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -167,14 +153,14 @@ const SystemContent: React.FC = () => {
         <div className="content__sidebar">
           <div className="nav-page-wrap">
             <nav className="nav-page">
-              <h4>On This Page</h4>
+              <h4 className="nav-page__heading">On This Page</h4>
               <ul className="nav-page__list">
-                {system.abilities && system.abilities.length > 0 && (
+                {system.gameplay?.abilities && system.gameplay.abilities.length > 0 && (
                   <li className="nav-page__item">
                     <a href="#abilities" className="nav-page__link">Abilities</a>
                   </li>
                 )}
-                {system.skills && system.skills.length > 0 && (
+                {system.gameplay?.skills && system.gameplay.skills.length > 0 && (
                   <li className="nav-page__item">
                     <a href="#skills" className="nav-page__link">Skills</a>
                   </li>
@@ -194,7 +180,7 @@ const SystemContent: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

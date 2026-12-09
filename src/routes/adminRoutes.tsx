@@ -2,8 +2,9 @@ import { RouteObject } from "react-router-dom";
 
 import AdminSystems from "../pages/admin/AdminSystems";
 import AdminSystem from "../pages/admin/AdminSystem";
-import AdminSystemNew from "../pages/admin/AdminSystemNew";
+import AdminSystemNewSimple from "../pages/admin/AdminSystemNewSimple";
 import AdminSystemPanic from "../pages/admin/AdminSystemPanic";
+import AdminSystemList from "../pages/admin/AdminSystemList";
 import AdminRoles from "../pages/admin/AdminRoles";
 import AdminRole from "../pages/admin/AdminRole";
 import AdminRoleNew from "../pages/admin/AdminRoleNew";
@@ -42,7 +43,7 @@ const adminRoutes: RouteObject[] = [
       },
       {
         path: "systems/new",
-        element: <AdminSystemNew />,
+        element: <AdminSystemNewSimple />,
       },
       {
         path: "systems/:systemSlug",
@@ -52,6 +53,11 @@ const adminRoutes: RouteObject[] = [
       {
         path: "systems/:systemSlug/panic",
         element: <AdminSystemPanic />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/lists/:kind",
+        element: <AdminSystemList />,
         loader: systemLoader,
       },
       {

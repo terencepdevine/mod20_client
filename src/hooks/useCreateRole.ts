@@ -3,23 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createRole } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
-
-interface CreateRoleData {
-  name: string;
-  system: string;
-  hp_dice?: number;
-  introduction?: string;
-  primaryAbility?: string;
-  images?: Array<{ imageId: string; orderby: number }>;
-  backgroundImageId?: string | null;
-}
+import { RoleInput } from "@mod20/types";
 
 export const useCreateRole = (systemSlug: string) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (roleData: CreateRoleData) => createRole(systemSlug, roleData),
+    mutationFn: (roleData: RoleInput) => createRole(systemSlug, roleData),
     onSuccess: (createdRole) => {
       
       if (createdRole && createdRole.name) {

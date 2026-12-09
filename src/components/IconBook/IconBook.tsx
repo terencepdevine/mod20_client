@@ -1,0 +1,20 @@
+type IconBookProps = {
+  className?: string;
+};
+
+const IconBook: React.FC<IconBookProps> = ({ className }) => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      height="20px"
+      width="20px"
+      viewBox="0 -960 960 960"
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M288-96q-40 0-68-27.5T192-190v-553q0-34 22-59.5t56-32.5l354-74v626l-338.95 71.13Q277-210 270.5-203.75 264-197.5 264-190q0 10 7.2 16t16.8 6h407.55v-624H768v696H288Zm96-211 168-36v-477l-168 35v478Zm-72 15v-477l-30 6q-8 2-13 7.19T264-743v463q5-2 10.5-3t10.5-3l27-6Zm-48-469v481-481Z" />
+    </svg>
+  );
+};
+
+export default IconBook;

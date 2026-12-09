@@ -95,7 +95,7 @@ const SortableAbilityItem: React.FC<SortableAbilityItemProps> = ({
           type="text"
           placeholder="Ability Name (e.g., Strength, Constitution)"
           label={`Ability ${index + 1} Name`}
-          {...register(`abilities.${index}.name` as const, {
+          {...register(`gameplay.abilities.${index}.name` as const, {
             required: "Ability name is required",
           })}
         />
@@ -105,7 +105,7 @@ const SortableAbilityItem: React.FC<SortableAbilityItemProps> = ({
           type="text"
           placeholder="STR"
           label={`Ability ${index + 1} Abbreviation`}
-          {...register(`abilities.${index}.abbr` as const)}
+          {...register(`gameplay.abilities.${index}.abbr` as const)}
         />
       </div>
       <div className="ability-scores-section__item-description">
@@ -113,7 +113,7 @@ const SortableAbilityItem: React.FC<SortableAbilityItemProps> = ({
           type="text"
           placeholder="Description (optional)"
           label={`Ability ${index + 1} Description`}
-          {...register(`abilities.${index}.description` as const)}
+          {...register(`gameplay.abilities.${index}.description` as const)}
         />
       </div>
       <div className="ability-scores-section__item-actions">
@@ -124,7 +124,7 @@ const SortableAbilityItem: React.FC<SortableAbilityItemProps> = ({
       {/* Hidden order field to maintain order */}
       <input
         type="hidden"
-        {...register(`abilities.${index}.order` as const)}
+        {...register(`gameplay.abilities.${index}.order` as const)}
         value={index}
       />
     </div>
@@ -160,7 +160,7 @@ const AbilityScoresSection: React.FC<AbilityScoresSectionProps> = ({
         // Update all order values to match new positions
         setTimeout(() => {
           fields.forEach((_, index) => {
-            setValue(`abilities.${index}.order`, index);
+            setValue(`gameplay.abilities.${index}.order`, index);
           });
         }, 0);
       }

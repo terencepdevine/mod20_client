@@ -5,15 +5,8 @@ import { toast } from "react-toastify";
 import { queryClient } from "../query/queryClient";
 import { updateRole } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
-
-interface RoleMutationData {
-  name: string;
-  introduction?: string;
-  hp_dice?: string;
-  primaryAbility?: string;
-  backgroundImageId?: string | null;
-  images?: Array<{ imageId: string; orderby: number }>;
-}
+import { omitKeys } from "../utils/formUtils";
+import { RoleInput, RoleType, SystemType } from "@mod20/types";
 
 /**
  * Custom hook for role mutation with optimistic updates and navigation
@@ -27,7 +20,7 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
   }>({});
 
   const { mutate, isPending: isUpdating } = useMutation({
-    mutationFn: (roleData: RoleMutationData) => 
+    mutationFn: (roleData: RoleInput) =>
       updateRole(systemSlug, sectionSlug, roleData),
     onMutate: async (variables) => {
       await queryClient.cancelQueries({
@@ -39,25 +32,30 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
         systemSlug,
         sectionSlug,
       ]);
-      const systemData = queryClient.getQueryData(["system", systemSlug]);
+      const systemData = queryClient.getQueryData<SystemType>([
+        "system",
+        systemSlug,
+      ]);
 
-      // Convert primaryAbility ID to full object for optimistic update
-      const optimisticVariables = { ...variables };
-      if (variables.primaryAbility && systemData?.abilities) {
-        const abilityObject = systemData.abilities.find(
-          (ability: any) => ability.id === variables.primaryAbility,
-        );
-        if (abilityObject) {
-          optimisticVariables.primaryAbility = abilityObject;
-        }
+      // RoleInput holds ids; the cached RoleType holds populated objects.
+      // Merge scalar fields directly and resolve primaryAbility from the system's
+      // abilities. Other reference fields are left for the refetch.
+      const { primaryAbility } = variables;
+      const optimisticChanges: Partial<RoleType> = omitKeys(variables, [
+        "primaryAbility",
+        "savingThrows",
+        "skills",
+      ]);
+      if (primaryAbility !== undefined) {
+        optimisticChanges.primaryAbility =
+          systemData?.gameplay?.abilities?.find(
+            (ability) => ability.id === primaryAbility,
+          ) ?? null;
       }
 
-      queryClient.setQueryData(
+      queryClient.setQueryData<RoleType>(
         ["role", systemSlug, sectionSlug],
-        (old: any) => {
-          if (!old) return old;
-          return { ...old, ...optimisticVariables };
-        },
+        (old) => (old ? { ...old, ...optimisticChanges } : old),
       );
 
       return { previousRole };

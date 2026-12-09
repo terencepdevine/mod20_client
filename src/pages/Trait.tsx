@@ -1,9 +1,11 @@
 import { TraitType } from "@mod20/types";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigation } from "react-router-dom";
+import { motion } from "motion/react";
 import { useTrait, useSystem } from "../hooks/useProvider";
 import { TraitProvider } from "../provider/TraitProvider";
 import { SystemProvider } from "../provider/SystemProvider";
 import Hero from "../components/Hero/Hero";
+import Loading from "../components/Loading/Loading";
 import { useQuery } from "@tanstack/react-query";
 import { getImages } from "../services/apiSystem";
 import { getImageUrl } from "../utils/imageUtils";
@@ -24,7 +26,8 @@ const Trait: React.FC = () => {
 };
 
 const TraitContent: React.FC = () => {
-  const { data, isPending, isError, error } = useTrait();
+  const navigation = useNavigation();
+  const { data, isError, error } = useTrait();
   const { data: systemData } = useSystem();
   const trait = data as TraitType;
 
@@ -35,13 +38,19 @@ const TraitContent: React.FC = () => {
     enabled: !!trait?.system,
   });
 
-  if (isPending) return <h1>Loading...</h1>;
+  // Show loading during navigation
+  if (navigation.state === "loading" || !data) {
+    return (
+      <div className="content-wrap">
+        <div className="content">
+          <Loading />
+        </div>
+      </div>
+    );
+  }
+
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
-
-  if (!data) {
-    return <div>Error: Trait data is missing.</div>;
-  }
 
   // Get background image URL for Hero component (system fallback only since traits don't have background images)
   const getBackgroundImageUrl = (): string | undefined => {
@@ -57,7 +66,12 @@ const TraitContent: React.FC = () => {
   };
 
   return (
-    <div className="content-wrap">
+    <motion.div
+      className="content-wrap"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+    >
       <Hero name={trait.name} backgroundImage={getBackgroundImageUrl()} />
       <div className="content">
         <div className="content__main wysiwyg">
@@ -88,7 +102,7 @@ const TraitContent: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

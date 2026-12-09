@@ -1,0 +1,37 @@
+.main-content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  border-bottom: solid 1px var(--color-border-0);
+  padding: var(--spacing-2);
+
+  &__title {
+    display: flex;
+    align-items: center;
+  }
+
+  &__thumbnail {
+    width: var(--spacing-12);
+    height: var(--spacing-12);
+    object-fit: cover;
+    border-radius: var(--border-radius-base);
+  }
+
+  &__name {
+    padding-left: var(--spacing-2);
+    font-family: var(--font-family-header);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__links {
+    display: flex;
+    gap: var(--spacing-2);
+  }
+
+  &__search {
+    width: 100%;
+    max-width: 32rem;
+  }
+}

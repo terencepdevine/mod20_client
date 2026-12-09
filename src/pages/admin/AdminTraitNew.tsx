@@ -5,7 +5,7 @@ import { useSystem } from "../../hooks/useProvider";
 import { AdminTraitForm } from "../../components/AdminTraitForm/AdminTraitForm";
 import Loading from "../../components/Loading/Loading";
 import { useCreateTrait } from "../../hooks/useCreateTrait";
-import { TraitFormData } from "../../components/AdminTraitForm/AdminTraitForm";
+import { TraitFormData } from "../../types/adminTypes";
 
 const AdminTraitNew: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
@@ -17,12 +17,11 @@ const AdminTraitNew: React.FC = () => {
   } = useSystem();
   const { mutate: createTrait, isPending: isCreating } = useCreateTrait(
     systemSlug as string,
-    system?.id as string,
   );
 
   // Loading and error states
   if (systemPending || !system) {
-    return <Loading message="Loading system..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
   if (isError && error !== null) {
     return (
@@ -41,7 +40,6 @@ const AdminTraitNew: React.FC = () => {
 
   return (
     <AdminTraitForm
-      system={system}
       isUpdating={isCreating}
       optimisticData={null}
       onSubmit={handleFormSubmit}

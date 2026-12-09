@@ -4,17 +4,14 @@ import { DocumentArrowDownIcon } from "@heroicons/react/20/solid";
 import { ArrowDownTrayIcon } from "@heroicons/react/16/solid";
 import { getPdfUrl } from "../../utils/imageUtils";
 import Accordion from "../Accordion/Accordion";
-import Card from "../Card/Card";
 import "./CharacterSheetsList.scss";
 
 interface CharacterSheetsListProps {
   sheets: DownloadableFileType[];
-  category?: "roles" | "races" | "systems";
 }
 
 export const CharacterSheetsList: React.FC<CharacterSheetsListProps> = ({
   sheets,
-  category = "roles",
 }) => {
   if (!sheets || sheets.length === 0) return null;
 
@@ -27,12 +24,12 @@ export const CharacterSheetsList: React.FC<CharacterSheetsListProps> = ({
       icon={DocumentArrowDownIcon}
       defaultExpanded={true}
     >
-      <Card>
+      <div>
         <ul className="character-sheets-list">
           {sortedSheets.map((sheet, index) => (
             <li key={index} className="character-sheets-list__item">
               <a
-                href={getPdfUrl(sheet.fileId, category)}
+                href={getPdfUrl(sheet.fileId)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="character-sheets-list__link"
@@ -45,7 +42,7 @@ export const CharacterSheetsList: React.FC<CharacterSheetsListProps> = ({
             </li>
           ))}
         </ul>
-      </Card>
+      </div>
     </Accordion>
   );
 };

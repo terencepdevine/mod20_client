@@ -1,8 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { useParams } from "react-router-dom";
 
-import { RoleType } from "@mod20/types";
 import {
   RoleFormData,
   AdminRoleFormProps,
@@ -25,6 +23,7 @@ import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
+import { FeaturesSection } from "../FeaturesSection";
 
 export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   role,
@@ -36,19 +35,19 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   sectionSlug,
   onDelete,
   isDeleting = false,
+  onRefetch,
 }) => {
   const {
     register,
     handleSubmit,
     reset,
     control,
-    formState: { errors },
     watch,
     setValue,
-  } = useForm<RoleFormData>();
+  } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role) });
 
   // Create ability options for the dropdown from the system's abilities
-  const abilityOptions = createAbilityOptions(system?.abilities || []);
+  const abilityOptions = createAbilityOptions(system?.gameplay?.abilities || []);
 
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
@@ -68,9 +67,9 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   };
 
   // Computed values
-  const showDeleteButton = onDelete && systemSlug && sectionSlug && role.name;
-  const isNewRole = !role.name;
-  const title = isNewRole ? "Create New Role" : `Edit ${role.name}`;
+  const showDeleteButton = onDelete && systemSlug && sectionSlug && role;
+  const isNewRole = !role;
+  const title = role ? `Edit ${role.name}` : "Create New Role";
   const submitButtonText = isUpdating
     ? isNewRole
       ? "Creating..."
@@ -89,6 +88,10 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
         isDeleting={isDeleting}
         entityName={role?.name}
         entityType="role"
+        onSave={handleSubmit(handleFormSubmit)}
+        isSaving={isUpdating}
+        saveButtonText={submitButtonText}
+        saveButtonTargetId="primary-save-button"
       >
         {title}
       </ContentTitle>
@@ -111,7 +114,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
 
           <TextEditor
             control={control}
-            defaultValue={role.introduction}
+            defaultValue={role?.introduction}
             name="introduction"
             label="Introduction"
             placeholder="Enter role introduction..."
@@ -131,6 +134,21 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               {...register("hp_dice", { required: "Hit dice is required" })}
             />
           </FormRow>
+
+          {/* Features Section */}
+          {role && systemSlug && sectionSlug && (
+            <FeaturesSection
+              features={role.features || []}
+              systemSlug={systemSlug}
+              roleSlug={sectionSlug}
+              maxLevel={system.gameplay.maxLevel}
+              onFeaturesChange={() => {
+                if (onRefetch) {
+                  onRefetch();
+                }
+              }}
+            />
+          )}
         </div>
 
         <aside className="content__sidebar">
@@ -138,7 +156,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
             <Label>Role Details</Label>
             <Card>
               <FormDetails>
-                {!isNewRole && (
+                {role && (
                   <div className="form-date-wrapper">
                     <FormDate label="Created at" date={role.createdAt} />
                     <FormDate label="Updated at" date={role.updatedAt} />
@@ -146,7 +164,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                 )}
 
                 {/* Actions */}
-                <Button disabled={isUpdating} variant="full" type="submit">
+                <Button id="primary-save-button" disabled={isUpdating} width="full" type="submit">
                   {submitButtonText}
                   <IconD20 className="w-5 h-5" />
                 </Button>

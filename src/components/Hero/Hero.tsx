@@ -2,22 +2,32 @@ import {
   SpeakerWaveIcon,
   EllipsisVerticalIcon,
 } from "@heroicons/react/24/solid";
-import Breadcrumbs, { BreadcrumbItem } from "../Breadcrumbs/Breadcrumbs";
 import "./Hero.scss";
+import Button from "../Button/Button";
+import IconPlaySmall from "../IconPlaySmall/IconPlaySmall";
+import IconVerticalDotsSmall from "../IconVerticalDotsSmall/IconVerticalDotsSmall";
 
 interface HeroProps {
   name: string;
   backgroundImage?: string;
-  breadcrumbs?: BreadcrumbItem[];
+  hideSpeaker?: boolean;
+  hideMenu?: boolean;
 }
 
-const Hero: React.FC<HeroProps> = ({ name, backgroundImage, breadcrumbs }) => {
+const Hero: React.FC<HeroProps> = ({
+  name,
+  backgroundImage,
+  hideSpeaker = false,
+  hideMenu = false,
+}) => {
   const handleSpeak = () => {
-    if ('speechSynthesis' in window) {
+    if ("speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(name);
       window.speechSynthesis.speak(utterance);
     }
   };
+
+  const showActions = !hideSpeaker || !hideMenu;
 
   return (
     <div className="hero">
@@ -25,19 +35,38 @@ const Hero: React.FC<HeroProps> = ({ name, backgroundImage, breadcrumbs }) => {
         <img src={backgroundImage} alt="" className="hero__background-image" />
       )}
       <div className="hero__content">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
         <div className="hero__title-wrapper">
           <h1 className="hero__title">{name}</h1>
-          <div className="hero__actions">
-            <button
-              onClick={handleSpeak}
-              className="hero__icon-button"
-              aria-label="Speak title"
-            >
-              <SpeakerWaveIcon className="hero__icon hero__icon--speaker" />
-            </button>
-            <EllipsisVerticalIcon className="hero__icon hero__icon--menu" />
-          </div>
+          {showActions && (
+            <div className="hero__actions">
+              {!hideSpeaker && (
+                <Button
+                  type="button"
+                  onClick={handleSpeak}
+                  className="button"
+                  aria-label="Speak title"
+                  size="sm"
+                  variant="secondary"
+                >
+                  listen
+                  <IconPlaySmall />
+                </Button>
+              )}
+              {!hideMenu && (
+                <Button
+                  type="button"
+                  onClick={() => console.log("settings")}
+                  className="button"
+                  aria-label="Open settings"
+                  size="sm"
+                  variant="secondary"
+                >
+                  settings
+                  <IconVerticalDotsSmall />
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

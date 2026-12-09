@@ -2,7 +2,7 @@
 
 const API_BASE_URL = 'http://localhost:3000';
 
-export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'background' | 'original' = 'gallery'): string => {
+export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'background' | 'thumbnail' | 'original' = 'gallery'): string => {
   if (!baseFilename) return '';
 
   const baseUrl = `${API_BASE_URL}/public/img/media/`;
@@ -17,20 +17,18 @@ export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'backgr
   let baseName = baseFilename.substring(0, baseFilename.lastIndexOf('.'));
 
   // Remove existing suffix if present to get true base name
-  baseName = baseName.replace(/-bg$|-gallery$/, '');
+  baseName = baseName.replace(/-bg$|-gallery$|-thumb$/, '');
 
   // Add the appropriate suffix based on requested type
-  const targetSuffix = imageType === 'background' ? '-bg' : '-gallery';
+  let targetSuffix = '-gallery';
+  if (imageType === 'background') targetSuffix = '-bg';
+  if (imageType === 'thumbnail') targetSuffix = '-thumb';
+
   return `${baseUrl}${baseName}${targetSuffix}${ext}`;
 };
 
-// Helper to determine the base filename from any version
-export const getBaseFilename = (filename: string): string => {
-  return filename.replace(/-bg\.|−gallery\.|-thumb\./, '.');
-};
-
-// Utility function for PDF file URLs (now uses centralized library)
-export const getPdfUrl = (fileId: string, category?: 'roles' | 'races' | 'systems'): string => {
-  if (!fileId) return '';
-  return `${API_BASE_URL}/public/pdf/library/${fileId}`;
+// URL of a PDF library file (character sheets store the library filename as fileId)
+export const getPdfUrl = (filename: string): string => {
+  if (!filename) return '';
+  return `${API_BASE_URL}/public/pdf/library/${filename}`;
 };

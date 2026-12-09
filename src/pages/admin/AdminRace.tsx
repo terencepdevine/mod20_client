@@ -9,7 +9,7 @@ import { AdminRaceForm } from "../../components/AdminRaceForm/AdminRaceForm";
 import { useRaceMutation } from "../../hooks/useRaceMutation";
 import { useDeleteRace } from "../../hooks/useDeleteRace";
 import { mergeRaceWithLocalChanges } from "../../utils/raceUtils";
-import { RaceFormData } from "../../types/adminTypes";
+import { RaceFormData, raceFormToInput } from "../../types/adminTypes";
 
 const AdminRace = () => {
   const { systemSlug, sectionSlug } = useParams<{
@@ -36,6 +36,14 @@ const AdminRaceContent: React.FC = () => {
   const { systemSlug, sectionSlug } = useParams();
   const { data: system, isPending: systemPending } = useSystem();
   const { data: race, isPending, isError, error } = useRace();
+
+  // Debug: Log race data when it changes
+  console.log('AdminRaceContent - Current race:', {
+    name: race?.name,
+    id: race?.id,
+    parentRace: race?.parentRace,
+    sectionSlug
+  });
 
   const {
     mutate,
@@ -72,8 +80,7 @@ const AdminRaceContent: React.FC = () => {
 
   // Form submission handler
   const handleFormSubmit = (data: RaceFormData) => {
-    const updateData = { ...data, ...localImageChanges };
-    mutate(updateData);
+    mutate({ ...raceFormToInput(data), ...localImageChanges });
   };
 
   // Delete handler

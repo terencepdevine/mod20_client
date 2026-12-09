@@ -1,5 +1,15 @@
+import { toast } from "react-toastify";
 import React, { useEffect, useRef, useState } from "react";
-import { UseFormRegister, UseFormSetValue, UseFormGetValues, Control } from "react-hook-form";
+import {
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormGetValues,
+  Control,
+  Controller,
+  FieldError,
+  useFormState,
+  useWatch,
+} from "react-hook-form";
 import {
   DndContext,
   closestCenter,
@@ -17,19 +27,30 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import { TraitType } from "@mod20/types";
+import { ProficiencyCategory, ProficiencyOptionType, TraitType } from "@mod20/types";
 import { useTraits } from "../../hooks/useTraits";
+import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
+import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
+import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
 import Button from "../Button/Button";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import "./TraitsSection.scss";
 
-interface TraitField {
-  id: string;
-  trait: string;
-  order?: number;
-}
+// A useFieldArray row: the form's trait link plus the row key
+type TraitField = RaceTraitFormData & { id: string };
+
+const USES_OPTIONS = [
+  { value: "", label: "No limit" },
+  { value: "fixed", label: "Fixed number" },
+  { value: "proficiencyBonus", label: "Proficiency Bonus" },
+];
+
+const RECHARGE_OPTIONS = [
+  { value: "shortRest", label: "Short Rest" },
+  { value: "longRest", label: "Long Rest" },
+];
 
 interface CreateTraitData {
   name: string;
@@ -40,11 +61,15 @@ interface TraitsSectionProps {
   fields: TraitField[];
   register: UseFormRegister<any>;
   remove: (index: number) => void;
-  append: (value: { trait: string; order?: number }) => void;
+  append: (value: RaceTraitFormData) => void;
   move: (fromIndex: number, toIndex: number) => void;
   setValue?: UseFormSetValue<any>;
-  systemId: string;
-  control?: Control<any>;
+  systemSlug: string;
+  maxLevel: number; // Highest level a trait can be gained at
+  inheritedTraitIds?: string[]; // Traits the race already gets from its parent
+  // What proficiency grants can offer: the system's skills and lists
+  proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]>;
+  control: Control<any>;
   getValues?: UseFormGetValues<any>;
   onCreateTrait?: (traitData: CreateTraitData) => Promise<TraitType>;
 }
@@ -53,19 +78,38 @@ interface SortableTraitItemProps {
   field: TraitField;
   index: number;
   register: UseFormRegister<any>;
+  control: Control<any>;
+  maxLevel: number;
   remove: (index: number) => void;
   availableTraits: TraitType[];
   usedTraitIds: string[];
+  proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]>;
 }
 
 const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
   field,
   index,
   register,
+  control,
+  maxLevel,
   remove,
   availableTraits,
   usedTraitIds,
+  proficiencyOptions,
 }) => {
+  const usesType: RaceTraitFormData["usesType"] = useWatch({
+    control,
+    name: `traits.${index}.usesType`,
+  });
+  const { errors } = useFormState({ control, name: `traits.${index}` });
+  const rowErrors = (
+    errors.traits as
+      | Array<Partial<Record<keyof RaceTraitFormData, FieldError>>>
+      | undefined
+  )?.[index];
+  const errorMessages = Object.values(rowErrors ?? {})
+    .map((error) => error?.message)
+    .filter(Boolean);
   const {
     attributes,
     listeners,
@@ -123,6 +167,68 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
             required: "Please select a trait",
           })}
         />
+        <div className="traits-section__item-mechanics">
+          <Input
+            type="number"
+            label="Gained at Level"
+            placeholder="1"
+            min={1}
+            max={maxLevel}
+            {...register(`traits.${index}.level` as const, {
+              validate: (level: string) =>
+                !level ||
+                (Number.isInteger(Number(level)) &&
+                  Number(level) >= 1 &&
+                  Number(level) <= maxLevel) ||
+                `Level must be 1 to ${maxLevel}`,
+            })}
+          />
+          <Select
+            label="Uses"
+            options={USES_OPTIONS}
+            {...register(`traits.${index}.usesType` as const)}
+          />
+          {usesType === "fixed" && (
+            <Input
+              type="number"
+              label="Number of Uses"
+              min={1}
+              {...register(`traits.${index}.usesAmount` as const, {
+                validate: (amount: string) =>
+                  (Number.isInteger(Number(amount)) && Number(amount) >= 1) ||
+                  "Uses must be at least 1",
+              })}
+            />
+          )}
+          {usesType && (
+            <Select
+              label="Recharges On"
+              placeholder="Select a rest..."
+              options={RECHARGE_OPTIONS}
+              {...register(`traits.${index}.usesRecharge` as const, {
+                required: "Pick when the uses recharge",
+              })}
+            />
+          )}
+        </div>
+        <Controller
+          control={control}
+          name={`traits.${index}.proficiencies`}
+          rules={{ validate: validateProficiencyGrants }}
+          render={({ field: grantsField }) => (
+            <ProficiencyGrantsField
+              id={`trait-${field.id}`}
+              value={grantsField.value ?? []}
+              onChange={grantsField.onChange}
+              optionsByCategory={proficiencyOptions}
+            />
+          )}
+        />
+        {errorMessages.map((message) => (
+          <span key={message} className="traits-section__item-error">
+            {message}
+          </span>
+        ))}
       </div>
       <div className="traits-section__item-remove">
         <Button
@@ -145,12 +251,15 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   append,
   move,
   setValue,
-  systemId,
+  systemSlug,
+  maxLevel,
+  inheritedTraitIds = [],
+  proficiencyOptions,
   control,
   getValues,
   onCreateTrait,
 }) => {
-  const { data: traits = [], isPending, isError, refetch } = useTraits(systemId);
+  const { data: traits = [], isPending, isError, refetch } = useTraits(systemSlug);
   const [isCreatingTrait, setIsCreatingTrait] = useState(false);
   const [newTraitName, setNewTraitName] = useState("");
   const [newTraitDescription, setNewTraitDescription] = useState("");
@@ -171,23 +280,14 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
     const oldIndex = fields.findIndex((field) => field.id === active.id);
     const newIndex = fields.findIndex((field) => field.id === over.id);
 
+    // A trait's order is its position in the list
     if (oldIndex !== -1 && newIndex !== -1) {
       move(oldIndex, newIndex);
-      
-      if (setValue) {
-        fields.forEach((_, idx) => {
-          setValue(`traits.${idx}.order`, idx);
-        });
-      }
     }
   };
 
   const handleAddTrait = () => {
-    const nextOrder = fields.length;
-    append({
-      trait: "",
-      order: nextOrder,
-    });
+    append(EMPTY_RACE_TRAIT);
   };
 
   const handleCreateNewTrait = async (): Promise<void> => {
@@ -207,14 +307,13 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
       
       await refetch();
       
-      append({
-        trait: newTrait.id,
-        order: fields.length,
-      });
+      append({ ...EMPTY_RACE_TRAIT, trait: newTrait.id });
       
       resetCreateTraitForm();
     } catch (error) {
-      // Error handling for trait creation failure
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create trait",
+      );
     } finally {
       setIsSubmittingNewTrait(false);
     }
@@ -233,7 +332,11 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
     resetCreateTraitForm();
   };
 
-  const usedTraitIds = fields.map(field => field.trait).filter(Boolean);
+  // Traits already on the race (its own, or shown from its parent) can't be added again
+  const usedTraitIds = [
+    ...inheritedTraitIds,
+    ...fields.map((field) => field.trait).filter(Boolean),
+  ];
   const canAddMoreTraits = usedTraitIds.length < traits.length;
   const isFormDisabled = isSubmittingNewTrait;
 
@@ -367,9 +470,12 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   field={field}
                   index={index}
                   register={register}
+                  control={control}
+                  maxLevel={maxLevel}
                   remove={remove}
                   availableTraits={traits}
                   usedTraitIds={usedTraitIds}
+                  proficiencyOptions={proficiencyOptions}
                 />
               ))}
             </div>

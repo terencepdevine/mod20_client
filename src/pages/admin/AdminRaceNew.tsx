@@ -1,12 +1,16 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router-dom";
+import { RaceInput } from "@mod20/types";
 
 import { useSystem } from "../../hooks/useProvider";
 import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibraryProvider";
 import { AdminRaceForm } from "../../components/AdminRaceForm/AdminRaceForm";
 import Loading from "../../components/Loading/Loading";
 import { useCreateRace } from "../../hooks/useCreateRace";
-import { RaceFormData } from "../../types/adminTypes";
+import { RaceFormData, raceFormToInput } from "../../types/adminTypes";
+
+// Images picked in the media library before the race exists
+type RaceImageFields = Pick<RaceInput, "backgroundImageId" | "images">;
 
 const AdminRaceNew: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
@@ -19,10 +23,13 @@ const AdminRaceNew: React.FC = () => {
   const { mutate: createRace, isPending: isCreating } = useCreateRace(
     systemSlug as string,
   );
+  const [imageFields, setImageFields] = useState<RaceImageFields>({
+    backgroundImageId: null,
+    images: [],
+  });
 
-  // Loading and error states
   if (systemPending || !system) {
-    return <Loading message="Loading system..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
   if (isError && error !== null) {
     return (
@@ -34,57 +41,25 @@ const AdminRaceNew: React.FC = () => {
     );
   }
 
-  // Form submission handler
+  const updateImageField = async (fieldKey: string, value: unknown) => {
+    setImageFields((previous) => ({ ...previous, [fieldKey]: value }));
+    return { [fieldKey]: value };
+  };
+
   const handleFormSubmit = (formData: RaceFormData) => {
-    const finalRaceData = {
-      ...formData,
-      // Include current image data
-      backgroundImageId: raceData.backgroundImageId,
-      images: raceData.images,
-      system: system.id,
-    };
-    createRace(finalRaceData);
+    createRace({ ...raceFormToInput(formData), ...imageFields });
   };
-
-  // Create stable race object for the form with image fields
-  const [raceData] = useState(() => ({
-    name: "",
-    introduction: "",
-    speedWalking: undefined,
-    speedFlying: undefined,
-    speedSwimming: undefined,
-    speedClimbing: undefined,
-    speedBurrowing: undefined,
-    age: undefined,
-    size: "",
-    languages: "",
-    createdAt: null,
-    updatedAt: null,
-    // Image fields - these will be mutated directly
-    backgroundImageId: null,
-    images: [],
-  }));
-
-  // Update function for MediaLibrary - directly mutate the object to avoid re-renders
-  const updateField = async (fieldKey: string, value: any) => {
-    // Directly mutate the object to avoid triggering useEffect in AdminRaceForm
-    (raceData as any)[fieldKey] = value;
-    return Promise.resolve({ [fieldKey]: value });
-  };
-
-  // Keep form visible during creation - AdminRaceForm will handle the creating state
 
   return (
     <MediaLibraryProvider
       entityType="race"
-      entityData={raceData}
+      entityData={imageFields}
       queryKey={["race", "new"]}
-      updateEntity={updateField}
+      updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}
     >
       <AdminRaceForm
-        race={raceData}
         system={system}
         isUpdating={isCreating}
         optimisticData={null}

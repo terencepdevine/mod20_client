@@ -1,44 +1,54 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateTrait } from "../services/apiTrait";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { TraitType } from "@mod20/types";
-import { TraitFormData } from "../components/AdminTraitForm/AdminTraitForm";
+import { updateTrait } from "../services/apiTrait";
+import { TraitFormData } from "../types/adminTypes";
+import { traitQueryKey, traitsQueryKey } from "./useTraits";
 
-export function useUpdateTrait(traitSlug: string, systemId?: string) {
+export function useUpdateTrait(systemSlug: string, traitSlug: string) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const queryKey = traitQueryKey(systemSlug, traitSlug);
 
   return useMutation({
     mutationFn: (traitData: TraitFormData) =>
-      updateTrait(traitSlug, traitData),
+      updateTrait(systemSlug, traitSlug, traitData),
     onMutate: async (newTraitData: TraitFormData) => {
-      // Cancel any outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ["trait", traitSlug] });
+      await queryClient.cancelQueries({ queryKey });
 
-      // Snapshot the previous value
-      const previousTrait = queryClient.getQueryData<TraitType>(["trait", traitSlug]);
-
-      // Optimistically update to the new value
+      const previousTrait = queryClient.getQueryData<TraitType>(queryKey);
       if (previousTrait) {
-        queryClient.setQueryData<TraitType>(["trait", traitSlug], {
+        queryClient.setQueryData<TraitType>(queryKey, {
           ...previousTrait,
           ...newTraitData,
         });
       }
 
-      // Return a context object with the snapshotted value
       return { previousTrait };
     },
-    onError: (err, newTrait, context) => {
-      // If the mutation fails, use the context returned from onMutate to roll back
-      if (context?.previousTrait) {
-        queryClient.setQueryData(["trait", traitSlug], context.previousTrait);
+    onSuccess: (updatedTrait) => {
+      toast("Trait updated successfully");
+      // A rename changes the slug, and with it the trait's URL
+      if (updatedTrait.slug !== traitSlug) {
+        queryClient.setQueryData(
+          traitQueryKey(systemSlug, updatedTrait.slug),
+          updatedTrait,
+        );
+        navigate(`/admin/systems/${systemSlug}/traits/${updatedTrait.slug}`, {
+          replace: true,
+        });
       }
     },
-    onSettled: () => {
-      // Always refetch after error or success
-      queryClient.invalidateQueries({ queryKey: ["trait", traitSlug] });
-      if (systemId) {
-        queryClient.invalidateQueries({ queryKey: ["traits", systemId] });
+    onError: (error: Error, _newTrait, context) => {
+      if (context?.previousTrait) {
+        queryClient.setQueryData(queryKey, context.previousTrait);
       }
+      toast.error(error.message);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: traitsQueryKey(systemSlug) });
     },
   });
 }

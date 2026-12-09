@@ -5,21 +5,8 @@ import { toast } from "react-toastify";
 import { queryClient } from "../query/queryClient";
 import { updateRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
-
-interface RaceMutationData {
-  name: string;
-  speedWalking?: number;
-  speedFlying?: number;
-  speedSwimming?: number;
-  speedClimbing?: number;
-  speedBurrowing?: number;
-  age?: number;
-  size?: string;
-  languages?: string;
-  backgroundImageId?: string | null;
-  images?: Array<{ imageId: string; orderby: number }>;
-  traits?: Array<{ trait: string; order?: number }>;
-}
+import { omitKeys } from "../utils/formUtils";
+import { RaceInput, RaceType } from "@mod20/types";
 
 /**
  * Custom hook for race mutation with optimistic updates and navigation
@@ -33,7 +20,7 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
   }>({});
 
   const { mutate, isPending: isUpdating } = useMutation({
-    mutationFn: (raceData: RaceMutationData) => 
+    mutationFn: (raceData: RaceInput) => 
       updateRace(systemSlug, sectionSlug, raceData),
     onMutate: async (variables) => {
       await queryClient.cancelQueries({
@@ -46,12 +33,26 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
         sectionSlug,
       ]);
 
-      queryClient.setQueryData(
+      // Only merge scalar fields optimistically: reference fields in RaceInput
+      // are ids, while the cached RaceType holds populated objects
+      const scalarChanges = omitKeys(variables, [
+        "traits",
+        "parentRace",
+        "creatureType",
+        "senses",
+        "size",
+        "resistances",
+        "immunities",
+        "vulnerabilities",
+        "conditionAdvantages",
+        "conditionImmunities",
+        // New sections get their ids from the API
+        "lore",
+      ]);
+
+      queryClient.setQueryData<RaceType>(
         ["race", systemSlug, sectionSlug],
-        (old: any) => {
-          if (!old) return old;
-          return { ...old, ...variables };
-        },
+        (old) => (old ? { ...old, ...scalarChanges } : old),
       );
 
       return { previousRace };

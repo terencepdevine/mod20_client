@@ -17,7 +17,7 @@ interface ImageReference {
 type EntityWithImages = {
   system?: string;
   images?: ImageReference[];
-  backgroundImageId?: string;
+  backgroundImageId?: string | null;
 };
 
 export const useImages = ({ systemId, enabled = true }: UseImagesOptions = {}) => {
@@ -67,12 +67,21 @@ export const useImageHelpers = (allImages: ImageType[] = []) => {
       .filter(Boolean) as ImageType[];
   };
 
-  const getBackgroundImageUrl = (backgroundImageId?: string): string | undefined => {
+  const getBackgroundImageUrl = (backgroundImageId?: string | null): string | undefined => {
     if (!backgroundImageId || !allImages.length) return undefined;
-    
+
     const image = findImageById(backgroundImageId);
-    return image 
+    return image
       ? `${getImageUrl(image.filename, "background")}?t=${Date.now()}`
+      : undefined;
+  };
+
+  const getThumbnailImageUrl = (thumbnailImageId?: string): string | undefined => {
+    if (!thumbnailImageId || !allImages.length) return undefined;
+
+    const image = findImageById(thumbnailImageId);
+    return image
+      ? `${getImageUrl(image.filename, "thumbnail")}?t=${Date.now()}`
       : undefined;
   };
 
@@ -86,6 +95,7 @@ export const useImageHelpers = (allImages: ImageType[] = []) => {
     getImagesByIds,
     getOrderedImages,
     getBackgroundImageUrl,
+    getThumbnailImageUrl,
     getGalleryImageUrls,
   };
 };

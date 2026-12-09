@@ -1,0 +1,69 @@
+.languages-field-array {
+  margin-top: var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: var(--spacing-2);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__description {
+    margin-bottom: var(--spacing-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-4);
+  }
+}
+
+.language-item {
+  padding: var(--spacing-4);
+  background-color: var(--color-background-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-base);
+  transform: var(--dnd-transform);
+  transition: var(--dnd-transition);
+
+  &--dragging {
+    opacity: 0.5;
+    z-index: 999;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-3);
+  }
+
+  &__drag-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    cursor: grab;
+    color: var(--color-text-secondary);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    flex-shrink: 0;
+    margin-top: 24px; // Align with input field
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__drag-icon {
+    font-size: var(--font-size-lg);
+    line-height: 1;
+  }
+}

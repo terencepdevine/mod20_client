@@ -1,0 +1,70 @@
+@use "sass:map";
+
+// Breakpoint values (mobile-first)
+$breakpoints: (
+  xs: 480px,   // Extra small devices (phones)
+  sm: 640px,   // Small devices (large phones)
+  md: 768px,   // Medium devices (tablets)
+  lg: 1024px,  // Large devices (desktops)
+  xl: 1280px,  // Extra large devices (large desktops)
+  xxl: 1536px  // Extra extra large devices
+);
+
+// Breakpoint mixin
+// Usage:
+//   @include bp(md) { ... }           // min-width: 768px (mobile-first)
+//   @include bp(md, max) { ... }      // max-width: 767.98px (desktop-first)
+//   @include bp(md, lg) { ... }       // Between md and lg
+@mixin bp($min-size, $max-size: null) {
+
+  // If $max-size is 'max', use max-width approach
+  @if $max-size == 'max' {
+    $breakpoint: map.get($breakpoints, $min-size);
+
+    @if $breakpoint == null {
+      @error "Breakpoint '#{$min-size}' not found in $breakpoints map";
+    }
+
+    // Subtract 0.02px to avoid overlap
+    @media (max-width: #{$breakpoint - 0.02px}) {
+      @content;
+    }
+  }
+
+  // If $max-size is a breakpoint name, create a range
+  @else if $max-size != null {
+    $min-breakpoint: map.get($breakpoints, $min-size);
+    $max-breakpoint: map.get($breakpoints, $max-size);
+
+    @if $min-breakpoint == null {
+      @error "Breakpoint '#{$min-size}' not found in $breakpoints map";
+    }
+    @if $max-breakpoint == null {
+      @error "Breakpoint '#{$max-size}' not found in $breakpoints map";
+    }
+
+    @media (min-width: $min-breakpoint) and (max-width: #{$max-breakpoint - 0.02px}) {
+      @content;
+    }
+  }
+
+  // Default: mobile-first min-width
+  @else {
+    $breakpoint: map.get($breakpoints, $min-size);
+
+    @if $breakpoint == null {
+      @error "Breakpoint '#{$min-size}' not found in $breakpoints map";
+    }
+
+    @media (min-width: $breakpoint) {
+      @content;
+    }
+  }
+}
+
+// Export breakpoints map for use in other files
+:export {
+  @each $name, $value in $breakpoints {
+    #{$name}: $value;
+  }
+}

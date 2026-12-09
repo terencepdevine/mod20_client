@@ -13,7 +13,6 @@ import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
 import { FormDate } from "../FormDate/FormDate";
 import FormGroup from "../FormGroup/FormGroup";
-import FormRow from "../FormRow/FormRow";
 import IconD20 from "../IconD20/IconD20";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
@@ -22,7 +21,6 @@ import FormDetails from "../FormDetails/FormDetails";
 
 export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
   trait,
-  system,
   isUpdating,
   optimisticData,
   onSubmit,
@@ -37,26 +35,25 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
     reset,
     control,
     formState: { errors },
-  } = useForm<TraitFormData>();
+  } = useForm<TraitFormData>({ defaultValues: createTraitFormData(trait) });
 
-  // Form initialization
+  // Reload when the saved trait changes
   React.useEffect(() => {
     if (trait && !optimisticData) {
       reset(createTraitFormData(trait));
     }
   }, [trait, optimisticData, reset]);
 
-  // Use optimistic data for display during updates
-  const displayTrait = optimisticData || trait;
-
   const onSubmitHandler: SubmitHandler<TraitFormData> = (data) => {
     onSubmit(data);
   };
 
   // Computed values
-  const showDeleteButton = onDelete && systemSlug && sectionSlug && trait?.name;
-  const isNewTrait = !trait?.name;
-  const title = isNewTrait ? "Create New Trait" : `Edit ${displayTrait?.name}`;
+  const showDeleteButton = onDelete && systemSlug && sectionSlug && trait;
+  const isNewTrait = !trait;
+  const title = trait
+    ? `Edit ${optimisticData?.name || trait.name}`
+    : "Create New Trait";
   const submitButtonText = isUpdating
     ? isNewTrait
       ? "Creating..."
@@ -111,7 +108,7 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
 
           <TextEditor
             control={control}
-            defaultValue={displayTrait?.description}
+            defaultValue={trait?.description}
             name="description"
             label="Description"
             placeholder="Describe this trait and its effects..."
@@ -126,10 +123,10 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
             <Label>Trait Details</Label>
             <Card>
               <FormDetails>
-                {!isNewTrait && (
+                {trait && (
                   <div className="form-date-wrapper">
-                    <FormDate label="Created at" date={displayTrait?.createdAt} />
-                    <FormDate label="Updated at" date={displayTrait?.updatedAt} />
+                    <FormDate label="Created at" date={trait.createdAt} />
+                    <FormDate label="Updated at" date={trait.updatedAt} />
                   </div>
                 )}
 
