@@ -5,9 +5,10 @@ import { useSystem } from "../hooks/useProvider";
 import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
-import { RaceType } from "@mod20/types";
+import { RaceCard } from "../components/RaceCard";
 import { BreadcrumbItem } from "../components/Breadcrumbs/Breadcrumbs";
 import { groupRacesWithSubraces } from "../utils/raceUtils";
+import { getRaceLabel } from "../utils/systemLabels";
 
 const Races: React.FC = () => {
   const { systemSlug } = useParams();
@@ -42,13 +43,16 @@ const RacesContent: React.FC = () => {
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
+  // What this system calls races ("Races", "Species", ...)
+  const racesLabel = getRaceLabel(system, { plural: true });
+
   const breadcrumbs: BreadcrumbItem[] = [
     {
       label: system?.name || "System",
       href: `/systems/${system?.slug}`,
     },
     {
-      label: "Races",
+      label: racesLabel,
     },
   ];
 
@@ -65,14 +69,14 @@ const RacesContent: React.FC = () => {
       <div className="content">
         <div className="content__main-wrapper">
           <Hero
-            name="Races"
+            name={racesLabel}
             backgroundImage={systemBackgroundUrl}
             breadcrumbs={breadcrumbs}
             hideSpeaker
             hideMenu
           />
           <div className="content__main wysiwyg">
-            <div className="races-grid">
+            <div className="race-card-grid">
               {groupedRaces.map(({ race, subraces }) => (
                 <RaceCard
                   key={race.id}
@@ -87,7 +91,7 @@ const RacesContent: React.FC = () => {
         <div className="content__sidebar">
           <div className="nav-page-wrap">
             <nav className="nav-page">
-              <h4 className="nav-page__heading">Available Races</h4>
+              <h4 className="nav-page__heading">Available {racesLabel}</h4>
               <ul className="nav-page__list">
                 {groupedRaces.map(({ race, subraces }) => (
                   <li key={race.id} className="nav-page__item">
@@ -119,47 +123,6 @@ const RacesContent: React.FC = () => {
         </div>
       </div>
     </motion.div>
-  );
-};
-
-interface RaceCardProps {
-  race: RaceType;
-  subraces: RaceType[];
-  systemSlug: string;
-}
-
-const RaceCard: React.FC<RaceCardProps> = ({ race, subraces, systemSlug }) => {
-  return (
-    <div className="race-card">
-      <Link to={`/systems/${systemSlug}/races/${race.slug}`}>
-        <div className="race-card__hero">
-          <h3 className="race-card__title">{race.name}</h3>
-        </div>
-        {race.introduction && (
-          <div className="race-card__content">
-            <div
-              className="race-card__intro"
-              dangerouslySetInnerHTML={{
-                __html:
-                  race.introduction.substring(0, 150) +
-                  (race.introduction.length > 150 ? "..." : ""),
-              }}
-            />
-          </div>
-        )}
-      </Link>
-      {subraces.length > 0 && (
-        <ul className="race-card__subraces">
-          {subraces.map((subrace) => (
-            <li key={subrace.id}>
-              <Link to={`/systems/${systemSlug}/races/${subrace.slug}`}>
-                {subrace.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 };
 

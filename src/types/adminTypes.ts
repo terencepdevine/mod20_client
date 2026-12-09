@@ -9,6 +9,11 @@ import {
   RaceSenseType,
   RaceTraitInput,
   RaceTraitType,
+  RaceLineageInput,
+  RaceLineageLevel,
+  RaceMovementInput,
+  RaceMovementType,
+  RaceLineageType,
   ProficiencyCategory,
   ProficiencyGrantInput,
   ProficiencyGrantType,
@@ -129,6 +134,8 @@ export type RaceFormData = Omit<
   | RaceDamageDefenseList
   | RaceConditionDefenseList
   | "lore"
+  | "lineages"
+  | "movement"
   | "images"
   | "backgroundImageId"
 > & {
@@ -138,7 +145,111 @@ export type RaceFormData = Omit<
   damageDefenses: RaceDefenseFormData[];
   conditionDefenses: RaceDefenseFormData[];
   lore: RaceLoreSectionFormData[]; // In order; order is set from position on submit
+  lineages: RaceLineageFormData[];
+  movement: RaceMovementFormData[]; // In order; order is set from position on submit
 };
+
+/**
+ * One movement row in the race form. The entry's id is kept as entryId,
+ * because useFieldArray uses `id` for its own row keys. A row has a speed in
+ * feet, or is equal to another row's movement type.
+ */
+export interface RaceMovementFormData {
+  entryId: string; // "" = new
+  movementType: string; // Movement type item id
+  speedMode: "speed" | "equalTo";
+  speed: string; // Number input text, used when speedMode is "speed"
+  equalTo: string; // Movement type item id, used when speedMode is "equalTo"
+  note: string;
+}
+
+export const EMPTY_RACE_MOVEMENT: RaceMovementFormData = {
+  entryId: "",
+  movementType: "",
+  speedMode: "speed",
+  speed: "30",
+  equalTo: "",
+  note: "",
+};
+
+const raceMovementToFormData = (entry: RaceMovementType): RaceMovementFormData => ({
+  entryId: entry.id,
+  movementType: entry.movementType.id,
+  speedMode: entry.equalTo ? "equalTo" : "speed",
+  speed: entry.speed?.toString() ?? "",
+  equalTo: entry.equalTo ?? "",
+  note: entry.note ?? "",
+});
+
+const raceMovementToInput = (
+  row: RaceMovementFormData,
+  order: number,
+): RaceMovementInput => ({
+  ...(row.entryId && { id: row.entryId }),
+  movementType: row.movementType,
+  ...(row.speedMode === "speed"
+    ? { speed: Number(row.speed) }
+    : { equalTo: row.equalTo }),
+  note: row.note.trim() || undefined,
+  order,
+});
+
+/**
+ * Lineage choices in the race form. Ids are kept as lineageId / optionId,
+ * because useFieldArray uses `id` for its own row keys ("" = new).
+ */
+export interface RaceLineageFormData {
+  lineageId: string;
+  name: string;
+  description: string; // Rich text HTML
+  options: RaceLineageOptionFormData[];
+}
+
+export interface RaceLineageOptionFormData {
+  optionId: string;
+  name: string;
+  description: string; // Plain text
+  levels: RaceLineageLevel[];
+}
+
+export const EMPTY_LINEAGE_OPTION: RaceLineageOptionFormData = {
+  optionId: "",
+  name: "",
+  description: "",
+  levels: [{ level: 1, text: "" }],
+};
+
+export const EMPTY_LINEAGE: RaceLineageFormData = {
+  lineageId: "",
+  name: "",
+  description: "",
+  // A lineage is a choice, so it starts with two options
+  options: [EMPTY_LINEAGE_OPTION, EMPTY_LINEAGE_OPTION],
+};
+
+const raceLineageToFormData = (lineage: RaceLineageType): RaceLineageFormData => ({
+  lineageId: lineage.id,
+  name: lineage.name,
+  description: lineage.description ?? "",
+  options: lineage.options.map((option) => ({
+    optionId: option.id,
+    name: option.name,
+    description: option.description ?? "",
+    levels: option.levels,
+  })),
+});
+
+const raceLineageToInput = (lineage: RaceLineageFormData): RaceLineageInput => ({
+  ...(lineage.lineageId && { id: lineage.lineageId }),
+  name: lineage.name.trim(),
+  description: lineage.description,
+  options: lineage.options.map((option) => ({
+    ...(option.optionId && { id: option.optionId }),
+    name: option.name.trim(),
+    description: option.description.trim() || undefined,
+    levels: option.levels.map(({ level, text }) => ({ level, text: text.trim() })),
+  })),
+});
 
 /**
  * One lore section in the race form. The section's id is kept as sectionId,
@@ -297,9 +408,13 @@ export const raceFormToInput = ({
   damageDefenses,
   conditionDefenses,
   lore,
+  lineages,
+  movement,
   ...data
 }: RaceFormData): RaceInput => ({
   ...data,
+  movement: movement.map(raceMovementToInput),
+  lineages: lineages.map(raceLineageToInput),
   lore: lore.map(({ sectionId, title, body }, order) => ({
     ...(sectionId && { id: sectionId }),
     title: title.trim(),
@@ -352,11 +467,10 @@ export const createRaceFormData = (race?: RaceType): RaceFormData => ({
   },
   parentRace: race?.parentRace?.id || "",
   creatureType: race?.creatureType.id || "",
-  speedWalking: race?.speedWalking,
-  speedFlying: race?.speedFlying,
-  speedSwimming: race?.speedSwimming,
-  speedClimbing: race?.speedClimbing,
-  speedBurrowing: race?.speedBurrowing,
+  movement: [...(race?.movement ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .map(raceMovementToFormData),
+  lineages: race?.lineages.map(raceLineageToFormData) ?? [],
   lore: [...(race?.lore ?? [])]
     .sort((a, b) => a.order - b.order)
     .map((section) => ({
@@ -418,6 +532,13 @@ export const createSystemFormData = (
   formatLanguagesForForm?: (languages: any[]) => any[]
 ): SystemFormData => ({
   name: system.name || "",
+  // Empty means the default name ("Race" / "Races")
+  labels: {
+    race: {
+      singular: system.labels?.race?.singular ?? "",
+      plural: system.labels?.race?.plural ?? "",
+    },
+  },
   introduction: {
     introduction: system.introduction?.introduction || "",
     excerpt: system.introduction?.excerpt || "",

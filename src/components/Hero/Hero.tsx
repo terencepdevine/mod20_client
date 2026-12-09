@@ -1,7 +1,3 @@
-import {
-  SpeakerWaveIcon,
-  EllipsisVerticalIcon,
-} from "@heroicons/react/24/solid";
 import "./Hero.scss";
 import Button from "../Button/Button";
 import IconPlaySmall from "../IconPlaySmall/IconPlaySmall";
@@ -9,6 +5,7 @@ import IconVerticalDotsSmall from "../IconVerticalDotsSmall/IconVerticalDotsSmal
 
 interface HeroProps {
   name: string;
+  subtitle?: React.ReactNode; // A line under the name, e.g. "Subrace of Cyborg"
   backgroundImage?: string;
   hideSpeaker?: boolean;
   hideMenu?: boolean;
@@ -16,6 +13,7 @@ interface HeroProps {
 
 const Hero: React.FC<HeroProps> = ({
   name,
+  subtitle,
   backgroundImage,
   hideSpeaker = false,
   hideMenu = false,
@@ -37,6 +35,7 @@ const Hero: React.FC<HeroProps> = ({
       <div className="hero__content">
         <div className="hero__title-wrapper">
           <h1 className="hero__title">{name}</h1>
+          {subtitle && <p className="hero__subtitle">{subtitle}</p>}
           {showActions && (
             <div className="hero__actions">
               {!hideSpeaker && (

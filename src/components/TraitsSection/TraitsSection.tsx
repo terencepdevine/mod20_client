@@ -29,6 +29,7 @@ import { CSS } from "@dnd-kit/utilities";
 
 import { ProficiencyCategory, ProficiencyOptionType, TraitType } from "@mod20/types";
 import { useTraits } from "../../hooks/useTraits";
+import { useRaceLabel } from "../../hooks/useRaceLabel";
 import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
@@ -260,6 +261,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   onCreateTrait,
 }) => {
   const { data: traits = [], isPending, isError, refetch } = useTraits(systemSlug);
+  const raceLabel = useRaceLabel();
   const [isCreatingTrait, setIsCreatingTrait] = useState(false);
   const [newTraitName, setNewTraitName] = useState("");
   const [newTraitDescription, setNewTraitDescription] = useState("");
@@ -450,7 +452,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
     <div className="traits-section">
       <div className="traits-section__header">
         <h4>Traits</h4>
-        <p>Add and order traits for this race. Traits will be displayed in the order shown below.</p>
+        <p>Add and order traits for this {raceLabel({ lowercase: true })}. Traits will be displayed in the order shown below.</p>
       </div>
 
       {fields.length > 0 && (

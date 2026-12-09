@@ -140,8 +140,6 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     return [];
   }, [system.gameplay?.abilities, fields]);
 
-  console.log("System Object:", system);
-
   return (
     <div className="content-wrap">
       <ContentTitle
@@ -182,6 +180,30 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             label="Introduction"
             placeholder="Enter system introduction..."
           />
+
+          {/* Naming: what this system calls its entities (display only;
+              empty fields use the defaults) */}
+          <FormGroup>
+            <Label description="What this system calls races, e.g. Species, Ancestry.">
+              Naming
+            </Label>
+            <FormRow columns={2}>
+              <Input
+                type="text"
+                label="Singular"
+                placeholder="Race"
+                maxLength={30}
+                {...register("labels.race.singular")}
+              />
+              <Input
+                type="text"
+                label="Plural"
+                placeholder="Races"
+                maxLength={30}
+                {...register("labels.race.plural")}
+              />
+            </FormRow>
+          </FormGroup>
 
           {/* Abilities Section */}
           <AbilityScoresSection

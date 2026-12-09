@@ -6,6 +6,7 @@ import { queryClient } from "../query/queryClient";
 import { updateRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { omitKeys } from "../utils/formUtils";
+import { useRaceLabel } from "./useRaceLabel";
 import { RaceInput, RaceType } from "@mod20/types";
 
 /**
@@ -13,6 +14,7 @@ import { RaceInput, RaceType } from "@mod20/types";
  */
 export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
   const navigate = useNavigate();
+  const raceLabel = useRaceLabel();
   const [optimisticData, setOptimisticData] = useState<{ name: string } | null>(null);
   const [localImageChanges, setLocalImageChanges] = useState<{
     backgroundImageId?: string | null;
@@ -46,8 +48,10 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
         "vulnerabilities",
         "conditionAdvantages",
         "conditionImmunities",
-        // New sections get their ids from the API
+        // New sections, lineages and options get their ids from the API
         "lore",
+        "lineages",
+        "movement",
       ]);
 
       queryClient.setQueryData<RaceType>(
@@ -58,7 +62,7 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
       return { previousRace };
     },
     onSuccess: (_data, variables) => {
-      toast("Race updated successfully");
+      toast(`${raceLabel()} updated successfully`);
       setOptimisticData(variables);
 
       // Handle slug-based redirect

@@ -5,6 +5,7 @@ import {
   UseFormRegister,
   FieldError,
   Control,
+  Controller,
 } from "react-hook-form";
 import {
   DndContext,
@@ -29,6 +30,7 @@ import {
 } from "@mod20/types";
 
 import Button from "../Button/Button";
+import Checkbox from "../Checkbox/Checkbox";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
 import Input from "../Input/Input";
@@ -42,7 +44,7 @@ const NAME_MAX_LENGTH = 40;
 
 interface SystemListFormValues {
   // itemId, not id: useFieldArray reserves `id` for its own row keys
-  items: Array<{ itemId?: string; name: string; description: string }>;
+  items: Array<{ itemId?: string; name: string; description: string; isDefault: boolean }>;
 }
 
 interface SystemListFormProps {
@@ -58,14 +60,16 @@ const toFormValues = (items: SystemListItemType[]): SystemListFormValues => ({
     itemId: item.id,
     name: item.name,
     description: item.description ?? "",
+    isDefault: item.isDefault === true,
   })),
 });
 
 const toInput = ({ items }: SystemListFormValues): SystemListInput => ({
-  items: items.map(({ itemId, name, description }) => ({
+  items: items.map(({ itemId, name, description, isDefault }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
+    ...(isDefault && { isDefault }),
   })),
 });
 
@@ -77,6 +81,8 @@ interface SortableListItemProps {
   control: Control<SystemListFormValues>;
   validateName: (name: string, index: number) => true | string;
   nameError?: FieldError;
+  defaultLabel?: string; // Set for lists with a default item
+  onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
 
@@ -88,6 +94,8 @@ const SortableListItem: React.FC<SortableListItemProps> = ({
   control,
   validateName,
   nameError,
+  defaultLabel,
+  onDefaultChange,
   onRemove,
 }) => {
   const {
@@ -151,6 +159,21 @@ const SortableListItem: React.FC<SortableListItemProps> = ({
           label="Description (Optional)"
           placeholder={`Describe this ${singular}...`}
         />
+        {defaultLabel && (
+          // At most one default: checking this row unchecks the others
+          <Controller
+            control={control}
+            name={`items.${index}.isDefault`}
+            render={({ field }) => (
+              <Checkbox
+                id={`system-list-default-${rowKey}`}
+                label={defaultLabel}
+                checked={field.value}
+                onChange={(event) => onDefaultChange(index, event.target.checked)}
+              />
+            )}
+          />
+        )}
       </div>
       <Button type="button" variant="danger" size="sm" onClick={onRemove}>
         Remove
@@ -174,8 +197,17 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
     handleSubmit,
     reset,
     getValues,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<SystemListFormValues>({ defaultValues: toFormValues(items) });
+
+  // A list has at most one default item
+  const handleDefaultChange = (index: number, isDefault: boolean) =>
+    getValues("items").forEach((_, otherIndex) =>
+      setValue(`items.${otherIndex}.isDefault`, isDefault && otherIndex === index, {
+        shouldDirty: true,
+      }),
+    );
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -258,6 +290,8 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
                   control={control}
                   validateName={validateName}
                   nameError={errors.items?.[index]?.name}
+                  defaultLabel={meta.defaultLabel}
+                  onDefaultChange={handleDefaultChange}
                   onRemove={() => remove(index)}
                 />
               ))}
@@ -269,7 +303,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => append({ name: "", description: "" })}
+            onClick={() => append({ name: "", description: "", isDefault: false })}
           >
             + Add {meta.singular}
           </Button>

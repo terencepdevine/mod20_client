@@ -4,10 +4,12 @@ import { toast } from "react-toastify";
 import { createRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { RaceInput } from "@mod20/types";
+import { useRaceLabel } from "./useRaceLabel";
 
 export const useCreateRace = (systemSlug: string) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const raceLabel = useRaceLabel();
 
   return useMutation({
     mutationFn: (raceData: RaceInput) => createRace(systemSlug, raceData),
@@ -27,14 +29,14 @@ export const useCreateRace = (systemSlug: string) => {
           queryKey: ["system", systemSlug],
         });
         
-        toast.success(`Race "${createdRace.name}" created successfully!`);
+        toast.success(`${raceLabel()} "${createdRace.name}" created successfully!`);
         navigate(`/admin/systems/${systemSlug}/races/${raceSlug}`);
       } else {
-        toast.error("Race created but response format is invalid");
+        toast.error(`${raceLabel()} created but response format is invalid`);
       }
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create race");
+      toast.error(error.message || `Failed to create ${raceLabel({ lowercase: true })}`);
     },
   });
 };

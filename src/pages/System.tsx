@@ -6,6 +6,7 @@ import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
+import { getRaceLabel } from "../utils/systemLabels";
 
 const System: React.FC = () => {
   const { systemSlug } = useParams();
@@ -112,7 +113,7 @@ const SystemContent: React.FC = () => {
           {/* Races Section */}
           {system.character.races && system.character.races.length > 0 && (
             <section className="system-section" id="races">
-              <h2>Races</h2>
+              <h2>{getRaceLabel(system, { plural: true })}</h2>
               <div className="races-grid">
                 {system.character.races.map((race, index) => (
                   <div key={race.id || `race-${index}`} className="race-card">
@@ -167,7 +168,9 @@ const SystemContent: React.FC = () => {
                 )}
                 {system.character.races && system.character.races.length > 0 && (
                   <li className="nav-page__item">
-                    <a href="#races" className="nav-page__link">Races</a>
+                    <a href="#races" className="nav-page__link">
+                      {getRaceLabel(system, { plural: true })}
+                    </a>
                   </li>
                 )}
                 {system.character.roles && system.character.roles.length > 0 && (

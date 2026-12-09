@@ -54,6 +54,11 @@
     margin: 0;
   }
 
+  &__subtitle {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
   &__actions {
     display: flex;
     align-items: center;

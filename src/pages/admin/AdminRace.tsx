@@ -37,14 +37,6 @@ const AdminRaceContent: React.FC = () => {
   const { data: system, isPending: systemPending } = useSystem();
   const { data: race, isPending, isError, error } = useRace();
 
-  // Debug: Log race data when it changes
-  console.log('AdminRaceContent - Current race:', {
-    name: race?.name,
-    id: race?.id,
-    parentRace: race?.parentRace,
-    sectionSlug
-  });
-
   const {
     mutate,
     isUpdating,

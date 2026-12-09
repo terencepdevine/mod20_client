@@ -4,6 +4,9 @@ interface SystemListMeta {
   label: string; // Plural, e.g. "Damage Types"
   singular: string; // e.g. "damage type"
   description: string;
+  // Lists that can mark one item as the default (the API's
+  // SYSTEM_LIST_KINDS_WITH_DEFAULT) describe what the default means
+  defaultLabel?: string;
 }
 
 /**
@@ -25,6 +28,7 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     label: "Movement Types",
     singular: "movement type",
     description: "The ways creatures can move, each with its own speed.",
+    defaultLabel: 'Default: shown simply as "Speed" (Walk in 5e)',
   },
   "sense-types": {
     label: "Sense Types",

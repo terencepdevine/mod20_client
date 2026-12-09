@@ -7,6 +7,7 @@ import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
 import { RaceType } from "@mod20/types";
+import { getRaceLabel } from "../../utils/systemLabels";
 
 const AdminRaces: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
@@ -40,34 +41,37 @@ const AdminRaces: React.FC = () => {
   }
 
   const races = system.character?.races || [];
+  // What this system calls races
+  const raceLabel = getRaceLabel(system);
+  const racesLabel = getRaceLabel(system, { plural: true });
 
   return (
     <div className="content-wrap">
       <ContentTitle
         systemSlug={systemSlug}
         sectionType="races"
-        entityType="race"
+        entityType={getRaceLabel(system, { lowercase: true })}
       >
-        Races
+        {racesLabel}
       </ContentTitle>
 
       <Card>
         <div className="admin-list">
           <div className="admin-list__header">
-            <h3>Manage Races</h3>
+            <h3>Manage {racesLabel}</h3>
             <Link to={`/admin/systems/${systemSlug}/races/new`}>
               <Button variant="primary" size="sm">
-                Create New Race
+                Create New {raceLabel}
               </Button>
             </Link>
           </div>
 
           {races.length === 0 && (
             <div className="admin-list__empty">
-              <p>No races found for this system.</p>
+              <p>No {getRaceLabel(system, { plural: true, lowercase: true })} found for this system.</p>
               <Link to={`/admin/systems/${systemSlug}/races/new`}>
                 <Button variant="primary" size="sm">
-                  Create Your First Race
+                  Create Your First {raceLabel}
                 </Button>
               </Link>
             </div>

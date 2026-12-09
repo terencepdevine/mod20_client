@@ -1,0 +1,40 @@
+import { SystemEntityLabel, SystemType } from "@mod20/types";
+
+export interface LabelOptions {
+  plural?: boolean; // "Races" instead of "Race"
+  lowercase?: boolean; // "race" for use inside sentences
+  sub?: boolean; // "Subrace": "Sub" plus the lowercased label ("Subspecies")
+}
+
+// A plural from a singular: add "s", unless it already ends in "s"
+// ("Ancestry" -> "Ancestrys"; set the plural for irregular words)
+const derivePlural = (singular: string): string =>
+  /s$/i.test(singular) ? singular : `${singular}s`;
+
+/**
+ * An entity's display name: the system's label, or the default. Only the
+ * singular set means a derived plural; nothing set means the default pair.
+ */
+const getEntityLabel = (
+  label: SystemEntityLabel | undefined,
+  defaults: Required<SystemEntityLabel>,
+  { plural = false, lowercase = false, sub = false }: LabelOptions,
+): string => {
+  const singular = label?.singular || defaults.singular;
+  const plurals =
+    label?.plural || (label?.singular ? derivePlural(label.singular) : defaults.plural);
+  const name = plural ? plurals : singular;
+  const withSub = sub ? `Sub${name.toLowerCase()}` : name;
+  return lowercase ? withSub.toLowerCase() : withSub;
+};
+
+const RACE_DEFAULTS = { singular: "Race", plural: "Races" };
+
+/**
+ * What a system calls races, for display only (code, routes and data keep
+ * "race"): e.g. "Species", "Ancestry" or the default "Race".
+ */
+export const getRaceLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.race, RACE_DEFAULTS, options);

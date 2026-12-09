@@ -1,4 +1,4 @@
-import { ProficiencyCategory, ProficiencyGrantType } from "@mod20/types";
+import { ProficiencyCategory } from "@mod20/types";
 import type { ProficiencyGrantFormData } from "../types/adminTypes";
 
 /**
@@ -49,27 +49,3 @@ export const PROFICIENCY_CATEGORY_META: Record<
 export const PROFICIENCY_CATEGORIES = Object.keys(
   PROFICIENCY_CATEGORY_META,
 ) as ProficiencyCategory[];
-
-// "A", "A and B", "A, B and C" (or "or")
-const joinNames = (names: string[], conjunction: "and" | "or"): string =>
-  names.length > 1
-    ? `${names.slice(0, -1).join(", ")} ${conjunction} ${names[names.length - 1]}`
-    : names.join("");
-
-/**
- * A grant as prose:
- * - "Proficiency with Light Armor and Medium Armor"
- * - "Proficiency in 1 of Insight, Perception or Survival"
- * - "Proficiency in 1 skill of your choice"
- */
-export const formatProficiencyGrant = (grant: ProficiencyGrantType): string => {
-  const names = grant.options.map((option) => option.name);
-  if (grant.type === "fixed") {
-    return `Proficiency with ${joinNames(names, "and")}`;
-  }
-  if (names.length) {
-    return `Proficiency in ${grant.count} of ${joinNames(names, "or")}`;
-  }
-  const { one, many } = PROFICIENCY_CATEGORY_META[grant.category];
-  return `Proficiency in ${grant.count} ${grant.count === 1 ? one : many} of your choice`;
-};

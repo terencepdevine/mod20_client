@@ -6,6 +6,7 @@ import Button from "../Button/Button";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
+import { useRaceLabel } from "../../hooks/useRaceLabel";
 import { EMPTY_RACE_SENSE, RaceFormData } from "../../types/adminTypes";
 import "./RaceSensesField.scss";
 
@@ -25,6 +26,7 @@ export const RaceSensesField: React.FC<RaceSensesFieldProps> = ({
   senseTypes,
 }) => {
   const { fields, append, remove } = useFieldArray({ control, name: "senses" });
+  const raceLabel = useRaceLabel();
   const senses = useWatch({ control, name: "senses" }) ?? [];
   const { errors } = useFormState({ control, name: "senses" });
 
@@ -33,7 +35,9 @@ export const RaceSensesField: React.FC<RaceSensesFieldProps> = ({
 
   return (
     <div className="race-senses-field">
-      <Label description="Senses come from the system's Sense Types list, where their rules are written once. Give each one this race's range.">
+      <Label
+        description={`Senses come from the system's Sense Types list, where their rules are written once. Give each one this ${raceLabel({ lowercase: true })}'s range.`}
+      >
         Senses
       </Label>
 

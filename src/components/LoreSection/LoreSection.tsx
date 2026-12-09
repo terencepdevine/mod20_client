@@ -27,6 +27,7 @@ import Button from "../Button/Button";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import TextEditor from "../TextEditor/TextEditor";
+import { useRaceLabel } from "../../hooks/useRaceLabel";
 import {
   LORE_SECTION_PRESETS,
   RaceFormData,
@@ -121,6 +122,7 @@ const SortableLoreItem: React.FC<SortableLoreItemProps> = ({
  */
 export const LoreSection: React.FC<LoreSectionProps> = ({ control, register }) => {
   const { fields, append, remove, move } = useFieldArray({ control, name: "lore" });
+  const raceLabel = useRaceLabel();
   const sections = useWatch({ control, name: "lore" }) ?? [];
   const usedTitles = new Set(sections.map((section) => section.title.trim().toLowerCase()));
   const canAdd = fields.length < MAX_LORE_SECTIONS;
@@ -141,7 +143,7 @@ export const LoreSection: React.FC<LoreSectionProps> = ({ control, register }) =
 
   return (
     <div className="lore-section">
-      <Label description="Titled sections about the race, such as Appearance or Culture, shown after its traits. Drag to reorder. A subrace with none shows its parent's.">
+      <Label description={`Titled sections about the ${raceLabel({ lowercase: true })}, such as Appearance or Culture, shown after its traits. Drag to reorder. A ${raceLabel({ sub: true, lowercase: true })} with none shows its parent's.`}>
         Lore
       </Label>
 
@@ -194,7 +196,7 @@ export const LoreSection: React.FC<LoreSectionProps> = ({ control, register }) =
       </div>
       {!canAdd && (
         <p className="lore-section__hint">
-          A race can have up to {MAX_LORE_SECTIONS} lore sections.
+          A {raceLabel({ lowercase: true })} can have up to {MAX_LORE_SECTIONS} lore sections.
         </p>
       )}
     </div>

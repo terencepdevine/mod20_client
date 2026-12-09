@@ -18,6 +18,7 @@ import { useSystemList } from "../../hooks/useSystemList";
 import { useQuery } from "@tanstack/react-query";
 import { raceQuery } from "../../loaders/raceLoader";
 import { htmlToText } from "../../utils/htmlUtils";
+import { getRaceLabel } from "../../utils/systemLabels";
 
 import Button from "../Button/Button";
 import Card from "../Card/Card";
@@ -39,6 +40,8 @@ import { TraitsSection } from "../TraitsSection/TraitsSection";
 import { RaceSensesField } from "../RaceSensesField";
 import { RaceDefensesField } from "../RaceDefensesField";
 import { LoreSection } from "../LoreSection";
+import { LineagesSection } from "../LineagesSection";
+import { MovementSection } from "../MovementSection";
 import { createTrait } from "../../services/apiTrait";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 import "./AdminRaceForm.scss";
@@ -96,6 +99,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     useSystemList(system.slug, "creature-types");
   const { data: sizes = [] } = useSystemList(system.slug, "sizes");
   const { data: senseTypes = [] } = useSystemList(system.slug, "sense-types");
+  const { data: movementTypes = [] } = useSystemList(system.slug, "movement-types");
   const { data: damageTypes = [] } = useSystemList(system.slug, "damage-types");
   const { data: conditions = [] } = useSystemList(system.slug, "conditions");
 
@@ -156,14 +160,21 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   // Computed values
   const showDeleteButton = onDelete && systemSlug && sectionSlug && race;
   const isNewRace = !race;
-  const title = race ? `Edit ${race.name}` : "Create New Race";
+
+  // What this system calls races ("Race", "Species", ...) and subraces
+  const raceLabel = getRaceLabel(system);
+  const raceLower = getRaceLabel(system, { lowercase: true });
+  const subraceLower = getRaceLabel(system, { sub: true, lowercase: true });
+  const subracesLower = getRaceLabel(system, { sub: true, plural: true, lowercase: true });
+
+  const title = race ? `Edit ${race.name}` : `Create New ${raceLabel}`;
   const submitButtonText = isUpdating
     ? isNewRace
       ? "Creating..."
-      : "Updating Race..."
+      : `Updating ${raceLabel}...`
     : isNewRace
-      ? "Create Race"
-      : "Update Race";
+      ? `Create ${raceLabel}`
+      : `Update ${raceLabel}`;
 
   // Parent race options (only base races, excluding current race)
   const parentRaceOptions = createParentRaceOptions(
@@ -180,7 +191,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
         onDelete={showDeleteButton ? onDelete : undefined}
         isDeleting={isDeleting}
         entityName={race?.name}
-        entityType="race"
+        entityType={raceLower}
         onSave={handleSubmit(handleFormSubmit)}
         isSaving={isUpdating}
         saveButtonText={submitButtonText}
@@ -200,17 +211,17 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
           {/* Basic Information */}
           <Input
             type="text"
-            placeholder="Enter race name..."
-            label="Race Name"
+            placeholder={`Enter ${raceLower} name...`}
+            label={`${raceLabel} Name`}
             variant="lg"
-            {...register("name", { required: "Race name is required" })}
+            {...register("name", { required: `${raceLabel} name is required` })}
           />
 
           {/* Parent Race Selector (subraces are one level deep) */}
           <FormGroup>
             <Select
-              label="Parent Race (Optional)"
-              placeholder="Select parent race for variant/subrace"
+              label={`Parent ${raceLabel} (Optional)`}
+              placeholder={`Select parent ${raceLower} for variant/${subraceLower}`}
               options={parentRaceOptions}
               disabled={!!race?.subraces.length}
               {...register("parentRace", {
@@ -220,9 +231,9 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             />
             {!!race?.subraces.length && (
               <p className="admin-race-form__hint">
-                {race.name} has subraces (
+                {race.name} has {subracesLower} (
                 {race.subraces.map((subrace) => subrace.name).join(", ")}), so it
-                can't become a subrace itself.
+                can't become a {subraceLower} itself.
               </p>
             )}
           </FormGroup>
@@ -230,7 +241,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
           {/* Parent traits: shown on this subrace unless hidden */}
           {parentRace && parentRace.traits.length > 0 && (
             <FormGroup>
-              <Label description="Traits this subrace gets from its parent. Untick one to hide it, for example to replace it with its own version.">
+              <Label description={`Traits this ${subraceLower} gets from its parent. Untick one to hide it, for example to replace it with its own version.`}>
                 Traits from {parentRace.name}
               </Label>
               <Controller
@@ -269,42 +280,16 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             defaultValue={race?.introduction}
             name="introduction"
             label="Introduction"
-            placeholder="Enter race introduction..."
+            placeholder={`Enter ${raceLower} introduction...`}
           />
 
-          {/* Movement Speeds */}
-          <FormRow columns={5}>
-            <Input
-              type="number"
-              placeholder="Walking speed..."
-              label="Walking Speed"
-              {...register("speedWalking", { valueAsNumber: true })}
-            />
-            <Input
-              type="number"
-              placeholder="Flying speed..."
-              label="Flying Speed"
-              {...register("speedFlying", { valueAsNumber: true })}
-            />
-            <Input
-              type="number"
-              placeholder="Swimming speed..."
-              label="Swimming Speed"
-              {...register("speedSwimming", { valueAsNumber: true })}
-            />
-            <Input
-              type="number"
-              placeholder="Climbing speed..."
-              label="Climbing Speed"
-              {...register("speedClimbing", { valueAsNumber: true })}
-            />
-            <Input
-              type="number"
-              placeholder="Burrowing speed..."
-              label="Burrowing Speed"
-              {...register("speedBurrowing", { valueAsNumber: true })}
-            />
-          </FormRow>
+          {/* Movement: types from the system list, a speed or "equal to" */}
+          <MovementSection
+            control={control}
+            register={register}
+            setValue={setValue}
+            movementTypes={movementTypes}
+          />
 
           {/* Physical Attributes */}
           <FormRow columns={5}>
@@ -323,7 +308,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
 
           {/* Size: every size members of this race can be, from the system's list */}
           <FormGroup>
-            <Label description="Pick every size a member of this race can be. With more than one, the size is chosen when the race is picked.">
+            <Label description={`Pick every size a member of this ${raceLower} can be. With more than one, the size is chosen when the ${raceLower} is picked.`}>
               Size
             </Label>
             <Controller
@@ -375,7 +360,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             register={register}
             name="damageDefenses"
             label="Damage Defenses"
-            description="Damage types this race resists, is immune to or is vulnerable to. A subrace with none shows its parent's."
+            description={`Damage types this ${raceLower} resists, is immune to or is vulnerable to. A ${subraceLower} with none shows its parent's.`}
             itemLabel="Damage type"
             items={damageTypes}
             listLabels={DAMAGE_DEFENSE_LABELS}
@@ -386,7 +371,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             register={register}
             name="conditionDefenses"
             label="Condition Defenses"
-            description="Conditions this race has advantage on saving throws against, or is immune to. A subrace with none shows its parent's."
+            description={`Conditions this ${raceLower} has advantage on saving throws against, or is immune to. A ${subraceLower} with none shows its parent's.`}
             itemLabel="Condition"
             items={conditions}
             listLabels={CONDITION_DEFENSE_LABELS}
@@ -410,6 +395,13 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             onCreateTrait={(traitData) => createTrait(system.slug, traitData)}
           />
 
+          {/* Lineages: small in-page choices shown as tables */}
+          <LineagesSection
+            control={control}
+            register={register}
+            maxLevel={system.gameplay.maxLevel}
+          />
+
           {/* Lore: titled rich-text sections (flavour, not mechanics) */}
           <LoreSection control={control} register={register} />
 
@@ -419,14 +411,14 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             defaultValue={race?.features_description}
             name="features_description"
             label="Features Description"
-            placeholder="Enter a description of the features for this race..."
+            placeholder={`Enter a description of the features for this ${raceLower}...`}
           />
         </div>
 
         <aside className="content__sidebar">
           <div className="content__sidebar-inner">
             <FormGroup>
-              <Label>Race Details</Label>
+              <Label>{raceLabel} Details</Label>
               <Card>
                 <FormDetails>
                   {race && (
@@ -455,7 +447,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
               <MediaLibraryImageField
                 type="background"
                 label="Background Image"
-                description="Single background image for this race"
+                description={`Single background image for this ${raceLower}`}
                 isMultiple={false}
                 maxCount={1}
                 fieldKey="backgroundImageId"
@@ -466,7 +458,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
               <MediaLibraryImageField
                 type="gallery"
                 label="Featured Images"
-                description="Multiple images that represent this race"
+                description={`Multiple images that represent this ${raceLower}`}
                 isMultiple={true}
                 maxCount={9}
                 fieldKey="images"

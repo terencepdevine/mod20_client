@@ -1,6 +1,7 @@
 import { Outlet, useParams, Link, useLocation } from "react-router-dom";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { useSystem } from "../../hooks/useProvider";
+import { getRaceLabel } from "../../utils/systemLabels";
 import "./AdminLayout.scss";
 import { RaceType, RoleType } from "@mod20/types";
 import MainContentHeader from "../MainContentHeader";
@@ -129,11 +130,11 @@ const Sidebar: React.FC = () => {
       ],
     },
     {
-      name: "Races",
+      name: getRaceLabel(system, { plural: true }),
       slug: "races",
       children: [
         ...racesWithVariants,
-        { name: "+ Add Race", slug: "new", isAddButton: true },
+        { name: `+ Add ${getRaceLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },
     {
