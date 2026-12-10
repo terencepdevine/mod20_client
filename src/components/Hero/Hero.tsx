@@ -1,5 +1,5 @@
 import "./Hero.scss";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import IconPlaySmall from "../IconPlaySmall/IconPlaySmall";
 import IconVerticalDotsSmall from "../IconVerticalDotsSmall/IconVerticalDotsSmall";
 
@@ -42,26 +42,24 @@ const Hero: React.FC<HeroProps> = ({
                 <Button
                   type="button"
                   onClick={handleSpeak}
-                  className="button"
                   aria-label="Speak title"
-                  size="sm"
+                  size="s"
                   variant="secondary"
+                  trailingIcon={<IconPlaySmall />}
                 >
                   listen
-                  <IconPlaySmall />
                 </Button>
               )}
               {!hideMenu && (
                 <Button
                   type="button"
                   onClick={() => console.log("settings")}
-                  className="button"
                   aria-label="Open settings"
-                  size="sm"
+                  size="s"
                   variant="secondary"
+                  trailingIcon={<IconVerticalDotsSmall />}
                 >
                   settings
-                  <IconVerticalDotsSmall />
                 </Button>
               )}
             </div>

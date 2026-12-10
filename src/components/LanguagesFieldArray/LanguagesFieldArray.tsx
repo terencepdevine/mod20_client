@@ -17,7 +17,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import Input from "../Input/Input";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import TextEditor from "../TextEditor/TextEditor";
 import "./LanguagesFieldArray.scss";
 
@@ -97,7 +97,7 @@ const SortableLanguageItem: React.FC<SortableLanguageItemProps> = ({
         <Button
           type="button"
           variant="danger"
-          size="sm"
+          size="s"
           onClick={() => remove(index)}
         >
           Remove

@@ -7,7 +7,9 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@mod20/types*": ["../mod20_types"]
+      "@mod20/types*": ["../mod20_types"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
     },
 
     /* Bundler mode */

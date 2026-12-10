@@ -17,7 +17,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import Input from "../Input/Input";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import "./AbilityScoresSection.scss";
 
 interface AbilityScoresSectionProps {
@@ -117,7 +117,7 @@ const SortableAbilityItem: React.FC<SortableAbilityItemProps> = ({
         />
       </div>
       <div className="ability-scores-section__item-actions">
-        <Button type="button" variant="outline" onClick={() => remove(index)}>
+        <Button type="button" variant="tertiary" onClick={() => remove(index)}>
           Remove
         </Button>
       </div>
@@ -195,7 +195,7 @@ const AbilityScoresSection: React.FC<AbilityScoresSectionProps> = ({
       <div className="ability-scores-section__add-button">
         <Button
           type="button"
-          variant="outline"
+          variant="tertiary"
           onClick={() =>
             append({
               name: "",

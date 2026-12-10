@@ -1,7 +1,7 @@
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-2);
+  gap: var(--spacing-3);
   
   &--cols-3 {
     grid-template-columns: repeat(3, 1fr);

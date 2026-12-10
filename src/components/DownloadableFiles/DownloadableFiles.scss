@@ -2,11 +2,11 @@
   &__content {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 
   &__empty {
-    padding: var(--spacing-6);
+    padding: var(--spacing-7);
     text-align: center;
     color: var(--color-text-secondary);
     border: 2px dashed var(--color-border);
@@ -16,7 +16,7 @@
   &__item {
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
 
     &--dragging {
       opacity: 0.5;
@@ -65,12 +65,12 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-1);
+    gap: var(--spacing-2);
     min-width: 0;
   }
 
   &__item-name {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
   }
@@ -78,7 +78,7 @@
   &__item-name-input {
     background: transparent;
     border: none;
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     padding: 0;
@@ -95,7 +95,7 @@
   }
 
   &__item-link {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--color-primary);
     text-decoration: none;
 
@@ -141,7 +141,7 @@
   &__upload {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 
   &__file-input {
@@ -150,8 +150,8 @@
 
   &__upload-preview {
     display: flex;
-    gap: var(--spacing-3);
-    padding: var(--spacing-3);
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
     background-color: var(--color-background-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-base);
@@ -159,12 +159,12 @@
 
   &__name-input {
     flex: 1;
-    padding: var(--spacing-2) var(--spacing-3);
+    padding: var(--spacing-3) var(--spacing-4);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background-color: var(--color-background);
     color: var(--color-text-primary);
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
 
     &:focus {
       outline: none;

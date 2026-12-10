@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ImageUploadFieldProps } from '../../types/ImageField';
-import Button from '../Button';
+import { Button } from "@mds/ui";
 import { toast } from 'react-toastify';
 import './ImageUpload.scss';
 

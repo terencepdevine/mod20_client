@@ -8,7 +8,7 @@
 
     th,
     td {
-      padding: var(--spacing-2) var(--spacing-3);
+      padding: var(--spacing-3) var(--spacing-4);
       border: 1px solid var(--color-border);
       text-align: left;
       vertical-align: top;
@@ -26,9 +26,9 @@
 
   &__option-description {
     display: block;
-    margin-top: var(--spacing-1);
+    margin-top: var(--spacing-2);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
   }
 }

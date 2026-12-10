@@ -1,17 +1,17 @@
 .pdf-field {
-  margin-bottom: var(--spacing-6);
+  margin-bottom: var(--spacing-7);
 
   &__content {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 
   &__item {
     display: flex;
     align-items: center;
-    gap: var(--spacing-3);
-    padding: var(--spacing-3);
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
     background-color: var(--color-background-secondary);
     border-radius: var(--border-radius-base);
     border: 1px solid var(--color-border);
@@ -26,7 +26,7 @@
   &__item-drag-handle {
     cursor: grab;
     color: var(--color-text-secondary);
-    padding: var(--spacing-2);
+    padding: var(--spacing-3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -36,14 +36,14 @@
     }
 
     svg {
-      width: var(--spacing-5);
-      height: var(--spacing-5);
+      width: var(--spacing-6);
+      height: var(--spacing-6);
     }
   }
 
   &__item-icon {
-    width: var(--spacing-8);
-    height: var(--spacing-8);
+    width: var(--spacing-9);
+    height: var(--spacing-9);
     color: var(--color-text-secondary);
     flex-shrink: 0;
   }
@@ -62,12 +62,12 @@
   }
 
   &__item-view {
-    padding: var(--spacing-2) var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-5);
     background-color: var(--color-primary);
     color: white;
     border-radius: var(--border-radius-sm);
     text-decoration: none;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
     transition: opacity 0.2s ease;
 
@@ -81,7 +81,7 @@
     border: none;
     cursor: pointer;
     color: var(--color-text-secondary);
-    padding: var(--spacing-2);
+    padding: var(--spacing-3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -94,14 +94,14 @@
     }
 
     svg {
-      width: var(--spacing-5);
-      height: var(--spacing-5);
+      width: var(--spacing-6);
+      height: var(--spacing-6);
     }
   }
 
   &__empty {
     text-align: center;
-    padding: var(--spacing-8) var(--spacing-4);
+    padding: var(--spacing-9) var(--spacing-5);
     color: var(--color-text-secondary);
 
     p {

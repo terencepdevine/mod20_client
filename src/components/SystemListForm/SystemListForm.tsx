@@ -29,7 +29,7 @@ import {
   SystemListKind,
 } from "@mod20/types";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Checkbox from "../Checkbox/Checkbox";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -175,7 +175,7 @@ const SortableListItem: React.FC<SortableListItemProps> = ({
           />
         )}
       </div>
-      <Button type="button" variant="danger" size="sm" onClick={onRemove}>
+      <Button type="button" variant="danger" size="s" onClick={onRemove}>
         Remove
       </Button>
     </div>

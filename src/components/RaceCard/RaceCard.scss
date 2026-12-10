@@ -2,7 +2,7 @@
 .race-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
 }
 
 .race-card {
@@ -24,17 +24,17 @@
   }
 
   &__title {
-    margin: var(--spacing-3) var(--spacing-3) var(--spacing-1);
+    margin: var(--spacing-4) var(--spacing-4) var(--spacing-2);
   }
 
   &__intro {
-    margin: 0 var(--spacing-3) var(--spacing-3);
+    margin: 0 var(--spacing-4) var(--spacing-4);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
   }
 
   &__subraces {
     margin: 0;
-    padding: 0 var(--spacing-3) var(--spacing-3) var(--spacing-6);
+    padding: 0 var(--spacing-4) var(--spacing-4) var(--spacing-7);
   }
 }

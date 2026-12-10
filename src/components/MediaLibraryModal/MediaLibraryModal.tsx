@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { MediaLibraryModalProps } from "../../types/ImageField";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
 import "./MediaLibraryModal.scss";
 
@@ -196,7 +196,8 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                             <Button
                               type="button"
                               onClick={() => onRemoveImage(imageId)}
-                              className="remove-btn"
+                              variant="danger"
+                              size="s"
                             >
                               Remove
                             </Button>
@@ -204,12 +205,18 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                             <Button
                               type="button"
                               onClick={() => onAddImage(imageId)}
-                              className="add-btn"
+                              variant="primary"
+                              size="s"
                             >
                               Select
                             </Button>
                           ) : (
-                            <Button type="button" disabled className="add-btn">
+                            <Button
+                              type="button"
+                              disabled
+                              variant="primary"
+                              size="s"
+                            >
                               {label} Full
                             </Button>
                           )}
@@ -218,7 +225,8 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                             onClick={() =>
                               onDeleteImage(imageId, image.originalName)
                             }
-                            className="delete-btn"
+                            variant="danger"
+                            size="s"
                           >
                             Delete
                           </Button>

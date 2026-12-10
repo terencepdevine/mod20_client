@@ -8,7 +8,7 @@ import { useSystemMutation } from "../../hooks/useSystemMutation";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
 
 // Components
-import Button from "../../components/Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../../components/Card/Card";
 import Checkbox from "../../components/Checkbox/Checkbox";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
@@ -180,9 +180,12 @@ const AdminSystemPanic: React.FC = () => {
             <Label>Actions</Label>
             <Card>
               <FormDetails>
-                <Button disabled={isUpdating} size="lg" type="submit">
+                <Button
+                  disabled={isUpdating}
+                  type="submit"
+                  trailingIcon={<IconD20 className="w-5 h-5" />}
+                >
                   Save Panic Settings
-                  <IconD20 className="w-5 h-5" />
                 </Button>
               </FormDetails>
             </Card>

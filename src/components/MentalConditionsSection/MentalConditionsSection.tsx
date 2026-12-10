@@ -23,7 +23,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import Input from "../Input/Input";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import FormRow from "../FormRow/FormRow";
 import "./MentalConditionsSection.scss";
@@ -164,7 +164,7 @@ const SortableMentalConditionItem: React.FC<SortableMentalConditionItemProps> = 
       </div>
 
       <div className="mental-conditions-section__item-actions">
-        <Button type="button" variant="outline" onClick={() => remove(index)}>
+        <Button type="button" variant="tertiary" onClick={() => remove(index)}>
           Remove
         </Button>
       </div>
@@ -249,7 +249,7 @@ const MentalConditionsSection: React.FC<MentalConditionsSectionProps> = ({
       <div className="mental-conditions-section__add-button">
         <Button
           type="button"
-          variant="outline"
+          variant="tertiary"
           onClick={() =>
             append({
               name: "",

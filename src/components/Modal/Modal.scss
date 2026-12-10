@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-4);
+  padding: var(--spacing-5);
 
   &__backdrop {
     position: absolute;
@@ -32,15 +32,15 @@
 
   &__close {
     position: absolute;
-    top: var(--spacing-2);
-    right: var(--spacing-2);
+    top: var(--spacing-3);
+    right: var(--spacing-3);
     background: none;
     border: none;
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
     color: var(--color-text-primary);
     cursor: pointer;
-    width: var(--spacing-8);
-    height: var(--spacing-8);
+    width: var(--spacing-9);
+    height: var(--spacing-9);
     display: flex;
     align-items: center;
     justify-content: center;

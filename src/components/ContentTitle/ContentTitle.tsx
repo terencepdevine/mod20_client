@@ -8,8 +8,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/16/solid";
 import Tooltip from "../Tooltip/Tooltip";
-import IconD20 from "../IconD20/IconD20";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 
 interface ContentTitleProps {
   children: React.ReactNode;
@@ -148,8 +147,6 @@ export const ContentTitle: React.FC<ContentTitleProps> = ({
               disabled={isSaving}
               type="button"
               variant="primary"
-              size="base"
-              icon={IconD20}
             >
               {isSaving ? "Saving..." : saveButtonText}
             </Button>

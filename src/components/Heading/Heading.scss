@@ -2,19 +2,19 @@
   $el: &;
   display: flex;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
   margin: 0;
 
   &--small {
-    font-size: var(--font-size-xl) !important;
+    font-size: var(--font-size-lg) !important;
   }
 
   &--medium {
-    font-size: var(--font-size-2xl) !important;
+    font-size: var(--font-size-xl) !important;
   }
 
   &--large {
-    font-size: var(--font-size-3xl) !important;
+    font-size: var(--font-size-2xl) !important;
   }
 
   &__icon-link {
@@ -48,13 +48,13 @@
 
   &__copied-tooltip {
     position: absolute;
-    top: calc(100% + var(--spacing-1));
+    top: calc(100% + var(--spacing-2));
     left: 50%;
     transform: translateX(-50%);
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
     background-color: var(--bg-layer-3);
     color: var(--text-primary);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-2xs);
     border-radius: var(--border-radius-3);
     white-space: nowrap;
     pointer-events: none;

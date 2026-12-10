@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, Link } from "react-router-dom";
 
 import { useSystem } from "../../hooks/useProvider";
-import Button from "../../components/Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
@@ -60,7 +60,7 @@ const AdminRaces: React.FC = () => {
           <div className="admin-list__header">
             <h3>Manage {racesLabel}</h3>
             <Link to={`/admin/systems/${systemSlug}/races/new`}>
-              <Button variant="primary" size="sm">
+              <Button variant="primary" size="s">
                 Create New {raceLabel}
               </Button>
             </Link>
@@ -70,7 +70,7 @@ const AdminRaces: React.FC = () => {
             <div className="admin-list__empty">
               <p>No {getRaceLabel(system, { plural: true, lowercase: true })} found for this system.</p>
               <Link to={`/admin/systems/${systemSlug}/races/new`}>
-                <Button variant="primary" size="sm">
+                <Button variant="primary" size="s">
                   Create Your First {raceLabel}
                 </Button>
               </Link>
@@ -100,7 +100,7 @@ const AdminRaces: React.FC = () => {
                     <Link
                       to={`/admin/systems/${systemSlug}/races/${race.slug}`}
                     >
-                      <Button variant="outline" size="sm">
+                      <Button variant="tertiary" size="s">
                         Edit
                       </Button>
                     </Link>

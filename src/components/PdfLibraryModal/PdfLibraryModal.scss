@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: var(--spacing-4);
+  padding: var(--spacing-5);
 }
 
 .pdf-modal-content {
@@ -27,12 +27,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-6);
+  padding: var(--spacing-7);
   border-bottom: 1px solid var(--color-border);
 
   h2 {
     margin: 0;
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
     font-weight: var(--font-weight-medium);
   }
 }
@@ -40,12 +40,12 @@
 .pdf-modal-close {
   background: none;
   border: none;
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-2xl);
   cursor: pointer;
   color: var(--color-text-secondary);
   padding: 0;
-  width: var(--spacing-8);
-  height: var(--spacing-8);
+  width: var(--spacing-9);
+  height: var(--spacing-9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,16 +58,16 @@
 .pdf-modal-body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-6);
+  padding: var(--spacing-7);
 }
 
 .pdf-modal-upload-section {
-  margin-bottom: var(--spacing-8);
+  margin-bottom: var(--spacing-9);
 
   h3 {
     margin-top: 0;
-    margin-bottom: var(--spacing-4);
-    font-size: var(--font-size-lg);
+    margin-bottom: var(--spacing-5);
+    font-size: var(--font-size-md);
     font-weight: var(--font-weight-medium);
   }
 }
@@ -75,11 +75,11 @@
 .pdf-upload-field-content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
 }
 
 .pdf-upload-input {
-  padding: var(--spacing-3);
+  padding: var(--spacing-4);
   border: 2px dashed var(--color-border);
   border-radius: var(--border-radius-base);
   cursor: pointer;
@@ -90,26 +90,26 @@
 }
 
 .pdf-upload-btn {
-  margin-top: var(--spacing-2);
+  margin-top: var(--spacing-3);
 }
 
 .pdf-title-input-wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
+  gap: var(--spacing-3);
 }
 
 .pdf-title-label {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
 }
 
 .pdf-title-input {
-  padding: var(--spacing-3);
+  padding: var(--spacing-4);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-base);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
   background-color: var(--color-background);
 
@@ -131,8 +131,8 @@
 .pdf-preview {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
   background-color: var(--color-background-secondary);
   border-radius: var(--border-radius-base);
 }
@@ -149,22 +149,22 @@
 }
 
 .pdf-preview-name {
-  margin: 0 0 var(--spacing-1) 0;
+  margin: 0 0 var(--spacing-2) 0;
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
 }
 
 .pdf-preview-size {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 
 .pdf-modal-library-section {
   h3 {
     margin-top: 0;
-    margin-bottom: var(--spacing-4);
-    font-size: var(--font-size-lg);
+    margin-bottom: var(--spacing-5);
+    font-size: var(--font-size-md);
     font-weight: var(--font-weight-medium);
   }
 }
@@ -172,14 +172,14 @@
 .pdf-library-grid {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
 }
 
 .pdf-library-item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-4);
-  padding: var(--spacing-4);
+  gap: var(--spacing-5);
+  padding: var(--spacing-5);
   background-color: var(--color-background-secondary);
   border-radius: var(--border-radius-base);
   border: 2px solid transparent;
@@ -208,7 +208,7 @@
 }
 
 .pdf-name {
-  margin: 0 0 var(--spacing-1) 0;
+  margin: 0 0 var(--spacing-2) 0;
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   overflow: hidden;
@@ -218,28 +218,28 @@
 
 .pdf-size {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 
 .pdf-library-buttons {
   display: flex;
-  gap: var(--spacing-2);
+  gap: var(--spacing-3);
   flex-shrink: 0;
 }
 
 .pdf-no-pdfs-message {
   text-align: center;
-  padding: var(--spacing-8);
+  padding: var(--spacing-9);
   color: var(--color-text-secondary);
 
   p {
-    margin: var(--spacing-2) 0;
+    margin: var(--spacing-3) 0;
   }
 }
 
 .pdf-modal-footer {
-  padding: var(--spacing-6);
+  padding: var(--spacing-7);
   border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: flex-end;

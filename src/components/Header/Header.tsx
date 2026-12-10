@@ -1,26 +1,66 @@
-import { Link } from "react-router-dom";
-import NavMain from "../NavMain/NavMain";
-import IconD20 from "../IconD20/IconD20";
-import NavUser from "../NavUser/NavUser";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  AppHeader,
+  AppHeaderItem,
+  AppHeaderLogo,
+  AppHeaderMenuItem,
+  AppHeaderUser,
+  iconAccount,
+  iconBook,
+  iconInfo,
+  iconLogout,
+  iconSocial,
+} from "@mds/ui";
+import { useAuth } from "../../contexts/AuthContext";
+import profileImg from "../../assets/profile-img.png";
 
-import "./Header.scss";
+// A section is active on its own page and anything below it
+const isInSection = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
 
 const Header: React.FC = () => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
   return (
-    <>
-      <header role="header" className="header">
-        <div className="header__primary">
-          <Link className="logo" to="/">
-            <IconD20 className="logo__icon" />
-            <h1 className="logo__text">MOD20</h1>
-          </Link>
-          <NavMain />
-        </div>
-        <div className="header__secondary">
-          <NavUser />
-        </div>
-      </header>
-    </>
+    <AppHeader
+      logo={<AppHeaderLogo href="/" />}
+      secondary={
+        <>
+          <AppHeaderItem href="/about" icon={iconSocial} label="Social" />
+          <AppHeaderUser src={profileImg}>
+            <AppHeaderMenuItem href="/account" icon={iconAccount}>
+              Account
+            </AppHeaderMenuItem>
+            <AppHeaderMenuItem icon={iconLogout} onClick={handleLogout}>
+              Logout
+            </AppHeaderMenuItem>
+          </AppHeaderUser>
+        </>
+      }
+    >
+      <AppHeaderItem
+        href="/systems"
+        icon={iconBook}
+        label="Systems"
+        active={
+          isInSection(pathname, "/systems") ||
+          isInSection(pathname, "/admin/systems")
+        }
+      />
+      <AppHeaderItem
+        href="/about"
+        icon={iconInfo}
+        label="About"
+        active={isInSection(pathname, "/about")}
+      />
+    </AppHeader>
   );
 };
 

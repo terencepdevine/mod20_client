@@ -6,39 +6,39 @@
   }
 
   &__feature {
-    padding: var(--spacing-3);
+    padding: var(--spacing-4);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    margin-bottom: var(--spacing-2);
+    margin-bottom: var(--spacing-3);
   }
 
   &__feature-header {
     display: flex;
     justify-content: space-between;
     align-items: start;
-    margin-bottom: var(--spacing-2);
+    margin-bottom: var(--spacing-3);
   }
 
   &__feature-title {
     margin: 0;
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
   }
 
   &__feature-actions {
     display: flex;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
   }
 
   &__action-button {
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: var(--spacing-1);
-    font-size: var(--font-size-sm);
+    gap: var(--spacing-2);
+    font-size: var(--font-size-xs);
     color: var(--color-text-primary);
     transition: background-color 0.2s;
 
@@ -58,40 +58,40 @@
   }
 
   &__feature-description {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
   }
 
   &__create-new {
-    padding: var(--spacing-4);
+    padding: var(--spacing-5);
     border: 2px dashed var(--color-border);
     border-radius: var(--border-radius-base);
-    margin-bottom: var(--spacing-2);
+    margin-bottom: var(--spacing-3);
   }
 
   &__create-title {
     margin-top: 0;
-    margin-bottom: var(--spacing-3);
+    margin-bottom: var(--spacing-4);
   }
 
   &__editor-wrapper {
-    margin-top: var(--spacing-3);
+    margin-top: var(--spacing-4);
   }
 
   &__textarea {
     width: 100%;
     min-height: 100px;
-    padding: var(--spacing-2);
+    padding: var(--spacing-3);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     font-family: inherit;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     resize: vertical;
   }
 
   &__create-actions {
     display: flex;
-    gap: var(--spacing-2);
-    margin-top: var(--spacing-3);
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-4);
   }
 }

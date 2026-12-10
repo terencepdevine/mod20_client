@@ -8,7 +8,7 @@ import {
 } from "../../types/adminTypes";
 import { HIT_DICE_OPTIONS, createAbilityOptions } from "../../utils/roleUtils";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -164,9 +164,10 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                 )}
 
                 {/* Actions */}
-                <Button id="primary-save-button" disabled={isUpdating} width="full" type="submit">
+                <Button id="primary-save-button" disabled={isUpdating} fullWidth type="submit"
+                  trailingIcon={<IconD20 className="w-5 h-5" />}
+                >
                   {submitButtonText}
-                  <IconD20 className="w-5 h-5" />
                 </Button>
               </FormDetails>
             </Card>

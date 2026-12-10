@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { useCreateSystem } from "../../hooks/useCreateSystem";
 
 // Components
-import Button from "../../components/Button/Button";
+import { Button } from "@mds/ui";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Form from "../../components/Form/Form";
 import Input from "../../components/Input/Input";
@@ -82,7 +82,7 @@ const AdminSystemNewSimple: React.FC = () => {
             {...register("introduction.excerpt")}
           />
 
-          <div style={{ marginTop: "var(--spacing-6)" }}>
+          <div style={{ marginTop: "var(--spacing-7)" }}>
             <Button type="submit" variant="primary" disabled={isCreating}>
               {isCreating ? "Creating System..." : "Create System"}
             </Button>

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { PdfType } from "@mod20/types";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
 import { DocumentIcon } from "@heroicons/react/24/outline";
 import "./PdfLibraryModal.scss";
@@ -199,7 +199,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
                           <Button
                             type="button"
                             onClick={() => onDeselect(pdf.id)}
-                            variant="outline"
+                            variant="tertiary"
                           >
                             Remove
                           </Button>

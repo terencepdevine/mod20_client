@@ -4,7 +4,7 @@ import { useSystem } from "../../hooks/useProvider";
 import { getRaceLabel } from "../../utils/systemLabels";
 import "./AdminLayout.scss";
 import { RaceType, RoleType } from "@mod20/types";
-import MainContentHeader from "../MainContentHeader";
+import SystemPageHeader from "../SystemPageHeader";
 import SystemNavigation from "../SystemNavigation";
 import {
   SYSTEM_LIST_KINDS,
@@ -24,7 +24,7 @@ const AdminLayout: React.FC = () => {
     return (
       <SystemProvider systemSlug={systemSlug}>
         <div className="admin-layout">
-          <MainContentHeader />
+          <SystemPageHeader />
           <div className="admin-layout__main">
             <Sidebar />
             <div className="admin-layout__content">

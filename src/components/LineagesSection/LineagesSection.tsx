@@ -7,7 +7,7 @@ import {
   useWatch,
 } from "react-hook-form";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Textarea from "../Textarea/Textarea";
@@ -81,7 +81,7 @@ const OptionLevels: React.FC<OptionLevelsProps> = ({
                 validate: (text) => text.trim().length > 0 || "Describe what this level grants",
               })}
             />
-            <Button type="button" variant="danger" size="sm" onClick={() => remove(levelIndex)}>
+            <Button type="button" variant="danger" size="s" onClick={() => remove(levelIndex)}>
               Remove
             </Button>
           </div>
@@ -95,8 +95,8 @@ const OptionLevels: React.FC<OptionLevelsProps> = ({
       ))}
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="tertiary"
+        size="s"
         // Lineage levels usually step by two (1, 3, 5)
         onClick={() => {
           const highest = Math.max(0, ...levels.map((entry) => entry.level || 0));
@@ -147,7 +147,7 @@ const LineageOptions: React.FC<LineageOptionsProps> = ({
                 validate: (value) => value.trim().length > 0 || "An option needs a name",
               })}
             />
-            <Button type="button" variant="danger" size="sm" onClick={() => remove(optionIndex)}>
+            <Button type="button" variant="danger" size="s" onClick={() => remove(optionIndex)}>
               Remove Option
             </Button>
           </div>
@@ -170,8 +170,8 @@ const LineageOptions: React.FC<LineageOptionsProps> = ({
       <FieldErrors messages={[optionErrors?.root?.message]} />
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="tertiary"
+        size="s"
         onClick={() => append(EMPTY_LINEAGE_OPTION)}
         disabled={fields.length >= MAX_OPTIONS}
       >
@@ -219,7 +219,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = ({
                 validate: (value) => value.trim().length > 0 || "A lineage needs a name",
               })}
             />
-            <Button type="button" variant="danger" size="sm" onClick={() => remove(lineageIndex)}>
+            <Button type="button" variant="danger" size="s" onClick={() => remove(lineageIndex)}>
               Remove Lineage
             </Button>
           </div>
@@ -242,8 +242,8 @@ export const LineagesSection: React.FC<LineagesSectionProps> = ({
 
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="tertiary"
+        size="s"
         onClick={() => append(EMPTY_LINEAGE)}
         disabled={fields.length >= MAX_LINEAGES}
       >

@@ -2,7 +2,7 @@ import React from "react";
 import { Control, UseFormRegister, useFieldArray, useFormState, useWatch } from "react-hook-form";
 import { SystemListItemType } from "@mod20/types";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
@@ -83,7 +83,7 @@ export const RaceDefensesField: React.FC<RaceDefensesFieldProps> = ({
             {rowErrors?.item?.message && (
               <span className="race-defenses-field__error">{rowErrors.item.message}</span>
             )}
-            <Button type="button" variant="danger" size="sm" onClick={() => remove(index)}>
+            <Button type="button" variant="danger" size="s" onClick={() => remove(index)}>
               Remove
             </Button>
           </div>
@@ -95,8 +95,8 @@ export const RaceDefensesField: React.FC<RaceDefensesFieldProps> = ({
       ) : (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="tertiary"
+          size="s"
           onClick={() => append({ item: "", list: firstList, note: "" })}
           disabled={!canAddMore}
         >

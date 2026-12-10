@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PencilIcon, TrashIcon } from "@heroicons/react/16/solid";
 import { FeatureType } from "@mod20/types";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
@@ -150,7 +150,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="tertiary"
           onClick={closeEditor}
           disabled={isSaving}
         >
@@ -213,7 +213,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
           {editing === "new" && renderEditor()}
 
           {editing === null && (
-            <Button type="button" variant="outline" onClick={openNew}>
+            <Button type="button" variant="tertiary" onClick={openNew}>
               Add Feature
             </Button>
           )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageFieldProps } from '../../types/ImageField';
-import Button from '../Button';
+import { Button } from "@mds/ui";
 import './ImageField.scss';
 
 const ImageField: React.FC<ImageFieldProps> = ({
@@ -33,7 +33,7 @@ const ImageField: React.FC<ImageFieldProps> = ({
           type="button"
           onClick={onAddImage}
           disabled={!canAddMore || isLoading}
-          className="add-images-btn"
+          variant="primary" size="s"
         >
           Add {label}
         </Button>

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { TrashIcon } from "@heroicons/react/16/solid";
-import Button from "../../components/Button/Button";
+import { Button } from "@mds/ui";
 import Loading from "../../components/Loading/Loading";
 import { getSystems } from "../../services/apiSystem";
 import { useDeleteSystem } from "../../hooks/useDeleteSystem";
@@ -41,7 +41,7 @@ const AdminSystems: React.FC = () => {
     <div className="content-wrap" style={{ minHeight: '200px' }}>
       <div className="flex justify-between items-center mb-4">
         <h1>Systems</h1>
-        <Button to="/admin/systems/new" type="link">
+        <Button href="/admin/systems/new">
           Create System
         </Button>
       </div>

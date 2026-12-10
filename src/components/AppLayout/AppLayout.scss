@@ -12,9 +12,9 @@
 .main-content-wrapper {
   display: flex;
   flex-direction: column;
-  margin: 0 var(--spacing-2) 0 0;
+  margin: 0 var(--spacing-3) 0 0;
   overflow: hidden;
-  background-color: var(--bg-layer-1);
+  background-color: var(--surface-l1);
 
   @include bp(md, max) {
     margin: 0;
@@ -43,7 +43,7 @@
   &__sidebar {
     overflow: hidden;
     width: 100%;
-    max-width: 240px;
+    max-width: 17rem;
     border-right: solid 1px var(--color-border-0);
 
     @include bp(lg, max) {
@@ -54,7 +54,7 @@
 
   &__sidebar-card {
     display: flex;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
     flex-direction: column;
     height: 100%;
   }
@@ -62,6 +62,7 @@
   &__sidebar-content {
     flex: 1;
     overflow-y: auto;
+    height: 100%;
   }
 }
 
@@ -94,13 +95,13 @@
 
   @include bp(lg, max) {
     grid-template-columns: 1fr;
-    padding: var(--spacing-4);
+    padding: var(--spacing-5);
     overflow-y: visible;
     flex: none;
   }
 
   @include bp(md, max) {
-    padding: var(--spacing-2);
+    padding: var(--spacing-3);
   }
 
   &__main-wrapper {
@@ -113,37 +114,37 @@
   &__main {
     flex: 1;
     min-width: 0;
-    padding: var(--spacing-6);
+    padding: var(--spacing-7);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-8);
+    gap: var(--spacing-9);
 
     @include bp(md, max) {
-      padding: var(--spacing-4);
-      gap: var(--spacing-6);
+      padding: var(--spacing-5);
+      gap: var(--spacing-7);
     }
   }
 
   &__section {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 
   &__main-block {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-6);
+    gap: var(--spacing-7);
 
     @include bp(md, max) {
-      gap: var(--spacing-4);
+      gap: var(--spacing-5);
     }
   }
 
   &__sidebar {
     display: grid;
     grid-template-rows: auto;
-    gap: var(--spacing-4);
+    gap: var(--spacing-5);
     align-content: start;
 
     @include bp(lg, max) {
@@ -153,18 +154,18 @@
     &-inner {
       display: flex;
       flex-direction: column;
-      gap: var(--spacing-8);
+      gap: var(--spacing-9);
       position: sticky;
       top: 0;
       align-self: flex-start;
 
       @include bp(lg, max) {
         position: static;
-        gap: var(--spacing-6);
+        gap: var(--spacing-7);
       }
 
       @include bp(md, max) {
-        gap: var(--spacing-4);
+        gap: var(--spacing-5);
       }
     }
   }
@@ -174,8 +175,8 @@
 .nav-page-wrap {
   position: -webkit-sticky;
   position: sticky;
-  padding: var(--spacing-4);
-  top: var(--spacing-1);
+  padding: var(--spacing-5);
+  top: var(--spacing-2);
   background-color: var(--color-background);
   z-index: 10;
   align-self: start;
@@ -184,13 +185,13 @@
 .nav-page {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
 
   &__heading {
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
-    font-size: var(--font-size-lg);
+    gap: var(--spacing-3);
+    font-size: var(--font-size-md);
     margin: 0;
   }
 
@@ -204,14 +205,14 @@
   &__list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
     list-style: none;
     padding: 0;
     margin: 0;
   }
 
   &__item {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
   }
 
   &__link {
@@ -230,10 +231,10 @@
 .admin-layout {
   .content {
     &__sidebar {
-      padding-top: var(--spacing-6);
+      padding-top: var(--spacing-7);
 
       @include bp(lg, max) {
-        padding-top: var(--spacing-4);
+        padding-top: var(--spacing-5);
       }
     }
   }

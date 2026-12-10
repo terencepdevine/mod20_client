@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 
 import { useSystem } from "../../hooks/useProvider";
 import { useTraits } from "../../hooks/useTraits";
-import Button from "../../components/Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
@@ -62,7 +62,7 @@ const AdminTraits: React.FC = () => {
           <div className="admin-list__header">
             <h3>Manage Traits</h3>
             <Link to={`/admin/systems/${systemSlug}/traits/new`}>
-              <Button variant="primary" size="sm">
+              <Button variant="primary" size="s">
                 Create New Trait
               </Button>
             </Link>
@@ -81,7 +81,7 @@ const AdminTraits: React.FC = () => {
             <div className="admin-list__empty">
               <p>No traits found for this system.</p>
               <Link to={`/admin/systems/${systemSlug}/traits/new`}>
-                <Button variant="primary" size="sm">
+                <Button variant="primary" size="s">
                   Create Your First Trait
                 </Button>
               </Link>
@@ -111,7 +111,7 @@ const AdminTraits: React.FC = () => {
                     <Link
                       to={`/admin/systems/${systemSlug}/traits/${trait.slug}`}
                     >
-                      <Button variant="outline" size="sm">
+                      <Button variant="tertiary" size="s">
                         Edit
                       </Button>
                     </Link>

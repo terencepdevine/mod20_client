@@ -1,7 +1,7 @@
 import React from "react";
 import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Checkbox from "../Checkbox/Checkbox";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
@@ -129,7 +129,7 @@ export const ProficiencyGrantsField: React.FC<ProficiencyGrantsFieldProps> = ({
             <Button
               type="button"
               variant="danger"
-              size="sm"
+              size="s"
               onClick={() => onChange(value.filter((_, i) => i !== index))}
             >
               Remove Proficiency
@@ -140,8 +140,8 @@ export const ProficiencyGrantsField: React.FC<ProficiencyGrantsFieldProps> = ({
 
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="tertiary"
+        size="s"
         onClick={() => onChange([...value, EMPTY_PROFICIENCY_GRANT])}
       >
         + Add Proficiency

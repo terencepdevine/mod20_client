@@ -3,22 +3,22 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: var(--spacing-4);
+    padding: var(--spacing-5);
     color: var(--text-secondary);
     font-style: italic;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
   }
 
   &__content {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
   }
 
   &__item {
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
     transform: var(--dnd-transform, none);
     transition: var(--dnd-transition, none);
 
@@ -73,7 +73,7 @@
     }
 
     &-title {
-      font-size: var(--font-size-sm);
+      font-size: var(--font-size-xs);
       font-weight: var(--font-weight-normal);
       font-style: italic;
       color: var(--text-secondary);
@@ -89,7 +89,7 @@
       color: var(--icon-disabled);
       border: none;
       cursor: pointer;
-      font-size: var(--font-size-sm);
+      font-size: var(--font-size-xs);
       font-weight: var(--font-weight-bold);
       display: flex;
       align-items: center;
@@ -140,7 +140,7 @@
       border: none;
       background-color: transparent;
       cursor: pointer;
-      font-size: var(--font-size-lg);
+      font-size: var(--font-size-md);
       font-weight: var(--font-weight-bold);
       line-height: 1;
       display: flex;
@@ -168,13 +168,13 @@
       }
     }
     .media-field__title-wrapper {
-      padding: var(--spacing-1) 0;
+      padding: var(--spacing-2) 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .media-field__title {
-      font-size: var(--font-size-sm);
+      font-size: var(--font-size-xs);
       font-style: italic;
       color: var(--text-secondary);
       word-break: break-word;
@@ -192,8 +192,8 @@
   .media-field--multiple {
     .media-field__item {
       // Keep horizontal layout even on mobile since images are small (32px)
-      gap: var(--spacing-3);
-      padding: var(--spacing-3);
+      gap: var(--spacing-4);
+      padding: var(--spacing-4);
 
       &-drag-handle {
         width: 24px;

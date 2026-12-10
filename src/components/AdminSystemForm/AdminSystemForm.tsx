@@ -12,7 +12,7 @@ import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtec
 // Components
 import AbilityScoresSection from "../AbilityScoresSection";
 import { LanguagesFieldArray } from "../LanguagesFieldArray";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -257,10 +257,10 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                       <div style={{ display: "flex", alignItems: "end" }}>
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="tertiary"
                           onClick={() => removeSkill(originalIndex)}
+                          leadingIcon={<TrashIcon className="w-4 h-4" />}
                         >
-                          <TrashIcon className="w-4 h-4" />
                           Remove
                         </Button>
                       </div>
@@ -269,7 +269,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 })}
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="tertiary"
                   onClick={() =>
                     appendSkill({
                       id: `temp-${Date.now()}`,
@@ -312,11 +312,10 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 <Button
                   id="primary-save-button"
                   disabled={isUpdating}
-                  size="lg"
                   type="submit"
+                  trailingIcon={<IconD20 className="w-5 h-5" />}
                 >
                   {submitButtonText}
-                  <IconD20 className="w-5 h-5" />
                 </Button>
               </FormDetails>
             </Card>

@@ -1,9 +1,9 @@
 .image-upload {
-  margin-bottom: var(--spacing-6);
+  margin-bottom: var(--spacing-7);
 }
 
 .image-upload-header {
-  margin-bottom: var(--spacing-4);
+  margin-bottom: var(--spacing-5);
 }
 
 .image-upload-header h3 {
@@ -14,28 +14,28 @@
 .image-upload-field {
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-base);
-  padding: var(--spacing-4);
+  padding: var(--spacing-5);
   background: var(--bg-card);
 }
 
 .upload-field-header {
-  margin-bottom: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
 }
 
 .upload-label {
   font-weight: var(--font-weight-medium);
   color: var(--text-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
 }
 
 .upload-field-content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
 }
 
 .upload-input {
-  padding: var(--spacing-3);
+  padding: var(--spacing-4);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-base);
   background: var(--bg-input);
@@ -54,11 +54,11 @@
 }
 
 .image-previews {
-  margin: var(--spacing-4) 0;
+  margin: var(--spacing-5) 0;
 }
 
 .image-previews h5 {
-  margin-bottom: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
   color: var(--text-primary);
   font-weight: var(--font-weight-semibold);
 }
@@ -66,12 +66,12 @@
 .preview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
   max-height: 300px;
   overflow-y: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-base);
-  padding: var(--spacing-3);
+  padding: var(--spacing-4);
   background: var(--surface-secondary);
 }
 
@@ -88,33 +88,18 @@
   object-fit: cover;
   border-radius: var(--border-radius-sm);
   border: 2px solid var(--border-color);
-  margin-bottom: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
 }
 
 .preview-filename {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   word-break: break-all;
   line-height: 1.2;
   max-width: 100px;
 }
 
+// Layout only; the button itself is the @mds/ui Button
 .upload-btn {
   align-self: flex-start;
-  background: var(--color-primary-600);
-  color: white;
-  border: none;
-  padding: var(--spacing-2) var(--spacing-4);
-  border-radius: var(--border-radius-base);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.upload-btn:hover:not(:disabled) {
-  background: var(--color-primary-700);
-}
-
-.upload-btn:disabled {
-  background: var(--color-gray-400);
-  cursor: not-allowed;
 }

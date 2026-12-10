@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useMediaLibraryContext } from "./MediaLibraryContext";
 import { ImageFieldConfig } from "./types";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Label from "../Label/Label";
 import {
   ArrowUpTrayIcon,
@@ -208,11 +208,12 @@ export const MediaLibraryImageField: React.FC<MediaLibraryImageFieldProps> = ({
               id={fieldId}
               onClick={handleAdd}
               disabled={isUpdating || !!image}
-              variant="outline"
+              variant="tertiary"
               type="button"
-              width="full"
+              fullWidth
+              trailingIcon={<ArrowUpTrayIcon className="w-4 h-4 fill-primary" />}
             >
-              Add {label} <ArrowUpTrayIcon className="w-4 h-4 fill-primary" />
+              Add {label}
             </Button>
           </Card>
         </FormGroup>
@@ -262,15 +263,16 @@ export const MediaLibraryImageField: React.FC<MediaLibraryImageFieldProps> = ({
           <Button
             id={multipleFieldId}
             onClick={handleAdd}
-            variant="outline"
+            variant="tertiary"
             disabled={
               isUpdating ||
               (maxCount ? currentImages.length >= maxCount : false)
             }
             type="button"
-            width="full"
+            fullWidth
+            trailingIcon={<ArrowUpTrayIcon className="w-4 h-4 fill-primary" />}
           >
-            Add Images <ArrowUpTrayIcon className="w-4 h-4 fill-primary" />
+            Add Images
           </Button>
         </Card>
       </FormGroup>

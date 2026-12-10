@@ -7,7 +7,7 @@ import {
   createTraitFormData,
 } from "../../types/adminTypes";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -131,9 +131,10 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
                 )}
 
                 {/* Actions */}
-                <Button disabled={isUpdating} variant="primary" type="submit">
+                <Button disabled={isUpdating} variant="primary" type="submit"
+                  trailingIcon={<IconD20 className="w-5 h-5" />}
+                >
                   {submitButtonText}
-                  <IconD20 className="w-5 h-5" />
                 </Button>
               </FormDetails>
             </Card>

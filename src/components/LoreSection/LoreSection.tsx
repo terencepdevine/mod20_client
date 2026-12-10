@@ -23,7 +23,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import TextEditor from "../TextEditor/TextEditor";
@@ -109,7 +109,7 @@ const SortableLoreItem: React.FC<SortableLoreItemProps> = ({
           placeholder="Write this section..."
         />
       </div>
-      <Button type="button" variant="danger" size="sm" onClick={onRemove}>
+      <Button type="button" variant="danger" size="s" onClick={onRemove}>
         Remove
       </Button>
     </div>
@@ -176,8 +176,8 @@ export const LoreSection: React.FC<LoreSectionProps> = ({ control, register }) =
           <Button
             key={title}
             type="button"
-            variant="outline"
-            size="sm"
+            variant="tertiary"
+            size="s"
             onClick={() => addSection(title)}
             disabled={!canAdd || usedTitles.has(title.toLowerCase())}
           >
@@ -186,8 +186,8 @@ export const LoreSection: React.FC<LoreSectionProps> = ({ control, register }) =
         ))}
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="tertiary"
+          size="s"
           onClick={() => addSection("")}
           disabled={!canAdd}
         >

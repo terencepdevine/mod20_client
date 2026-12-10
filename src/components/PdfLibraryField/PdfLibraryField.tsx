@@ -3,7 +3,7 @@ import { PdfType } from "@mod20/types";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { DocumentIcon, XMarkIcon, Bars2Icon } from "@heroicons/react/24/outline";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Label from "../Label/Label";
 import FormGroup from "../FormGroup";
 import Card from "../Card/Card";
@@ -255,9 +255,9 @@ export const PdfLibraryField: React.FC<PdfLibraryFieldProps> = ({
 
           <Button
             onClick={() => setIsModalOpen(true)}
-            variant="outline"
+            variant="tertiary"
             type="button"
-            width="full"
+            fullWidth
           >
             Add PDFs from Library
           </Button>

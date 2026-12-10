@@ -33,7 +33,7 @@ import { useRaceLabel } from "../../hooks/useRaceLabel";
 import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
@@ -235,7 +235,7 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
         <Button
           type="button"
           variant="danger"
-          size="sm"
+          size="s"
           onClick={() => remove(index)}
         >
           Remove
@@ -380,7 +380,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
               <Button
                 type="button"
                 variant="secondary"
-                size="sm"
+                size="s"
                 onClick={() => setIsCreatingTrait(true)}
               >
                 Create First Trait
@@ -424,7 +424,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   <Button
                     type="button"
                     variant="primary"
-                    size="sm"
+                    size="s"
                     onClick={handleCreateNewTrait}
                     disabled={!newTraitName.trim() || isFormDisabled}
                   >
@@ -432,8 +432,8 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
+                    variant="tertiary"
+                    size="s"
                     onClick={handleCancelNewTrait}
                     disabled={isFormDisabled}
                   >
@@ -488,8 +488,8 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
       <div className="traits-section__actions">
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="tertiary"
+          size="s"
           onClick={handleAddTrait}
           disabled={!canAddMoreTraits}
         >
@@ -514,7 +514,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="s"
               onClick={() => setIsCreatingTrait(true)}
             >
               Create New Trait
@@ -558,7 +558,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                 <Button
                   type="button"
                   variant="primary"
-                  size="sm"
+                  size="s"
                   onClick={handleCreateNewTrait}
                   disabled={!newTraitName.trim() || isFormDisabled}
                 >
@@ -566,8 +566,8 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
+                  variant="tertiary"
+                  size="s"
                   onClick={handleCancelNewTrait}
                   disabled={isFormDisabled}
                 >

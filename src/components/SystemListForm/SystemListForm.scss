@@ -1,26 +1,26 @@
 .system-list-form {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
 
   &__description,
   &__empty {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
   }
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 
   &__item {
     display: flex;
     align-items: flex-start;
-    gap: var(--spacing-3);
-    padding: var(--spacing-4);
+    gap: var(--spacing-4);
+    padding: var(--spacing-5);
     background-color: var(--color-background-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-base);
@@ -36,9 +36,9 @@
 
   &__drag-handle {
     flex-shrink: 0;
-    padding: var(--spacing-2);
+    padding: var(--spacing-3);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     line-height: 1;
     background-color: var(--color-background);
     border: 1px solid var(--color-border);
@@ -54,18 +54,18 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
     min-width: 0;
   }
 
   &__error {
     color: var(--color-red-600);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
   }
 
   &__actions {
     display: flex;
     justify-content: space-between;
-    gap: var(--spacing-3);
+    gap: var(--spacing-4);
   }
 }

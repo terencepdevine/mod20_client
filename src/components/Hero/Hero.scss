@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  padding: var(--spacing-18) var(--spacing-6) var(--spacing-8);
+  padding: var(--spacing-14) var(--spacing-7) var(--spacing-9);
   overflow: hidden;
   background-color: var(--bg-layer-2);
   border-bottom: solid 1px var(--color-border-0);
@@ -45,24 +45,24 @@
   &__title-wrapper {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
   }
 
   &__title {
-    font-size: var(--font-size-5xl);
+    font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-medium);
     margin: 0;
   }
 
   &__subtitle {
     margin: 0;
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
   }
 
   &__actions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
   }
 
   &__icon-button {

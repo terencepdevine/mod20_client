@@ -1,7 +1,6 @@
 import { Outlet, useParams } from "react-router-dom";
 import { useEffect } from "react";
 import Header from "../Header/Header";
-import MainContentHeader from "../MainContentHeader";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useQuery } from "@tanstack/react-query";
 import { getSystem } from "../../services/apiSystem";

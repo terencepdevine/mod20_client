@@ -2,7 +2,7 @@ import React from "react";
 import { Control, UseFormRegister, useFieldArray, useFormState, useWatch } from "react-hook-form";
 import { SystemListItemType } from "@mod20/types";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
@@ -91,7 +91,7 @@ export const RaceSensesField: React.FC<RaceSensesFieldProps> = ({
             <Button
               type="button"
               variant="danger"
-              size="sm"
+              size="s"
               onClick={() => remove(index)}
             >
               Remove
@@ -107,8 +107,8 @@ export const RaceSensesField: React.FC<RaceSensesFieldProps> = ({
       ) : (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="tertiary"
+          size="s"
           onClick={() => append(EMPTY_RACE_SENSE)}
           disabled={!canAddMore}
         >

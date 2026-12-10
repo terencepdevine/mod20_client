@@ -20,7 +20,7 @@ import { raceQuery } from "../../loaders/raceLoader";
 import { htmlToText } from "../../utils/htmlUtils";
 import { getRaceLabel } from "../../utils/systemLabels";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -434,9 +434,9 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
                     disabled={isUpdating}
                     variant="primary"
                     type="submit"
+                    trailingIcon={<IconD20 className="w-5 h-5" />}
                   >
                     {submitButtonText}
-                    <IconD20 className="w-5 h-5" />
                   </Button>
                 </FormDetails>
               </Card>

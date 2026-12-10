@@ -25,7 +25,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { SystemListItemType } from "@mod20/types";
 
-import Button from "../Button/Button";
+import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
@@ -183,7 +183,7 @@ const MovementRow: React.FC<MovementRowProps> = ({
             ),
         )}
       </div>
-      <Button type="button" variant="danger" size="sm" onClick={onRemove}>
+      <Button type="button" variant="danger" size="s" onClick={onRemove}>
         Remove
       </Button>
     </div>
@@ -267,8 +267,8 @@ export const MovementSection: React.FC<MovementSectionProps> = ({
       ) : (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="tertiary"
+          size="s"
           onClick={() => append(EMPTY_RACE_MOVEMENT)}
           disabled={fields.length >= movementTypes.length}
         >
