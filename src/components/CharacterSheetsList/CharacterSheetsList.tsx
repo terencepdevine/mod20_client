@@ -1,10 +1,8 @@
 import React from "react";
 import { DownloadableFileType } from "@mod20/types";
 import { DocumentArrowDownIcon } from "@heroicons/react/20/solid";
-import { ArrowDownTrayIcon } from "@heroicons/react/16/solid";
+import { Accordion, AccordionItem, IconDownload } from "@mds/ui";
 import { getPdfUrl } from "../../utils/imageUtils";
-import Accordion from "../Accordion/Accordion";
-import "./CharacterSheetsList.scss";
 
 interface CharacterSheetsListProps {
   sheets: DownloadableFileType[];
@@ -21,28 +19,20 @@ export const CharacterSheetsList: React.FC<CharacterSheetsListProps> = ({
     <Accordion
       heading="Character Sheets"
       subheading="PDF Downloads"
-      icon={DocumentArrowDownIcon}
-      defaultExpanded={true}
+      icon={<DocumentArrowDownIcon />}
+      defaultOpen
     >
-      <div>
-        <ul className="character-sheets-list">
-          {sortedSheets.map((sheet, index) => (
-            <li key={index} className="character-sheets-list__item">
-              <a
-                href={getPdfUrl(sheet.fileId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="character-sheets-list__link"
-              >
-                <ArrowDownTrayIcon className="character-sheets-list__icon" />
-                <span className="character-sheets-list__name">
-                  {sheet.name}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {sortedSheets.map((sheet) => (
+        <AccordionItem
+          key={sheet.fileId}
+          href={getPdfUrl(sheet.fileId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          icon={<IconDownload />}
+        >
+          {sheet.name}
+        </AccordionItem>
+      ))}
     </Accordion>
   );
 };

@@ -88,7 +88,7 @@
 
 .content {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 1fr 360px;
   overflow-y: auto;
   flex: 1;
   min-height: 0;
@@ -238,4 +238,15 @@
       }
     }
   }
+}
+
+// Breadcrumbs, as the first child of .content__main-wrapper: pinned to the
+// top of the main column while it scrolls, so they never cover the sidebar.
+// Zero height, so they sit over the Hero (which leaves room at its top)
+// instead of pushing the page down. The look comes from @mds/ui.
+.content__breadcrumbs {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  height: 0;
 }

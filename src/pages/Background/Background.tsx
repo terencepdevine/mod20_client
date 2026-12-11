@@ -5,7 +5,7 @@ import { useSystem } from "../../hooks/useProvider";
 import { useEntityImages } from "../../hooks/useImages";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
-import { BreadcrumbItem } from "../../components/Breadcrumbs/Breadcrumbs";
+import type { BreadcrumbItem } from "@mds/ui";
 
 const Background: React.FC = () => {
   const { systemSlug } = useParams();

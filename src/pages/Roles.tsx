@@ -6,7 +6,7 @@ import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { RoleType } from "@mod20/types";
-import { BreadcrumbItem } from "../components/Breadcrumbs/Breadcrumbs";
+import type { BreadcrumbItem } from "@mds/ui";
 
 const Roles: React.FC = () => {
   const { systemSlug } = useParams();

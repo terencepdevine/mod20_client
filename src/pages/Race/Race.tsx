@@ -14,9 +14,7 @@ import { raceQuery } from "../../loaders/raceLoader";
 import { SystemProvider } from "../../provider/SystemProvider";
 import Hero from "../../components/Hero/Hero";
 import EntitySidebar from "../../components/EntitySidebar";
-import Breadcrumbs, {
-  BreadcrumbItem,
-} from "../../components/Breadcrumbs/Breadcrumbs";
+import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { Heading } from "../../components/Heading";
 import Loading from "../../components/Loading/Loading";
 import { LineageTable } from "../../components/LineageTable";
@@ -163,8 +161,10 @@ const RaceContent: React.FC = () => {
       transition={{ duration: 0.15, ease: "easeOut" }}
     >
       <div className="content">
-        <Breadcrumbs items={breadcrumbs} />
         <div className="content__main-wrapper" id="introduction">
+          <div className="content__breadcrumbs">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
           <Hero
             name={race.name}
             backgroundImage={backgroundImageUrl}
