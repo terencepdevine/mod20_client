@@ -1,6 +1,6 @@
 import React from "react";
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
-import { TrashIcon } from "@heroicons/react/16/solid";
+import { Link } from "react-router-dom";
 
 import {
   SystemFormData,
@@ -10,7 +10,6 @@ import {
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
 
 // Components
-import AbilityScoresSection from "../AbilityScoresSection";
 import { LanguagesFieldArray } from "../LanguagesFieldArray";
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
@@ -22,7 +21,6 @@ import IconD20 from "../IconD20/IconD20";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import { MediaLibraryImageField } from "../MediaLibrary/MediaLibraryImageField";
-import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
@@ -32,28 +30,13 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   isUpdating,
   optimisticData,
   onSubmit,
-  formatAbilitiesForForm,
-  formatSkillsForForm,
   formatLanguagesForForm,
   systemSlug,
   onDelete,
   isDeleting = false,
 }) => {
   // Form setup
-  const { register, handleSubmit, control, reset, setValue } =
-    useForm<SystemFormData>();
-  const { fields, append, remove, move } = useFieldArray({
-    control,
-    name: "gameplay.abilities",
-  });
-  const {
-    fields: skillFields,
-    append: appendSkill,
-    remove: removeSkill,
-  } = useFieldArray({
-    control,
-    name: "gameplay.skills",
-  });
+  const { register, handleSubmit, control, reset } = useForm<SystemFormData>();
   const {
     fields: languageFields,
     append: appendLanguage,
@@ -70,13 +53,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     isUpdating,
     optimisticData,
     reset,
-    (sys) =>
-      createSystemFormData(
-        sys,
-        formatAbilitiesForForm,
-        formatSkillsForForm,
-        formatLanguagesForForm,
-      ),
+    (sys) => createSystemFormData(sys, formatLanguagesForForm),
   );
 
   // Event handlers
@@ -105,40 +82,6 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     : isNewSystem
       ? "Create System"
       : "Save Changes";
-
-  // Sort skills alphabetically by name
-  const sortedSkillFields = React.useMemo(() => {
-    return [...skillFields].sort((a, b) => {
-      const nameA = (a as any).name || "";
-      const nameB = (b as any).name || "";
-      return nameA.localeCompare(nameB);
-    });
-  }, [skillFields]);
-
-  // Create ability options for the select dropdown
-  const abilityOptions = React.useMemo(() => {
-    // For existing systems, use the actual system abilities (with real ObjectIds)
-    if (
-      system.gameplay?.abilities &&
-      Array.isArray(system.gameplay.abilities) &&
-      system.gameplay.abilities.length > 0
-    ) {
-      return system.gameplay.abilities.map((ability: any) => ({
-        value: ability.id,
-        label: ability.name,
-      }));
-    }
-
-    // For new systems or when system.gameplay.abilities is empty, use form fields
-    if (fields && Array.isArray(fields) && fields.length > 0) {
-      return fields.map((ability: any, index: number) => ({
-        value: ability.id || `temp-${index}`,
-        label: ability.name || `Ability ${index + 1}`,
-      }));
-    }
-
-    return [];
-  }, [system.gameplay?.abilities, fields]);
 
   return (
     <div className="content-wrap">
@@ -205,85 +148,20 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             </FormRow>
           </FormGroup>
 
-          {/* Abilities Section */}
-          <AbilityScoresSection
-            fields={fields}
-            register={register}
-            remove={remove}
-            append={append}
-            move={move}
-            setValue={setValue as any}
-          />
-
-          {/* Skills Section */}
-          <div className="skills-section">
-            <Label>Skills</Label>
-            <Card>
-              <FormDetails>
-                {sortedSkillFields.map((field) => {
-                  // Find the original index in skillFields for form registration
-                  const originalIndex = skillFields.findIndex(
-                    (f) => f.id === field.id,
-                  );
-                  return (
-                    <FormRow key={field.id} columns={4}>
-                      <Input
-                        type="text"
-                        placeholder="Skill name"
-                        label="Skill Name"
-                        {...register(
-                          `gameplay.skills.${originalIndex}.name` as const,
-                          {
-                            required: "Skill name is required",
-                          },
-                        )}
-                      />
-                      <Input
-                        type="text"
-                        placeholder="Skill description"
-                        label="Description"
-                        {...register(
-                          `gameplay.skills.${originalIndex}.description` as const,
-                        )}
-                      />
-                      <Select
-                        label="Related Ability"
-                        placeholder="Select ability..."
-                        options={abilityOptions}
-                        {...register(
-                          `gameplay.skills.${originalIndex}.relatedAbility` as const,
-                        )}
-                      />
-                      <div style={{ display: "flex", alignItems: "end" }}>
-                        <Button
-                          type="button"
-                          variant="tertiary"
-                          onClick={() => removeSkill(originalIndex)}
-                          leadingIcon={<TrashIcon className="w-4 h-4" />}
-                        >
-                          Remove
-                        </Button>
-                      </div>
-                    </FormRow>
-                  );
-                })}
-                <Button
-                  type="button"
-                  variant="tertiary"
-                  onClick={() =>
-                    appendSkill({
-                      id: `temp-${Date.now()}`,
-                      name: "",
-                      description: "",
-                      relatedAbility: "",
-                    })
-                  }
-                >
-                  Add Skill
-                </Button>
-              </FormDetails>
-            </Card>
-          </div>
+          {/* Abilities and skills have their own pages */}
+          {systemSlug && (
+            <FormGroup>
+              <Label>Abilities and Skills</Label>
+              <p>
+                Edited on their own pages:{" "}
+                <Link to={`/admin/systems/${systemSlug}/abilities`}>
+                  Abilities
+                </Link>{" "}
+                and{" "}
+                <Link to={`/admin/systems/${systemSlug}/skills`}>Skills</Link>.
+              </p>
+            </FormGroup>
+          )}
 
           {/* Languages Section */}
           <LanguagesFieldArray

@@ -43,7 +43,7 @@ const { createProtectedSubmitHandler } = useFormSubmissionProtection(
   isUpdating,
   optimisticData,
   reset,
-  (sys) => createSystemFormData(sys, formatAbilitiesForForm, formatSkillsForForm)
+  (sys) => createSystemFormData(sys, formatLanguagesForForm)
 );
 
 const handleFormSubmit: SubmitHandler<SystemFormData> = createProtectedSubmitHandler(onSubmit);

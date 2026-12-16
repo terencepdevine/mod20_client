@@ -6,6 +6,7 @@ import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
+import { hasText } from "../utils/htmlUtils";
 import { getRaceLabel } from "../utils/systemLabels";
 
 const System: React.FC = () => {
@@ -26,10 +27,6 @@ const SystemContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl } = useEntityImages(system);
-
-  console.log('System data:', system);
-  console.log('Introduction check:', system?.introduction);
-  console.log('Introduction.introduction check:', system?.introduction?.introduction);
 
   // Show loading during navigation
   if (navigation.state === "loading" || !system) {
@@ -70,19 +67,21 @@ const SystemContent: React.FC = () => {
             <section className="system-section" id="abilities">
               <h2>Abilities</h2>
               <div className="abilities-grid">
-                {system.gameplay.abilities
-                  .sort((a, b) => (a.order || 0) - (b.order || 0))
-                  .map((ability, index) => (
-                    <div key={ability.id || `ability-${index}`} className="ability-card">
-                      <div className="ability-header">
-                        <h3 className="ability-name">{ability.name}</h3>
-                        <span className="ability-abbr">({getAbilityAbbreviation(ability)})</span>
-                      </div>
-                      {ability.description && (
-                        <p className="ability-description">{ability.description}</p>
-                      )}
+                {/* In the order saved on the Abilities admin page */}
+                {system.gameplay.abilities.map((ability, index) => (
+                  <div key={ability.id || `ability-${index}`} className="ability-card">
+                    <div className="ability-header">
+                      <h3 className="ability-name">{ability.name}</h3>
+                      <span className="ability-abbr">({getAbilityAbbreviation(ability)})</span>
                     </div>
-                  ))}
+                    {hasText(ability.description) && (
+                      <div
+                        className="ability-description"
+                        dangerouslySetInnerHTML={{ __html: ability.description }}
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
             </section>
           )}
@@ -91,21 +90,23 @@ const SystemContent: React.FC = () => {
             <section className="system-section" id="skills">
               <h2>Skills</h2>
               <div className="skills-grid">
-                {system.gameplay.skills
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((skill, index) => (
-                    <div key={skill.id || `skill-${index}`} className="skill-card">
-                      <h3 className="skill-name">{skill.name}</h3>
-                      {skill.description && (
-                        <p className="skill-description">{skill.description}</p>
-                      )}
-                      {skill.relatedAbility && (
-                        <p className="skill-ability">
-                          <strong>Related Ability:</strong> {skill.relatedAbility.name} ({getAbilityAbbreviation(skill.relatedAbility)})
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                {/* In the order saved on the Skills admin page */}
+                {system.gameplay.skills.map((skill, index) => (
+                  <div key={skill.id || `skill-${index}`} className="skill-card">
+                    <h3 className="skill-name">{skill.name}</h3>
+                    {hasText(skill.description) && (
+                      <div
+                        className="skill-description"
+                        dangerouslySetInnerHTML={{ __html: skill.description }}
+                      />
+                    )}
+                    {skill.relatedAbility && (
+                      <p className="skill-ability">
+                        <strong>Related Ability:</strong> {skill.relatedAbility.name} ({getAbilityAbbreviation(skill.relatedAbility)})
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
             </section>
           )}
@@ -116,15 +117,15 @@ const SystemContent: React.FC = () => {
               <h2>{getRaceLabel(system, { plural: true })}</h2>
               <div className="races-grid">
                 {system.character.races.map((race, index) => (
-                  <div key={race.id || `race-${index}`} className="race-card">
-                    <h3 className="race-name">{race.name}</h3>
-                    {race.introduction && (
-                      <div
-                        className="race-introduction"
-                        dangerouslySetInnerHTML={{ __html: race.introduction }}
-                      ></div>
-                    )}
-                  </div>
+                <div key={race.id || `race-${index}`} className="race-card">
+                  <h3 className="race-name">{race.name}</h3>
+                  {race.introduction && (
+                    <div
+                      className="race-introduction"
+                      dangerouslySetInnerHTML={{ __html: race.introduction }}
+                    ></div>
+                  )}
+                </div>
                 ))}
               </div>
             </section>

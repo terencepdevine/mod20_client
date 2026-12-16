@@ -22,12 +22,11 @@
 
   &__content {
     position: relative;
-    background-color: var(--color-background);
+    background-color: var(--surface-l2);
     border-radius: var(--border-radius-base);
     max-width: 90vw;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: var(--shadow-lg);
   }
 
   &__close {
@@ -37,7 +36,7 @@
     background: none;
     border: none;
     font-size: var(--font-size-lg);
-    color: var(--color-text-primary);
+    color: var(--content-primary);
     cursor: pointer;
     width: var(--spacing-9);
     height: var(--spacing-9);
@@ -48,7 +47,7 @@
     z-index: 1;
 
     &:hover {
-      background-color: var(--color-background-secondary);
+      background-color: var(--surface-l1);
     }
   }
 }

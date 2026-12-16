@@ -6,7 +6,7 @@ import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { RaceCard } from "../components/RaceCard";
-import type { BreadcrumbItem } from "@mds/ui";
+import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { groupRacesWithSubraces } from "../utils/raceUtils";
 import { getRaceLabel } from "../utils/systemLabels";
 
@@ -68,10 +68,12 @@ const RacesContent: React.FC = () => {
     >
       <div className="content">
         <div className="content__main-wrapper">
+          <div className="content__breadcrumbs">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
           <Hero
             name={racesLabel}
             backgroundImage={systemBackgroundUrl}
-            breadcrumbs={breadcrumbs}
             hideSpeaker
             hideMenu
           />

@@ -36,8 +36,6 @@ export function useFormSubmissionProtection<TEntity, TFormData extends FieldValu
         id: (entityData as any)?.id || (entityData as any)?._id,
         name: (entityData as any)?.name,
         parentRace: (entityData as any)?.parentRace,
-        mentalName: (entityData as any)?.mentalName,
-        mental: (entityData as any)?.mental,
       };
       const currentDataKey = JSON.stringify(entityKey);
 

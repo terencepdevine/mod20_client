@@ -107,7 +107,9 @@ const Sidebar: React.FC = () => {
       slug: "system",
       children: [
         { name: "Settings", slug: systemSlug || "" },
-        { name: "Panic", slug: "panic" },
+        { name: "Abilities", slug: "abilities" },
+        { name: "Skills", slug: "skills" },
+        { name: "Tracks", slug: "tracks" },
       ],
     },
     {

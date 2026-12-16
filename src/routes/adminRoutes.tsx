@@ -3,8 +3,12 @@ import { RouteObject } from "react-router-dom";
 import AdminSystems from "../pages/admin/AdminSystems";
 import AdminSystem from "../pages/admin/AdminSystem";
 import AdminSystemNewSimple from "../pages/admin/AdminSystemNewSimple";
-import AdminSystemPanic from "../pages/admin/AdminSystemPanic";
 import AdminSystemList from "../pages/admin/AdminSystemList";
+import AdminAbilities from "../pages/admin/AdminAbilities";
+import AdminSkills from "../pages/admin/AdminSkills";
+import AdminTracks from "../pages/admin/AdminTracks";
+import AdminTrack from "../pages/admin/AdminTrack";
+import AdminTrackNew from "../pages/admin/AdminTrackNew";
 import AdminRoles from "../pages/admin/AdminRoles";
 import AdminRole from "../pages/admin/AdminRole";
 import AdminRoleNew from "../pages/admin/AdminRoleNew";
@@ -51,8 +55,28 @@ const adminRoutes: RouteObject[] = [
         loader: systemLoader,
       },
       {
-        path: "systems/:systemSlug/panic",
-        element: <AdminSystemPanic />,
+        path: "systems/:systemSlug/abilities",
+        element: <AdminAbilities />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/skills",
+        element: <AdminSkills />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/tracks",
+        element: <AdminTracks />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/tracks/new",
+        element: <AdminTrackNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/tracks/:trackSlug",
+        element: <AdminTrack />,
         loader: systemLoader,
       },
       {

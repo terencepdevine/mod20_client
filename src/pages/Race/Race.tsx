@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams, useNavigation, Link } from "react-router-dom";
+import { useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { RaceTraitType, RaceType } from "@mod20/types";
@@ -165,18 +165,7 @@ const RaceContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero
-            name={race.name}
-            backgroundImage={backgroundImageUrl}
-            subtitle={
-              parentSummary && (
-                <>
-                  {getRaceLabel(systemData, { sub: true })} of{" "}
-                  <Link to={`${racesPath}/${parentSummary.slug}`}>{parentSummary.name}</Link>
-                </>
-              )
-            }
-          />
+          <Hero name={race.name} backgroundImage={backgroundImageUrl} />
 
           <div className="content__main wysiwyg race-page">
             {hasText(race.introduction) && (

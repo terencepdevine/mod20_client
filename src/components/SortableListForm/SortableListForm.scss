@@ -1,0 +1,30 @@
+// Rows are SortableListRow; this styles the frame around them
+.sortable-list-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+
+  &__description,
+  &__empty {
+    margin: 0;
+    color: var(--content-secondary);
+    font-size: var(--font-size-xs);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+  }
+}

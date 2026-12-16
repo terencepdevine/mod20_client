@@ -1,0 +1,41 @@
+.sortable-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
+  background-color: var(--surface-l2);
+  border: var(--border-width-xs) solid var(--border-primary);
+  border-radius: var(--radius-s);
+  transform: var(--dnd-transform);
+  transition: var(--dnd-transition);
+
+  &--dragging {
+    position: relative;
+    z-index: 1;
+    opacity: 0.5;
+  }
+
+  &__drag-handle {
+    flex-shrink: 0;
+    padding: var(--spacing-3);
+    color: var(--content-secondary);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    background-color: var(--surface-l1);
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-radius: var(--radius-xs);
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__fields {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    min-width: 0;
+  }
+}

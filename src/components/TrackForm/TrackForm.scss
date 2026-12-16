@@ -1,0 +1,58 @@
+// Threshold rows are SortableListRow; this styles the form around them
+.track-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--content-secondary);
+    font-size: var(--font-size-xs);
+  }
+
+  &__thresholds {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding-top: var(--spacing-5);
+    border-top: var(--border-width-xs) solid var(--border-primary);
+  }
+
+  &__thresholds-title {
+    margin: 0;
+  }
+
+  &__threshold-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  &__conditions {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__conditions-legend {
+    margin-bottom: var(--spacing-3);
+    color: var(--content-primary);
+    font-size: var(--font-size-xs);
+  }
+
+  &__conditions-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--spacing-2) var(--spacing-4);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

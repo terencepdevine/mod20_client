@@ -5,7 +5,7 @@ import { useSystem } from "../../hooks/useProvider";
 import { useEntityImages } from "../../hooks/useImages";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
-import type { BreadcrumbItem } from "@mds/ui";
+import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 
 const Equipment: React.FC = () => {
   const { systemSlug } = useParams();
@@ -58,10 +58,12 @@ const EquipmentContent: React.FC = () => {
     >
       <div className="content">
         <div className="content__main-wrapper">
+          <div className="content__breadcrumbs">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
           <Hero
             name="Equipment"
             backgroundImage={systemBackgroundUrl}
-            breadcrumbs={breadcrumbs}
             hideSpeaker
             hideMenu
           />

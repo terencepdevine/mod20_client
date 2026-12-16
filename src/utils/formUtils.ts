@@ -15,29 +15,6 @@ export const omitKeys = <T extends object, K extends keyof T>(
 };
 
 /**
- * Formats abilities array for form usage
- */
-export const formatAbilitiesForForm = (abilities: any[] = []) =>
-  abilities.map((ability, index) => ({
-    id: ability.id, // Preserve the ID for existing abilities
-    name: ability.name || "",
-    description: ability.description || "",
-    abbr: ability.abbr || "",
-    order: ability.order !== undefined ? ability.order : index,
-  }));
-
-/**
- * Formats skills array for form usage
- */
-export const formatSkillsForForm = (skills: any[] = []) =>
-  skills.map((skill) => ({
-    id: skill.id, // Preserve the ID for existing skills
-    name: skill.name || "",
-    description: skill.description || "",
-    relatedAbility: skill.relatedAbility?.id || skill.relatedAbility || "",
-  }));
-
-/**
  * Formats languages array for form usage
  */
 export const formatLanguagesForForm = (languages: any[] = []) =>

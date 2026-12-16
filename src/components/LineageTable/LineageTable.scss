@@ -15,7 +15,7 @@
     }
 
     thead th {
-      background-color: var(--color-background-secondary);
+      background-color: var(--surface-l2);
       font-weight: var(--font-weight-bold);
     }
   }
@@ -27,7 +27,7 @@
   &__option-description {
     display: block;
     margin-top: var(--spacing-2);
-    color: var(--color-text-secondary);
+    color: var(--content-secondary);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
   }
