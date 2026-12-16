@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ImageType, RaceType, RoleType, SystemType } from "@mod20/types";
+import { ImageType } from "@mod20/types";
 import { getImages } from "../services/apiSystem";
 import { getImageUrl } from "../utils/imageUtils";
 
@@ -15,23 +15,27 @@ interface ImageReference {
 
 // Type for entities that have image fields (Race, Role, System)
 type EntityWithImages = {
+  id?: string;
   system?: string;
   images?: ImageReference[];
   backgroundImageId?: string | null;
 };
 
+// A system's images. Shares its cache key with the media library
+// (useMediaLibrary) and waits until the system id is known.
 export const useImages = ({ systemId, enabled = true }: UseImagesOptions = {}) => {
   return useQuery({
-    queryKey: ["images"],
-    queryFn: () => getImages(),
-    enabled,
+    queryKey: ["images", systemId],
+    queryFn: () => getImages(systemId),
+    enabled: enabled && !!systemId,
   });
 };
 
 // Comprehensive hook for entities with images (Race, Role, System)
 export const useEntityImages = (entity: EntityWithImages | null | undefined) => {
+  // Races and roles belong to a system; a system's own images are its own
   const { data: allImages = [] } = useImages({
-    systemId: entity?.system,
+    systemId: entity?.system ?? entity?.id,
     enabled: !!entity,
   });
   
@@ -61,7 +65,8 @@ export const useImageHelpers = (allImages: ImageType[] = []) => {
   const getOrderedImages = (images: ImageReference[]): ImageType[] => {
     if (!images || !allImages.length) return [];
     
-    const orderedImages = images.sort((a, b) => a.orderby - b.orderby);
+    // Copy before sorting: `images` is the entity's (cached) array
+    const orderedImages = [...images].sort((a, b) => a.orderby - b.orderby);
     return orderedImages
       .map((item) => findImageById(item.imageId))
       .filter(Boolean) as ImageType[];
@@ -72,7 +77,7 @@ export const useImageHelpers = (allImages: ImageType[] = []) => {
 
     const image = findImageById(backgroundImageId);
     return image
-      ? `${getImageUrl(image.filename, "background")}?t=${Date.now()}`
+      ? getImageUrl(image.filename, "background")
       : undefined;
   };
 
@@ -81,7 +86,7 @@ export const useImageHelpers = (allImages: ImageType[] = []) => {
 
     const image = findImageById(thumbnailImageId);
     return image
-      ? `${getImageUrl(image.filename, "thumbnail")}?t=${Date.now()}`
+      ? getImageUrl(image.filename, "thumbnail")
       : undefined;
   };
 

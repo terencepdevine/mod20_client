@@ -41,7 +41,7 @@
     }
 
     &--active {
-      border-color: var(--color-primary);
+      border-color: var(--border-focus);
     }
   }
 
@@ -49,6 +49,6 @@
     width: var(--spacing-11);
     height: var(--spacing-11);
     object-fit: cover;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--radius-xs);
   }
 }

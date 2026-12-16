@@ -22,8 +22,6 @@ const AdminSystemNewSimple: React.FC = () => {
   const { register, handleSubmit, control } = useForm<SystemCreateFormData>();
 
   const onSubmit: SubmitHandler<SystemCreateFormData> = (data) => {
-    console.log("Form data received:", data);
-
     // Build system data with nested structure
     const systemData = {
       name: data.name,
@@ -31,17 +29,10 @@ const AdminSystemNewSimple: React.FC = () => {
         introduction: data.introduction?.introduction || "",
         excerpt: data.introduction?.excerpt || "",
       },
-      gameplay: {
-        abilities: [],
-        skills: [],
-        mentalSystem: {
-          enabled: false,
-        },
-      },
+      // Gameplay starts with the 5e abilities and skills (seeded by the API)
       guide: {},
     };
 
-    console.log("System data to send:", systemData);
     createSystem(systemData);
   };
 

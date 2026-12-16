@@ -66,12 +66,6 @@
   }
 }
 
-// Navigation Sidebar
-.nav-sidebar {
-  flex: 1;
-  overflow-y: auto;
-}
-
 // Content Wrapper
 .content-wrap {
   position: relative;
@@ -177,7 +171,7 @@
   position: sticky;
   padding: var(--spacing-5);
   top: var(--spacing-2);
-  background-color: var(--color-background);
+  background-color: var(--surface-l1);
   z-index: 10;
   align-self: start;
 }

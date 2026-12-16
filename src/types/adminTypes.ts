@@ -19,8 +19,6 @@ import {
   ProficiencyGrantType,
   TraitRecharge,
   TraitType,
-  AbilityType,
-  SkillInput,
   LanguageType,
   SystemGameplay,
 } from "@mod20/types";
@@ -28,24 +26,6 @@ import {
 // =============================================================================
 // FORM DATA TYPES
 // =============================================================================
-
-/**
- * Form representation of an Ability
- * Differs from AbilityType because:
- * - id is optional (new abilities don't have IDs until saved)
- * - system is omitted (inherited from parent System)
- */
-export type AbilityFormData = Omit<AbilityType, 'id' | 'system'> & {
-  id?: string;
-};
-
-/**
- * Form representation of a Skill
- * Same as SkillInput except relatedAbility is never null ("" = none, for select inputs)
- */
-export type SkillFormData = Omit<SkillInput, 'relatedAbility'> & {
-  relatedAbility?: string;
-};
 
 /**
  * Form representation of a Language
@@ -59,13 +39,12 @@ export type LanguageFormData = Omit<LanguageType, 'id' | 'system' | 'slug' | 'cr
 
 /**
  * Form representation of SystemGameplay
- * Uses form-specific types for abilities, skills, and languages
+ * Uses the form type for languages. Abilities and skills are edited on their
+ * own pages (AbilityListForm, SkillListForm), not in the system form.
  */
 // maxLevel isn't edited by the system form, so it's optional here
 export type SystemGameplayFormData = Omit<SystemGameplay, 'abilities' | 'skills' | 'languages' | 'maxLevel'> & {
   maxLevel?: number;
-  abilities?: AbilityFormData[];
-  skills?: SkillFormData[];
   languages?: LanguageFormData[];
 };
 
@@ -527,8 +506,6 @@ export const createTraitFormData = (trait?: TraitType): TraitFormData => ({
  */
 export const createSystemFormData = (
   system: SystemType,
-  formatAbilitiesForForm?: (abilities: any[]) => any[],
-  formatSkillsForForm?: (skills: any[]) => any[],
   formatLanguagesForForm?: (languages: any[]) => any[]
 ): SystemFormData => ({
   name: system.name || "",
@@ -546,21 +523,9 @@ export const createSystemFormData = (
     thumbnailImageId: system.introduction?.thumbnailImageId,
   },
   gameplay: {
-    abilities: formatAbilitiesForForm
-      ? formatAbilitiesForForm(system.gameplay?.abilities || [])
-      : system.gameplay?.abilities || [],
-    skills: formatSkillsForForm
-      ? formatSkillsForForm(system.gameplay?.skills || [])
-      : system.gameplay?.skills || [],
     languages: formatLanguagesForForm
       ? formatLanguagesForForm(system.gameplay?.languages || [])
       : system.gameplay?.languages || [],
-    mentalSystem: {
-      enabled: system.gameplay?.mentalSystem?.enabled || false,
-      statName: system.gameplay?.mentalSystem?.statName || "",
-      conditions: system.gameplay?.mentalSystem?.conditions || [],
-      tiers: system.gameplay?.mentalSystem?.tiers || [],
-    },
   },
   guide: system.guide || {},
 });
@@ -597,8 +562,6 @@ export interface AdminSystemFormProps {
   isUpdating: boolean;
   optimisticData: Partial<SystemFormData> | null;
   onSubmit: (data: SystemFormData) => void;
-  formatAbilitiesForForm: (abilities: any[]) => any[];
-  formatSkillsForForm: (skills: any[]) => any[];
   formatLanguagesForForm: (languages: any[]) => any[];
   // Optional delete functionality
   systemSlug?: string;

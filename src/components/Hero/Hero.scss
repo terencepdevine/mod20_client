@@ -54,39 +54,9 @@
     margin: 0;
   }
 
-  &__subtitle {
-    margin: 0;
-    font-size: var(--font-size-md);
-  }
-
   &__actions {
     display: flex;
     align-items: center;
     gap: var(--spacing-3);
-  }
-
-  &__icon-button {
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    flex-shrink: 0;
-    cursor: pointer;
-
-    &--speaker {
-      color: var(--text-action);
-    }
-
-    &--menu {
-      color: var(--text-primary);
-    }
   }
 }

@@ -38,40 +38,6 @@ export interface NavigationItem {
 }
 
 // =============================================================================
-// Component Prop Types
-// =============================================================================
-
-/**
- * Props for SidebarNavigationItem component (top-level)
- */
-export interface SidebarNavigationItemProps {
-  systemSlug: string;
-  item: NavigationItem;
-}
-
-/**
- * Props for ChildItem component (second-level)
- */
-export interface ChildItemProps {
-  child: NavigationChild;
-  systemSlug: string;
-  parentSlug: string;
-  sectionSlug: string | undefined;
-}
-
-// =============================================================================
-// Animation Configuration
-// =============================================================================
-
-/**
- * Consistent animation configuration for all navigation transitions
- */
-export const NAVIGATION_ANIMATION = {
-  duration: 0.15,
-  ease: "easeInOut",
-} as const;
-
-// =============================================================================
 // URL Generation Utilities
 // =============================================================================
 
@@ -109,39 +75,4 @@ export const buildNavigationUrl = (
   }
 
   return url;
-};
-
-// =============================================================================
-// ClassName Utilities
-// =============================================================================
-
-/**
- * Builds a className string with optional modifiers
- *
- * @param baseClass - Base CSS class name
- * @param modifiers - Object with modifier names as keys and boolean conditions as values
- * @returns Combined className string
- *
- * @example
- * buildClassName("nav-sidebar__item", {
- *   expanded: isOpen,
- *   active: isActive
- * })
- * // => "nav-sidebar__item nav-sidebar__item--expanded"
- */
-export const buildClassName = (
-  baseClass: string,
-  modifiers?: Record<string, boolean>,
-): string => {
-  let className = baseClass;
-
-  if (modifiers) {
-    Object.entries(modifiers).forEach(([modifier, condition]) => {
-      if (condition) {
-        className += ` ${baseClass}--${modifier}`;
-      }
-    });
-  }
-
-  return className;
 };

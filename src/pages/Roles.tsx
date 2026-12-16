@@ -6,7 +6,7 @@ import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { RoleType } from "@mod20/types";
-import type { BreadcrumbItem } from "@mds/ui";
+import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 
 const Roles: React.FC = () => {
   const { systemSlug } = useParams();
@@ -60,7 +60,10 @@ const RolesContent: React.FC = () => {
     >
       <div className="content">
         <div className="content__main-wrapper">
-          <Hero name="Roles" backgroundImage={systemBackgroundUrl} breadcrumbs={breadcrumbs} />
+          <div className="content__breadcrumbs">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
+          <Hero name="Roles" backgroundImage={systemBackgroundUrl} />
           <div className="content__main wysiwyg">
             <div className="roles-grid">
               {system.character?.roles?.map((role: RoleType) => (

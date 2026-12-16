@@ -8,8 +8,6 @@ import { AdminSystemForm } from "../../components/AdminSystemForm/AdminSystemFor
 import { useSystemMutation } from "../../hooks/useSystemMutation";
 import { useDeleteSystem } from "../../hooks/useDeleteSystem";
 import {
-  formatAbilitiesForForm,
-  formatSkillsForForm,
   formatLanguagesForForm,
   mergeLocalChanges,
   expandNestedKeys,
@@ -84,8 +82,6 @@ const AdminSystemContent: React.FC = () => {
         isUpdating={isUpdating}
         optimisticData={optimisticData}
         onSubmit={handleFormSubmit}
-        formatAbilitiesForForm={formatAbilitiesForForm}
-        formatSkillsForForm={formatSkillsForForm}
         formatLanguagesForForm={formatLanguagesForForm}
         systemSlug={systemSlug}
         onDelete={handleDelete}

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { LinkIcon } from "@heroicons/react/20/solid";
 import "./Heading.scss";
 import IconLink from "../IconLink/IconLink";
 
