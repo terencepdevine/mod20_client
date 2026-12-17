@@ -1,5 +1,6 @@
-import React from "react";
-import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
+import React, { useEffect } from "react";
+import { useForm, useFieldArray, useWatch, SubmitHandler } from "react-hook-form";
+import { Alert } from "@mds/ui";
 import { Link } from "react-router-dom";
 
 import {
@@ -11,6 +12,8 @@ import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtec
 
 // Components
 import { LanguagesFieldArray } from "../LanguagesFieldArray";
+import { ProficiencyBonusField } from "../ProficiencyBonusField";
+import Select from "../Select/Select";
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
@@ -24,6 +27,21 @@ import { MediaLibraryImageField } from "../MediaLibrary/MediaLibraryImageField";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
+import "./AdminSystemForm.scss";
+import {
+  fitProficiencyBonus,
+  isMaxLevel,
+  MAX_LEVEL_MAX,
+  MAX_LEVEL_MIN,
+} from "../../utils/proficiencyBonus";
+
+// Entities a system can rename, with their default names
+const LABEL_FIELDS = [
+  { entity: "race", singular: "Race", plural: "Races" },
+  { entity: "role", singular: "Role", plural: "Roles" },
+  // Subroles don't exist yet; the label is stored for when they do
+  { entity: "subrole", singular: "Subrole", plural: "Subroles" },
+] as const;
 
 export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   system,
@@ -34,9 +52,18 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   systemSlug,
   onDelete,
   isDeleting = false,
+  saveError,
 }) => {
   // Form setup
-  const { register, handleSubmit, control, reset } = useForm<SystemFormData>();
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useForm<SystemFormData>();
   const {
     fields: languageFields,
     append: appendLanguage,
@@ -56,9 +83,40 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     (sys) => createSystemFormData(sys, formatLanguagesForForm),
   );
 
+  // The proficiency grid follows the max level as it's typed: one bonus per
+  // level, padded with the last value or trimmed (as the API does)
+  const formMaxLevel = useWatch({ control, name: "gameplay.maxLevel" });
+  const gridMaxLevel = isMaxLevel(formMaxLevel)
+    ? formMaxLevel
+    : (system.gameplay?.maxLevel ?? MAX_LEVEL_MIN);
+  useEffect(() => {
+    const current = getValues("gameplay.proficiencyBonus");
+    if (current && current.length !== gridMaxLevel) {
+      setValue(
+        "gameplay.proficiencyBonus",
+        fitProficiencyBonus(current, gridMaxLevel),
+        { shouldDirty: true },
+      );
+    }
+  }, [gridMaxLevel, getValues, setValue]);
+
   // Event handlers
   const handleFormSubmit: SubmitHandler<SystemFormData> =
     createProtectedSubmitHandler((data) => {
+      // Lowering the max level trims bonuses, and the API refuses it while
+      // anything is gained above the new max
+      const newMaxLevel = data.gameplay?.maxLevel;
+      const currentMaxLevel = system.gameplay?.maxLevel;
+      if (
+        newMaxLevel !== undefined &&
+        currentMaxLevel !== undefined &&
+        newMaxLevel < currentMaxLevel &&
+        !window.confirm(
+          `Lower the max level from ${currentMaxLevel} to ${newMaxLevel}? Proficiency bonuses for levels above ${newMaxLevel} are removed. The save is refused if any role features, race traits or lineage options are above it.`,
+        )
+      ) {
+        return;
+      }
       // Ensure languages have correct order based on array position
       if (data.gameplay?.languages) {
         data.gameplay.languages = data.gameplay.languages.map(
@@ -107,6 +165,11 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
         }}
       >
         <div className="content__main">
+          {saveError && (
+            <Alert status="error" heading="The system wasn't saved">
+              {saveError}
+            </Alert>
+          )}
           {/* Basic Information */}
           <Input
             type="text"
@@ -127,25 +190,27 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
           {/* Naming: what this system calls its entities (display only;
               empty fields use the defaults) */}
           <FormGroup>
-            <Label description="What this system calls races, e.g. Species, Ancestry.">
+            <Label description="What this system calls races, roles and subroles, e.g. Species, Class, Subclass. Leave empty for the defaults.">
               Naming
             </Label>
-            <FormRow columns={2}>
-              <Input
-                type="text"
-                label="Singular"
-                placeholder="Race"
-                maxLength={30}
-                {...register("labels.race.singular")}
-              />
-              <Input
-                type="text"
-                label="Plural"
-                placeholder="Races"
-                maxLength={30}
-                {...register("labels.race.plural")}
-              />
-            </FormRow>
+            {LABEL_FIELDS.map(({ entity, singular, plural }) => (
+              <FormRow key={entity} columns={2}>
+                <Input
+                  type="text"
+                  label={`${singular} (singular)`}
+                  placeholder={singular}
+                  maxLength={30}
+                  {...register(`labels.${entity}.singular`)}
+                />
+                <Input
+                  type="text"
+                  label={`${singular} (plural)`}
+                  placeholder={plural}
+                  maxLength={30}
+                  {...register(`labels.${entity}.plural`)}
+                />
+              </FormRow>
+            ))}
           </FormGroup>
 
           {/* Abilities and skills have their own pages */}
@@ -161,6 +226,51 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 <Link to={`/admin/systems/${systemSlug}/skills`}>Skills</Link>.
               </p>
             </FormGroup>
+          )}
+
+          {/* Gameplay settings roles build on (an existing system has its
+              abilities and max level) */}
+          {!isNewSystem && (
+            <>
+              <Select
+                id="system-hit-point-ability"
+                label="Hit Point Ability"
+                options={[
+                  { value: "", label: "None" },
+                  ...(system.gameplay?.abilities ?? []).map((ability) => ({
+                    value: ability.id,
+                    label: ability.name,
+                  })),
+                ]}
+                {...register("gameplay.hitPointAbility")}
+              />
+              <Input
+                type="number"
+                label="Max Level"
+                description={`The highest character level, from ${MAX_LEVEL_MIN} to ${MAX_LEVEL_MAX}.`}
+                min={MAX_LEVEL_MIN}
+                max={MAX_LEVEL_MAX}
+                step={1}
+                error={!!errors.gameplay?.maxLevel}
+                {...register("gameplay.maxLevel", {
+                  valueAsNumber: true,
+                  validate: (value) =>
+                    isMaxLevel(value) ||
+                    `Max level must be a whole number from ${MAX_LEVEL_MIN} to ${MAX_LEVEL_MAX}`,
+                })}
+              />
+              {errors.gameplay?.maxLevel && (
+                <span className="admin-system-form__error">
+                  {errors.gameplay.maxLevel.message}
+                </span>
+              )}
+              <ProficiencyBonusField
+                maxLevel={gridMaxLevel}
+                register={register}
+                setValue={setValue}
+                errors={errors}
+              />
+            </>
           )}
 
           {/* Languages Section */}

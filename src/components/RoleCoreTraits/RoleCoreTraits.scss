@@ -1,0 +1,50 @@
+@use "../../css/mixins/breakpoints" as *;
+
+// An interim layout until the role page's Figma redesign
+.role-core-traits {
+  width: 100%;
+  margin-bottom: var(--spacing-7);
+  border-collapse: collapse;
+  background-color: var(--surface-l2);
+  border: var(--border-width-xs) solid var(--border-primary);
+  border-radius: var(--radius-s);
+
+  &__title {
+    padding: var(--spacing-4) var(--spacing-5);
+    color: var(--content-primary);
+    text-align: left;
+    background-color: var(--surface-l3);
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-bottom: 0;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+  }
+
+  &__row + &__row {
+    border-top: var(--border-width-xs) solid var(--border-primary);
+  }
+
+  &__label,
+  &__value {
+    padding: var(--spacing-3) var(--spacing-5);
+    color: var(--content-primary);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  &__label {
+    width: 14rem;
+    color: var(--content-secondary);
+  }
+
+  // Label above value on narrow screens
+  @include bp(sm, max) {
+    &__row {
+      display: grid;
+    }
+
+    &__label {
+      width: auto;
+      padding-bottom: 0;
+    }
+  }
+}

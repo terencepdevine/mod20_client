@@ -1,0 +1,1 @@
+export { RoleCoreTraits } from "./RoleCoreTraits";

@@ -115,7 +115,7 @@ const AdminTracks: React.FC = () => {
                 >
                   <div className="admin-tracks__item">
                     <div className="admin-tracks__item-info">
-                      <Link className="admin-tracks__item-name text-md--bold" to={editPath(track)}>
+                      <Link className="admin-tracks__item-name text-m--bold" to={editPath(track)}>
                         {track.name}
                       </Link>
                       <span className="admin-tracks__item-meta">

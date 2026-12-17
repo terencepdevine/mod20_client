@@ -1,6 +1,8 @@
 /**
  * Utility functions for form data transformation
  */
+import { LanguageType } from "@mod20/types";
+import type { LanguageFormData } from "../types/adminTypes";
 
 /**
  * Returns a shallow copy of obj without the given keys
@@ -17,7 +19,9 @@ export const omitKeys = <T extends object, K extends keyof T>(
 /**
  * Formats languages array for form usage
  */
-export const formatLanguagesForForm = (languages: any[] = []) =>
+export const formatLanguagesForForm = (
+  languages: LanguageType[] = [],
+): LanguageFormData[] =>
   languages.map((language, index) => ({
     id: language.id, // Preserve the ID for existing languages
     name: language.name || "",

@@ -1,7 +1,7 @@
 import { Outlet, useParams, Link, useLocation } from "react-router-dom";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { useSystem } from "../../hooks/useProvider";
-import { getRaceLabel } from "../../utils/systemLabels";
+import { getRaceLabel, getRoleLabel } from "../../utils/systemLabels";
 import "./AdminLayout.scss";
 import { RaceType, RoleType } from "@mod20/types";
 import SystemPageHeader from "../SystemPageHeader";
@@ -121,14 +121,14 @@ const Sidebar: React.FC = () => {
       })),
     },
     {
-      name: "Roles",
+      name: getRoleLabel(system, { plural: true }),
       slug: "roles",
       children: [
         ...(system.character?.roles?.map((role: RoleType) => ({
           name: role.name,
           slug: role.slug,
         })) || []),
-        { name: "+ Add Role", slug: "new", isAddButton: true },
+        { name: `+ Add ${getRoleLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },
     {

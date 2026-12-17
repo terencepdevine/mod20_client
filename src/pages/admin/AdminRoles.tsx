@@ -7,6 +7,7 @@ import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
 import { RoleType } from "@mod20/types";
+import { getRoleLabel } from "../../utils/systemLabels";
 
 const AdminRoles: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
@@ -40,34 +41,36 @@ const AdminRoles: React.FC = () => {
   }
 
   const roles = system.character?.roles || [];
+  const roleLabel = getRoleLabel(system);
+  const rolesLabel = getRoleLabel(system, { plural: true });
 
   return (
     <div className="content-wrap">
       <ContentTitle
         systemSlug={systemSlug}
         sectionType="roles"
-        entityType="role"
+        entityType={getRoleLabel(system, { lowercase: true })}
       >
-        Roles
+        {rolesLabel}
       </ContentTitle>
 
       <Card>
         <div className="admin-list">
           <div className="admin-list__header">
-            <h3>Manage Roles</h3>
+            <h3>Manage {rolesLabel}</h3>
             <Link to={`/admin/systems/${systemSlug}/roles/new`}>
               <Button variant="primary" size="s">
-                Create New Role
+                Create New {roleLabel}
               </Button>
             </Link>
           </div>
 
           {roles.length === 0 && (
             <div className="admin-list__empty">
-              <p>No roles found for this system.</p>
+              <p>No {getRoleLabel(system, { plural: true, lowercase: true })} found for this system.</p>
               <Link to={`/admin/systems/${systemSlug}/roles/new`}>
                 <Button variant="primary" size="s">
-                  Create Your First Role
+                  Create Your First {roleLabel}
                 </Button>
               </Link>
             </div>

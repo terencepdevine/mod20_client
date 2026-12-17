@@ -8,6 +8,7 @@ import { AdminRoleForm } from "../../components/AdminRoleForm/AdminRoleForm";
 
 import { useRoleMutation } from "../../hooks/useRoleMutation";
 import { useDeleteRole } from "../../hooks/useDeleteRole";
+import { getRoleLabel } from "../../utils/systemLabels";
 import { mergeRoleWithLocalChanges } from "../../utils/roleUtils";
 import { RoleFormData, roleFormToInput } from "../../types/adminTypes";
 
@@ -61,7 +62,11 @@ const AdminRoleContent: React.FC = () => {
     );
   }
   if (!role) {
-    return <div className="error-message">Error: Role data is missing.</div>;
+    return (
+      <div className="error-message">
+        Error: {getRoleLabel(system)} data is missing.
+      </div>
+    );
   }
 
   // Create role data with local changes for MediaLibrary

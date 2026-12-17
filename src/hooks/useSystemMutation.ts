@@ -5,19 +5,21 @@ import { toast } from "react-toastify";
 import { queryClient } from "../query/queryClient";
 import { createEditSystem } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
+import { SystemType } from "@mod20/types";
+import { omitKeys } from "../utils/formUtils";
 import { SystemFormData, SystemMutationData } from "../types/adminTypes";
 
 /**
  * Custom hook for system mutation with optimistic updates and navigation
  */
-export const useSystemMutation = (systemSlug: string) => {
+export const useSystemMutation = () => {
   const navigate = useNavigate();
   const [optimisticData, setOptimisticData] = useState<Partial<SystemFormData> | null>(null);
   const [localImageChanges, setLocalImageChanges] = useState<{
     backgroundImageId?: string | null;
   }>({});
 
-  const { mutate, isPending: isUpdating } = useMutation({
+  const { mutate, isPending: isUpdating, error: saveError } = useMutation({
     mutationFn: ({ newSystem, systemSlug }: SystemMutationData) =>
       createEditSystem(newSystem, systemSlug),
     onMutate: async (variables) => {
@@ -27,10 +29,11 @@ export const useSystemMutation = (systemSlug: string) => {
       
       const previousSystem = queryClient.getQueryData(["system", systemSlug]);
       
-      queryClient.setQueryData(["system", systemSlug], (old: any) => {
-        if (!old) return old;
-        return { ...old, ...newSystem };
-      });
+      // Show the new name, labels and introduction at once. Gameplay is left
+      // for the refetch: its form shape (ability ids) isn't the cached one.
+      queryClient.setQueryData<SystemType>(["system", systemSlug], (old) =>
+        old ? { ...old, ...omitKeys(newSystem, ["gameplay"]) } : old,
+      );
       
       return { previousSystem };
     },
@@ -81,6 +84,7 @@ export const useSystemMutation = (systemSlug: string) => {
   return {
     mutate,
     isUpdating,
+    saveError,
     optimisticData,
     localImageChanges,
     updateSystemField,

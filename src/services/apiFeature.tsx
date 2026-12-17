@@ -1,4 +1,4 @@
-import { FeatureType } from "@mod20/types";
+import { FeatureOrderInput, FeatureType } from "@mod20/types";
 import { getAuthHeaders } from "../utils/fetchWithAuth";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
@@ -106,4 +106,31 @@ export async function deleteFeature(
     const error = await res.json();
     throw new Error(error.message || "Failed to delete feature");
   }
+}
+
+/**
+ * Save the level and order of several features of a role in one go
+ * (e.g. after dragging a feature within its level)
+ */
+export async function reorderFeatures(
+  systemSlug: string,
+  roleSlug: string,
+  moves: FeatureOrderInput[]
+): Promise<FeatureType[]> {
+  const res = await fetch(
+    `${API_URL}/systems/${systemSlug}/roles/${roleSlug}/features/order`,
+    {
+      method: "PATCH",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(moves),
+    }
+  );
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.message || "Failed to reorder features");
+  }
+
+  const data = await res.json();
+  return data.data.features;
 }

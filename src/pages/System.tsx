@@ -7,7 +7,7 @@ import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
 import { hasText } from "../utils/htmlUtils";
-import { getRaceLabel } from "../utils/systemLabels";
+import { getRaceLabel, getRoleLabel } from "../utils/systemLabels";
 
 const System: React.FC = () => {
   const { systemSlug } = useParams();
@@ -134,7 +134,7 @@ const SystemContent: React.FC = () => {
           {/* Roles Section */}
           {system.character.roles && system.character.roles.length > 0 && (
             <section className="system-section" id="roles">
-              <h2>Roles</h2>
+              <h2>{getRoleLabel(system, { plural: true })}</h2>
               <div className="roles-grid">
                 {system.character.roles.map((role, index) => (
                   <div key={role.id || `role-${index}`} className="role-card">
@@ -176,7 +176,9 @@ const SystemContent: React.FC = () => {
                 )}
                 {system.character.roles && system.character.roles.length > 0 && (
                   <li className="nav-page__item">
-                    <a href="#roles" className="nav-page__link">Roles</a>
+                    <a href="#roles" className="nav-page__link">
+                      {getRoleLabel(system, { plural: true })}
+                    </a>
                   </li>
                 )}
               </ul>

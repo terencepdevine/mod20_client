@@ -1,12 +1,18 @@
 import React from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { Controller, useForm, SubmitHandler } from "react-hook-form";
+import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
 
 import {
   RoleFormData,
   AdminRoleFormProps,
   createRoleFormData,
 } from "../../types/adminTypes";
-import { HIT_DICE_OPTIONS, createAbilityOptions } from "../../utils/roleUtils";
+import { HIT_DIE_OPTIONS } from "../../utils/roleUtils";
+import { PrimaryAbilitiesField } from "../PrimaryAbilitiesField";
+import { CheckboxGroup } from "../CheckboxGroup";
+import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
+import { useSystemList } from "../../hooks/useSystemList";
+import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
@@ -24,6 +30,8 @@ import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 import { FeaturesSection } from "../FeaturesSection";
+import { getRoleLabel } from "../../utils/systemLabels";
+import "./AdminRoleForm.scss";
 
 export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   role,
@@ -46,8 +54,21 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     setValue,
   } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role) });
 
-  // Create ability options for the dropdown from the system's abilities
-  const abilityOptions = createAbilityOptions(system?.gameplay?.abilities || []);
+  // What proficiency grants can offer: the system's skills and its weapon,
+  // armor and tool lists
+  const { data: weaponProficiencies = [] } = useSystemList(system.slug, "weapon-proficiencies");
+  const { data: armorProficiencies = [] } = useSystemList(system.slug, "armor-proficiencies");
+  const { data: toolProficiencies = [] } = useSystemList(system.slug, "tool-proficiencies");
+  const proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]> = {
+    skill: system.gameplay.skills ?? [],
+    weapon: weaponProficiencies,
+    armor: armorProficiencies,
+    tool: toolProficiencies,
+  };
+  const abilityOptions = (system.gameplay.abilities ?? []).map((ability) => ({
+    value: ability.id,
+    label: ability.name,
+  }));
 
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
@@ -69,14 +90,16 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   // Computed values
   const showDeleteButton = onDelete && systemSlug && sectionSlug && role;
   const isNewRole = !role;
-  const title = role ? `Edit ${role.name}` : "Create New Role";
+  const roleLabel = getRoleLabel(system);
+  const roleLower = getRoleLabel(system, { lowercase: true });
+  const title = role ? `Edit ${role.name}` : `Create New ${roleLabel}`;
   const submitButtonText = isUpdating
     ? isNewRole
       ? "Creating..."
       : "Saving..."
     : isNewRole
-      ? "Create Role"
-      : "Save Role";
+      ? `Create ${roleLabel}`
+      : `Save ${roleLabel}`;
 
   return (
     <div className="content-wrap">
@@ -87,7 +110,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
         onDelete={showDeleteButton ? onDelete : undefined}
         isDeleting={isDeleting}
         entityName={role?.name}
-        entityType="role"
+        entityType={roleLower}
         onSave={handleSubmit(handleFormSubmit)}
         isSaving={isUpdating}
         saveButtonText={submitButtonText}
@@ -106,10 +129,10 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
         <div className="content__main">
           <Input
             type="text"
-            placeholder="Enter role name..."
-            label="Role Name"
+            placeholder={`Enter ${roleLower} name...`}
+            label={`${roleLabel} Name`}
             variant="lg"
-            {...register("name", { required: "Role name is required" })}
+            {...register("name", { required: `${roleLabel} name is required` })}
           />
 
           <TextEditor
@@ -117,23 +140,57 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
             defaultValue={role?.introduction}
             name="introduction"
             label="Introduction"
-            placeholder="Enter role introduction..."
+            placeholder={`Enter ${roleLower} introduction...`}
           />
           {/* Role Attributes */}
+          <PrimaryAbilitiesField
+            control={control}
+            abilities={system?.gameplay?.abilities ?? []}
+          />
           <FormRow columns={3}>
             <Select
-              placeholder="Select primary ability"
-              label="Primary Ability"
-              options={abilityOptions}
-              {...register("primaryAbility")}
-            />
-            <Select
-              placeholder="Select hit dice"
-              label="Hit Dice"
-              options={HIT_DICE_OPTIONS}
-              {...register("hp_dice", { required: "Hit dice is required" })}
+              placeholder="Select hit die"
+              label="Hit Die"
+              options={HIT_DIE_OPTIONS}
+              {...register("hitDie", { required: "Hit die is required" })}
             />
           </FormRow>
+
+          {/* Proficiencies: saving throws are granted outright; skills, weapons,
+              armor and tools are fixed or a choice */}
+          <FormGroup>
+            <Label description="Saving throws a character of this role is proficient in.">
+              Saving Throws
+            </Label>
+            <Controller
+              control={control}
+              name="savingThrows"
+              render={({ field }) => (
+                <CheckboxGroup
+                  id="saving-throw"
+                  options={abilityOptions}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </FormGroup>
+          <Controller
+            control={control}
+            name="proficiencies"
+            rules={{ validate: validateProficiencyGrants }}
+            render={({ field, fieldState: { error } }) => (
+              <FormGroup>
+                <ProficiencyGrantsField
+                  id="role"
+                  value={field.value}
+                  onChange={field.onChange}
+                  optionsByCategory={proficiencyOptions}
+                />
+                {error && <span className="admin-role-form__error">{error.message}</span>}
+              </FormGroup>
+            )}
+          />
 
           {/* Features Section */}
           {role && systemSlug && sectionSlug && (
@@ -153,7 +210,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
 
         <aside className="content__sidebar">
           <FormGroup>
-            <Label>Role Details</Label>
+            <Label>{roleLabel} Details</Label>
             <Card>
               <FormDetails>
                 {role && (
@@ -177,7 +234,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
           <MediaLibraryImageField
             type="gallery"
             label="Featured Images"
-            description="Multiple images that represent this role"
+            description={`Multiple images that represent this ${roleLower}`}
             isMultiple={true}
             maxCount={9}
             fieldKey="images"
@@ -186,7 +243,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
           <MediaLibraryImageField
             type="background"
             label="Background"
-            description="Single background image for this role"
+            description={`Single background image for this ${roleLower}`}
             isMultiple={false}
             maxCount={1}
             fieldKey="backgroundImageId"

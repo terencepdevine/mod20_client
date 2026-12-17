@@ -1,1 +1,6 @@
-// AdminSystemForm component styles
+.admin-system-form {
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+}

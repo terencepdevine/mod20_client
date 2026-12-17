@@ -1,0 +1,57 @@
+.primary-abilities-field {
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  // Or / And, as a two-part toggle
+  &__mode {
+    display: inline-flex;
+    align-self: flex-start;
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  &__mode-option {
+    padding: var(--spacing-2) var(--spacing-5);
+    color: var(--content-secondary);
+    font-size: var(--font-size-xs);
+    background-color: var(--surface-l2);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+
+    & + & {
+      border-left: var(--border-width-xs) solid var(--border-primary);
+    }
+
+    &:hover {
+      color: var(--content-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--border-width-s) solid var(--border-focus);
+      outline-offset: calc(-1 * var(--border-width-s));
+    }
+
+    &--selected {
+      color: var(--content-primary);
+      background-color: var(--surface-l4);
+    }
+  }
+
+  // Visually hidden; the label is the control
+  &__mode-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__preview {
+    margin: 0;
+    color: var(--content-secondary);
+    font-size: var(--font-size-xs);
+  }
+}
