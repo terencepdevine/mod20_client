@@ -18,11 +18,20 @@ import {
   ProficiencyCategory,
   ProficiencyGrantInput,
   ProficiencyGrantType,
+  FeatureChoiceInput,
+  FeatureChoiceType,
+  FeatureUsesInput,
+  FeatureUsesType,
+  RoleColumnFormat,
+  ScalingAmountInput,
+  ScalingAmountKind,
+  ScalingAmountType,
   TraitRecharge,
   TraitType,
   LanguageType,
   SystemGameplay,
 } from "@mod20/types";
+import { hasText } from "../utils/htmlUtils";
 
 // =============================================================================
 // FORM DATA TYPES
@@ -50,6 +59,7 @@ export interface SystemGameplayFormData {
   proficiencyBonus?: SystemGameplay["proficiencyBonus"];
   // Ability id; "" for none
   hitPointAbility?: string;
+  multiclassing?: SystemGameplay["multiclassing"];
 }
 
 /**
@@ -68,7 +78,31 @@ export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterS
   primaryAbilities: RolePrimaryAbilities<string>; // Ability ids, 1 to 3
   savingThrows: string[]; // Ability ids
   proficiencies: ProficiencyGrantFormData[]; // Skills, weapons, armor, tools
+  multiclass: RoleMulticlassFormData;
+  columns: RoleColumnFormData[]; // Class table columns, in display order
 };
+
+/**
+ * A class table column in a form. key is the column's React key: its id once
+ * saved, a draft key until then. values has one entry per level.
+ */
+export interface RoleColumnFormData {
+  key: string;
+  id?: string;
+  name: string;
+  format: RoleColumnFormat;
+  values: string[];
+}
+
+/**
+ * A role's multiclass rules in a form. prerequisites are only sent when
+ * sameAsPrimary is off.
+ */
+export interface RoleMulticlassFormData {
+  sameAsPrimary: boolean;
+  prerequisites: RolePrimaryAbilities<string>; // Ability ids, 1 to 3
+  proficiencies: ProficiencyGrantFormData[];
+}
 
 /**
  * A race's defense lists. Damage defenses pick from the system's damage types,
@@ -289,6 +323,8 @@ export interface ProficiencyGrantFormData {
   type: ProficiencyGrantInput["type"];
   count: string;
   options: string[]; // Skill or list item ids
+  group: string; // Tool choices: a tool-groups item id, or "" for none
+  expertise: boolean; // Skill and tool grants only
 }
 
 export const EMPTY_PROFICIENCY_GRANT: ProficiencyGrantFormData = {
@@ -296,6 +332,8 @@ export const EMPTY_PROFICIENCY_GRANT: ProficiencyGrantFormData = {
   type: "choice",
   count: "1",
   options: [],
+  group: "",
+  expertise: false,
 };
 
 export const proficiencyGrantToFormData = (
@@ -305,6 +343,8 @@ export const proficiencyGrantToFormData = (
   type: grant.type,
   count: grant.type === "choice" ? grant.count.toString() : "1",
   options: grant.options.map((option) => option.id),
+  group: (grant.type === "choice" && grant.group?.id) || "",
+  expertise: grant.expertise === true,
 });
 
 export const proficiencyGrantToInput = ({
@@ -312,10 +352,183 @@ export const proficiencyGrantToInput = ({
   type,
   count,
   options,
-}: ProficiencyGrantFormData): ProficiencyGrantInput =>
-  type === "choice"
-    ? { category, type, count: Number(count), options }
-    : { category, type, options };
+  group,
+  expertise,
+}: ProficiencyGrantFormData): ProficiencyGrantInput => {
+  const extras = { ...(expertise && { expertise }) };
+  return type === "choice"
+    ? { category, type, count: Number(count), options, ...(group && { group }), ...extras }
+    : { category, type, options, ...extras };
+};
+
+/**
+ * A ScalingAmount in a form: one field per amount type, numbers as input
+ * text. scalingAmountToInput keeps only the fields of the chosen type.
+ */
+export interface ScalingAmountFormData {
+  type: ScalingAmountKind;
+  value: string; // fixed
+  ability: string; // abilityModifier: ability id
+  minimum: string; // abilityModifier: "" for none
+  column: string; // column: role column id
+  multiplier: string; // level
+}
+
+export const EMPTY_SCALING_AMOUNT: ScalingAmountFormData = {
+  type: "fixed",
+  value: "1",
+  ability: "",
+  minimum: "",
+  column: "",
+  multiplier: "1",
+};
+
+export const scalingAmountToFormData = (
+  amount: ScalingAmountType,
+): ScalingAmountFormData => ({
+  ...EMPTY_SCALING_AMOUNT,
+  type: amount.type,
+  ...(amount.type === "fixed" && { value: String(amount.value) }),
+  ...(amount.type === "abilityModifier" && {
+    ability: amount.ability.id,
+    minimum: amount.minimum ? String(amount.minimum) : "",
+  }),
+  ...(amount.type === "column" && { column: amount.column }),
+  ...(amount.type === "level" && { multiplier: String(amount.multiplier) }),
+});
+
+export const scalingAmountToInput = (
+  amount: ScalingAmountFormData,
+): ScalingAmountInput => {
+  switch (amount.type) {
+    case "fixed":
+      return { type: "fixed", value: Number(amount.value) };
+    case "proficiencyBonus":
+      return { type: "proficiencyBonus" };
+    case "abilityModifier":
+      return {
+        type: "abilityModifier",
+        ability: amount.ability,
+        ...(amount.minimum && { minimum: Number(amount.minimum) }),
+      };
+    case "column":
+      return { type: "column", column: amount.column };
+    case "level":
+      return { type: "level", multiplier: Number(amount.multiplier) };
+  }
+};
+
+/**
+ * A feature's uses in a form. Short rest regain is only sent for long rest
+ * features with hasShortRestRegain checked.
+ */
+export interface FeatureUsesFormData {
+  amount: ScalingAmountFormData;
+  recharge: TraitRecharge;
+  hasShortRestRegain: boolean;
+  shortRestRegain: ScalingAmountFormData;
+}
+
+export const EMPTY_FEATURE_USES: FeatureUsesFormData = {
+  amount: EMPTY_SCALING_AMOUNT,
+  recharge: "longRest",
+  hasShortRestRegain: false,
+  shortRestRegain: EMPTY_SCALING_AMOUNT,
+};
+
+export const featureUsesToFormData = (
+  uses: FeatureUsesType,
+): FeatureUsesFormData => ({
+  amount: scalingAmountToFormData(uses.amount),
+  recharge: uses.recharge,
+  hasShortRestRegain: uses.shortRestRegain !== undefined,
+  shortRestRegain: uses.shortRestRegain
+    ? scalingAmountToFormData(uses.shortRestRegain)
+    : EMPTY_SCALING_AMOUNT,
+});
+
+export const featureUsesToInput = (
+  uses: FeatureUsesFormData,
+): FeatureUsesInput => ({
+  amount: scalingAmountToInput(uses.amount),
+  recharge: uses.recharge,
+  ...(uses.recharge === "longRest" &&
+    uses.hasShortRestRegain && {
+      shortRestRegain: scalingAmountToInput(uses.shortRestRegain),
+    }),
+});
+
+// Keys for rows that have no id yet (React keys and drag handles)
+let nextDraftKey = 0;
+export const newDraftKey = (): string => `draft-${nextDraftKey++}`;
+
+/**
+ * One option of a feature choice in a form. key is the row's React and drag
+ * key: the id for saved options, a draft key for new ones.
+ */
+export interface FeatureChoiceOptionFormData {
+  key: string;
+  id?: string;
+  name: string;
+  description: string; // Rich text HTML
+  minLevel: string; // Input text, "" for none
+  prerequisite: string;
+}
+
+export interface FeatureChoiceFormData {
+  key: string;
+  id?: string;
+  name: string;
+  count: ScalingAmountFormData;
+  options: FeatureChoiceOptionFormData[];
+}
+
+export const newChoiceOption = (): FeatureChoiceOptionFormData => ({
+  key: newDraftKey(),
+  name: "",
+  description: "",
+  minLevel: "",
+  prerequisite: "",
+});
+
+export const newFeatureChoice = (): FeatureChoiceFormData => ({
+  key: newDraftKey(),
+  name: "",
+  count: EMPTY_SCALING_AMOUNT,
+  options: [newChoiceOption()],
+});
+
+export const featureChoiceToFormData = (
+  choice: FeatureChoiceType,
+): FeatureChoiceFormData => ({
+  key: choice.id,
+  id: choice.id,
+  name: choice.name,
+  count: scalingAmountToFormData(choice.count),
+  options: choice.options.map((option) => ({
+    key: option.id,
+    id: option.id,
+    name: option.name,
+    description: option.description ?? "",
+    minLevel: option.minLevel ? String(option.minLevel) : "",
+    prerequisite: option.prerequisite ?? "",
+  })),
+});
+
+export const featureChoiceToInput = (
+  choice: FeatureChoiceFormData,
+): FeatureChoiceInput => ({
+  ...(choice.id && { id: choice.id }),
+  name: choice.name.trim(),
+  count: scalingAmountToInput(choice.count),
+  options: choice.options.map((option) => ({
+    ...(option.id && { id: option.id }),
+    name: option.name.trim(),
+    ...(hasText(option.description) && { description: option.description }),
+    ...(option.minLevel && { minLevel: Number(option.minLevel) }),
+    ...(option.prerequisite.trim() && { prerequisite: option.prerequisite.trim() }),
+  })),
+});
 
 /**
  * One sense row in the race form (range from a number input)
@@ -425,10 +638,20 @@ export const raceFormToInput = ({
 /**
  * Converts Role form values to the RoleInput payload sent to the API
  */
-export const roleFormToInput = (data: RoleFormData): RoleInput => ({
+export const roleFormToInput = ({ multiclass, columns, ...data }: RoleFormData): RoleInput => ({
   ...data,
   hitDie: data.hitDie ? (Number(data.hitDie) as RoleHitDie) : undefined,
   proficiencies: data.proficiencies.map(proficiencyGrantToInput),
+  multiclass: {
+    prerequisites: multiclass.sameAsPrimary ? null : multiclass.prerequisites,
+    proficiencies: multiclass.proficiencies.map(proficiencyGrantToInput),
+  },
+  columns: columns.map(({ id, name, format, values }) => ({
+    ...(id && { id }),
+    name: name.trim(),
+    format,
+    values: values.map((value) => value.trim()),
+  })),
 });
 
 /**
@@ -500,6 +723,22 @@ export const createRoleFormData = (role?: RoleType): RoleFormData => ({
   },
   savingThrows: role?.savingThrows.map((ability) => ability.id) ?? [],
   proficiencies: role?.proficiencies.map(proficiencyGrantToFormData) ?? [],
+  multiclass: {
+    sameAsPrimary: !role?.multiclass.prerequisites,
+    prerequisites: {
+      abilities: role?.multiclass.prerequisites?.abilities.map((ability) => ability.id) ?? [],
+      mode: role?.multiclass.prerequisites?.mode ?? "any",
+    },
+    proficiencies: role?.multiclass.proficiencies.map(proficiencyGrantToFormData) ?? [],
+  },
+  columns:
+    role?.columns.map((column) => ({
+      key: column.id,
+      id: column.id,
+      name: column.name,
+      format: column.format,
+      values: column.values,
+    })) ?? [],
   characterSheets: role?.characterSheets || [],
 });
 
@@ -548,6 +787,7 @@ export const createSystemFormData = (
     maxLevel: system.gameplay?.maxLevel,
     proficiencyBonus: system.gameplay?.proficiencyBonus ?? [],
     hitPointAbility: system.gameplay?.hitPointAbility?.id ?? "",
+    multiclassing: system.gameplay?.multiclassing,
   },
   guide: system.guide || {},
 });

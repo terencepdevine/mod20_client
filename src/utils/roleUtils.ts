@@ -39,3 +39,9 @@ export const formatPrimaryAbilities = (
   const names = role.primaryAbilities.abilities.map((ability) => ability.name);
   return joinNames(names, role.primaryAbilities.mode === "all" ? "and" : "or");
 };
+
+/**
+ * A role name with "a" or "an" by its first letter: "a Fighter", "an Artificer"
+ */
+export const withArticle = (name: string): string =>
+  `${/^[aeiou]/i.test(name.trim()) ? "an" : "a"} ${name}`;

@@ -1,0 +1,29 @@
+.feature-uses-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  width: 100%;
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+
+    > :first-child {
+      flex: 2;
+    }
+
+    > :last-child {
+      flex: 1;
+    }
+  }
+}

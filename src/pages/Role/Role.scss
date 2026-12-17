@@ -1,2 +1,31 @@
 // Role-specific styles
 // Character sheets list styling moved to CharacterSheetsList component
+
+.role {
+  // "Uses: Rages column. Regain 1 on a Short Rest, all on a Long Rest."
+  &__feature-uses {
+    margin: 0 0 var(--spacing-3);
+    color: var(--content-secondary);
+  }
+
+  // "Choose 2 Metamagic options:" and its options
+  &__feature-choice {
+    margin-top: var(--spacing-5);
+
+    p {
+      margin: 0 0 var(--spacing-3);
+    }
+  }
+
+  &__choice-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding-left: var(--spacing-6);
+  }
+
+  &__choice-option-details {
+    color: var(--content-secondary);
+  }
+}

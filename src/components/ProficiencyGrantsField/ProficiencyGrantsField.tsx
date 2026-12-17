@@ -1,16 +1,18 @@
 import React from "react";
-import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
+import { ProficiencyCategory } from "@mod20/types";
 
 import { Button } from "@mds/ui";
 import Checkbox from "../Checkbox/Checkbox";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
+import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import {
   EMPTY_PROFICIENCY_GRANT,
   ProficiencyGrantFormData,
 } from "../../types/adminTypes";
 import {
+  allowsExpertise,
   PROFICIENCY_CATEGORIES,
   PROFICIENCY_CATEGORY_META,
 } from "../../utils/proficiencyUtils";
@@ -20,8 +22,10 @@ interface ProficiencyGrantsFieldProps {
   id: string; // Unique prefix for input ids
   value: ProficiencyGrantFormData[];
   onChange: (grants: ProficiencyGrantFormData[]) => void;
-  // What each category's grants can offer: the system's skills and lists
-  optionsByCategory: Record<ProficiencyCategory, ProficiencyOptionType[]>;
+  // What grants can offer: the system's skills, lists and tool groups
+  sources: ProficiencySources;
+  label?: string;
+  description?: string;
 }
 
 const TYPE_OPTIONS = [
@@ -35,29 +39,56 @@ const CATEGORY_OPTIONS = PROFICIENCY_CATEGORIES.map((category) => ({
 }));
 
 /**
+ * The hint under a grant's inputs: what the player gets
+ */
+const grantHint = (grant: ProficiencyGrantFormData, groupName?: string): string => {
+  const { one } = PROFICIENCY_CATEGORY_META[grant.category];
+  if (grant.type === "fixed") {
+    return grant.expertise
+      ? "Expertise in every selected option."
+      : "Every selected option is granted.";
+  }
+  if (groupName) return `The player chooses from the ${groupName}.`;
+  return grant.expertise
+    ? `Choose from the selected options, or leave all unselected for any ${one} the character is proficient in.`
+    : `Choose from the selected options, or leave all unselected for any ${one}.`;
+};
+
+/**
  * Edits a list of proficiency grants. Each grant is over one category (skill,
  * weapon, armor, tool) and either grants every selected option, or lets the
- * player choose a number of them (none selected = any of the category).
+ * player choose a number of them (none selected = any of the category). A
+ * tool choice can offer a tool group instead ("Choose 3 Musical
+ * Instruments"), and skill and tool grants can give expertise.
  * A controlled field, for use with react-hook-form's Controller.
  */
 export const ProficiencyGrantsField: React.FC<ProficiencyGrantsFieldProps> = ({
   id,
   value,
   onChange,
-  optionsByCategory,
+  sources: { optionsByCategory, toolGroups },
+  label = "Proficiencies",
+  description = "Proficiencies this grants, such as one skill of the player's choice.",
 }) => {
   const update = (index: number, changes: Partial<ProficiencyGrantFormData>) =>
     onChange(value.map((grant, i) => (i === index ? { ...grant, ...changes } : grant)));
 
+  const groupOptions = [
+    { value: "", label: "Selected tools" },
+    ...toolGroups.map((group) => ({ value: group.id, label: `Any ${group.name}` })),
+  ];
+
   return (
     <div className="proficiency-grants-field">
-      <Label description="Proficiencies this grants, such as one skill of the player's choice.">
-        Proficiencies
-      </Label>
+      <Label description={description}>{label}</Label>
 
       {value.map((grant, index) => {
         const options = optionsByCategory[grant.category];
         const rowId = `${id}-grant-${index}`;
+        const canOfferGroup = grant.category === "tool" && grant.type === "choice";
+        const group = canOfferGroup
+          ? toolGroups.find((toolGroup) => toolGroup.id === grant.group)
+          : undefined;
         return (
           <div key={rowId} className="proficiency-grants-field__grant">
             <div className="proficiency-grants-field__inputs">
@@ -66,22 +97,27 @@ export const ProficiencyGrantsField: React.FC<ProficiencyGrantsFieldProps> = ({
                 label="Category"
                 options={CATEGORY_OPTIONS}
                 value={grant.category}
-                // Options belong to a category, so changing it clears them
-                onChange={(event) =>
+                // Options and groups belong to a category, so changing it clears them
+                onChange={(event) => {
+                  const category = event.target.value as ProficiencyCategory;
                   update(index, {
-                    category: event.target.value as ProficiencyCategory,
+                    category,
                     options: [],
-                  })
-                }
+                    group: "",
+                    expertise: grant.expertise && allowsExpertise(category),
+                  });
+                }}
               />
               <Select
                 id={`${rowId}-type`}
                 label="Grant"
                 options={TYPE_OPTIONS}
                 value={grant.type}
+                // Only choices offer a group
                 onChange={(event) =>
                   update(index, {
                     type: event.target.value as ProficiencyGrantFormData["type"],
+                    group: "",
                   })
                 }
               />
@@ -95,14 +131,31 @@ export const ProficiencyGrantsField: React.FC<ProficiencyGrantsFieldProps> = ({
                   onChange={(event) => update(index, { count: event.target.value })}
                 />
               )}
+              {canOfferGroup && toolGroups.length > 0 && (
+                <Select
+                  id={`${rowId}-group`}
+                  label="From"
+                  options={groupOptions}
+                  value={grant.group}
+                  // A group is offered instead of options
+                  onChange={(event) =>
+                    update(index, { group: event.target.value, options: [] })
+                  }
+                />
+              )}
             </div>
 
-            <p className="proficiency-grants-field__hint">
-              {grant.type === "choice"
-                ? `Choose from the selected options, or leave all unselected for any ${PROFICIENCY_CATEGORY_META[grant.category].one}.`
-                : "Every selected option is granted."}
-            </p>
-            {options.length === 0 ? (
+            {allowsExpertise(grant.category) && (
+              <Checkbox
+                id={`${rowId}-expertise`}
+                label="Expertise"
+                checked={grant.expertise}
+                onChange={(event) => update(index, { expertise: event.target.checked })}
+              />
+            )}
+
+            <p className="proficiency-grants-field__hint">{grantHint(grant, group?.name)}</p>
+            {group ? null : options.length === 0 ? (
               <p className="proficiency-grants-field__hint">
                 This system has no {PROFICIENCY_CATEGORY_META[grant.category].many} yet.
               </p>

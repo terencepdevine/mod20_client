@@ -12,8 +12,8 @@
     gap: var(--spacing-3);
     width: 100%;
     padding: var(--spacing-4);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--border-radius-base);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
   }
 
   &__inputs {
@@ -35,7 +35,7 @@
 
   &__hint {
     margin: 0;
-    color: var(--color-text-secondary);
+    color: var(--content-secondary);
     font-size: var(--font-size-xs);
   }
 }

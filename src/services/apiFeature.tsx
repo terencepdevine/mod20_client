@@ -1,4 +1,4 @@
-import { FeatureOrderInput, FeatureType } from "@mod20/types";
+import { FeatureInput, FeatureOrderInput, FeatureType } from "@mod20/types";
 import { getAuthHeaders } from "../utils/fetchWithAuth";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
@@ -33,7 +33,7 @@ export async function getFeatures(
 export async function createFeature(
   systemSlug: string,
   roleSlug: string,
-  featureData: Partial<FeatureType>
+  featureData: FeatureInput
 ): Promise<FeatureType> {
   const res = await fetch(
     `${API_URL}/systems/${systemSlug}/roles/${roleSlug}/features`,
@@ -66,7 +66,7 @@ export async function updateFeature(
   systemSlug: string,
   roleSlug: string,
   featureId: string,
-  featureData: Partial<FeatureType>
+  featureData: FeatureInput
 ): Promise<FeatureType> {
   const res = await fetch(
     `${API_URL}/systems/${systemSlug}/roles/${roleSlug}/features/${featureId}`,

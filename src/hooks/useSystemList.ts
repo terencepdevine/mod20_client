@@ -11,12 +11,14 @@ export const systemListQueryKey = (systemSlug: string, kind: SystemListKind) => 
 ];
 
 /**
- * Items of one system list (e.g. damage types), in order
+ * Items of one system list (e.g. damage types), in order. With no kind
+ * nothing is fetched (a list that only some pages need).
  */
-export function useSystemList(systemSlug: string, kind: SystemListKind) {
+export function useSystemList(systemSlug: string, kind: SystemListKind | undefined) {
   return useQuery({
-    queryKey: systemListQueryKey(systemSlug, kind),
-    queryFn: () => getSystemList(systemSlug, kind),
+    queryKey: systemListQueryKey(systemSlug, kind as SystemListKind),
+    queryFn: () => getSystemList(systemSlug, kind as SystemListKind),
+    enabled: kind !== undefined,
   });
 }
 

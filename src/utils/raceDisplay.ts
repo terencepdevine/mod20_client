@@ -5,11 +5,11 @@ import {
   RaceTraitType,
   RaceType,
   SystemListItemType,
-  TraitRecharge,
 } from "@mod20/types";
 import { hasText } from "./htmlUtils";
 import { formatProficiencyGrant } from "./proficiencyUtils";
 import { joinNames } from "./joinNames";
+import { RECHARGE_LABELS } from "./featureUtils";
 
 /**
  * A race as the race page shows it. For a subrace, fields it leaves empty
@@ -134,11 +134,6 @@ export const formatDefenses = (
  */
 export const formatProficiencies = (traits: RaceTraitType[]): string[] =>
   traits.flatMap((link) => link.proficiencies.map(formatProficiencyGrant));
-
-const RECHARGE_LABELS: Record<TraitRecharge, string> = {
-  shortRest: "Short Rest",
-  longRest: "Long Rest",
-};
 
 /**
  * Badges for a trait card: "Level 3", "Uses: 2 / Short Rest",

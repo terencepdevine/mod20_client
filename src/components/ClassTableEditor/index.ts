@@ -1,0 +1,1 @@
+export { ClassTableEditor } from './ClassTableEditor';

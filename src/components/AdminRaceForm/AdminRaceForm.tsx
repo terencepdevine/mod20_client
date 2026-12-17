@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { useForm, SubmitHandler, useFieldArray, Controller } from "react-hook-form";
-import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
 
 import {
   RaceFormData,
@@ -15,6 +14,7 @@ import {
 } from "../../utils/raceUtils";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
 import { useSystemList } from "../../hooks/useSystemList";
+import { useProficiencySources } from "../../hooks/useProficiencySources";
 import { useQuery } from "@tanstack/react-query";
 import { raceQuery } from "../../loaders/raceLoader";
 import { htmlToText } from "../../utils/htmlUtils";
@@ -103,16 +103,8 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   const { data: damageTypes = [] } = useSystemList(system.slug, "damage-types");
   const { data: conditions = [] } = useSystemList(system.slug, "conditions");
 
-  // What trait proficiency grants can offer: the system's skills and lists
-  const { data: weaponProficiencies = [] } = useSystemList(system.slug, "weapon-proficiencies");
-  const { data: armorProficiencies = [] } = useSystemList(system.slug, "armor-proficiencies");
-  const { data: toolProficiencies = [] } = useSystemList(system.slug, "tool-proficiencies");
-  const proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]> = {
-    skill: system.gameplay.skills ?? [],
-    weapon: weaponProficiencies,
-    armor: armorProficiencies,
-    tool: toolProficiencies,
-  };
+  // What trait proficiency grants can offer: the system's skills, lists and tool groups
+  const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
   const creatureTypeOptions = creatureTypes.map((item) => ({
     value: item.id,
     label: item.name,
@@ -389,7 +381,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             systemSlug={system.slug}
             maxLevel={system.gameplay.maxLevel}
             inheritedTraitIds={shownParentTraitIds}
-            proficiencyOptions={proficiencyOptions}
+            proficiencySources={proficiencySources}
             control={control}
             getValues={getValues}
             onCreateTrait={(traitData) => createTrait(system.slug, traitData)}

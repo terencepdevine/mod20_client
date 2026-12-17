@@ -14,6 +14,7 @@ import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtec
 import { LanguagesFieldArray } from "../LanguagesFieldArray";
 import { ProficiencyBonusField } from "../ProficiencyBonusField";
 import Select from "../Select/Select";
+import Checkbox from "../Checkbox/Checkbox";
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
@@ -28,6 +29,7 @@ import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
 import "./AdminSystemForm.scss";
+import { MULTICLASS_SCORE_MAX, MULTICLASS_SCORE_MIN } from "../../utils/multiclassing";
 import {
   fitProficiencyBonus,
   isMaxLevel,
@@ -86,6 +88,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   // The proficiency grid follows the max level as it's typed: one bonus per
   // level, padded with the last value or trimmed (as the API does)
   const formMaxLevel = useWatch({ control, name: "gameplay.maxLevel" });
+  const multiclassingEnabled = useWatch({ control, name: "gameplay.multiclassing.enabled" });
   const gridMaxLevel = isMaxLevel(formMaxLevel)
     ? formMaxLevel
     : (system.gameplay?.maxLevel ?? MAX_LEVEL_MIN);
@@ -270,6 +273,39 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 setValue={setValue}
                 errors={errors}
               />
+              <FormGroup>
+                <Label description="Whether characters can take levels in more than one role, and the score a role's prerequisite abilities need.">
+                  Multiclassing
+                </Label>
+                <Checkbox
+                  id="system-multiclassing-enabled"
+                  label="Allow multiclassing"
+                  {...register("gameplay.multiclassing.enabled")}
+                />
+                {multiclassingEnabled && (
+                  <Input
+                    type="number"
+                    label="Minimum Ability Score"
+                    min={MULTICLASS_SCORE_MIN}
+                    max={MULTICLASS_SCORE_MAX}
+                    step={1}
+                    error={!!errors.gameplay?.multiclassing?.minimumScore}
+                    {...register("gameplay.multiclassing.minimumScore", {
+                      valueAsNumber: true,
+                      validate: (value) =>
+                        (Number.isInteger(value) &&
+                          value >= MULTICLASS_SCORE_MIN &&
+                          value <= MULTICLASS_SCORE_MAX) ||
+                        `Minimum score must be a whole number from ${MULTICLASS_SCORE_MIN} to ${MULTICLASS_SCORE_MAX}`,
+                    })}
+                  />
+                )}
+                {errors.gameplay?.multiclassing?.minimumScore && (
+                  <span className="admin-system-form__error">
+                    {errors.gameplay.multiclassing.minimumScore.message}
+                  </span>
+                )}
+              </FormGroup>
             </>
           )}
 
