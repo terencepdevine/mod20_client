@@ -1,0 +1,51 @@
+.proficiency-bonus-field {
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: var(--spacing-3);
+  }
+
+  &__level {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+  }
+
+  &__level-label {
+    color: var(--content-secondary);
+    font-size: var(--font-size-2xs);
+    text-align: center;
+  }
+
+  &__input {
+    width: 100%;
+    padding: var(--spacing-3) var(--spacing-2);
+    color: var(--content-primary);
+    font-size: var(--font-size-xs);
+    text-align: center;
+    background-color: var(--surface-l2);
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-radius: var(--radius-s);
+
+    &:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    &--error {
+      border-color: var(--content-negative);
+    }
+  }
+
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+}

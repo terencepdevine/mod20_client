@@ -1,5 +1,4 @@
 import {
-  ProficiencyGrantType,
   RaceMovementType,
   RaceSizeType,
   RaceTraitLink,
@@ -9,7 +8,8 @@ import {
   TraitRecharge,
 } from "@mod20/types";
 import { hasText } from "./htmlUtils";
-import { PROFICIENCY_CATEGORY_META } from "./proficiencyUtils";
+import { formatProficiencyGrant } from "./proficiencyUtils";
+import { joinNames } from "./joinNames";
 
 /**
  * A race as the race page shows it. For a subrace, fields it leaves empty
@@ -62,12 +62,6 @@ export const resolveRaceWithParent = (
     parentTraits: parent.traits.filter((link) => !hidden.has(link.trait.id)),
   };
 };
-
-// "A", "A and B", "A, B and C" (or "or")
-export const joinNames = (names: string[], conjunction: "and" | "or"): string =>
-  names.length > 1
-    ? `${names.slice(0, -1).join(", ")} ${conjunction} ${names[names.length - 1]}`
-    : names.join("");
 
 /**
  * Size choices: "Medium or Small", plus the size's description, if any
@@ -135,21 +129,11 @@ export const formatDefenses = (
     { label: "Condition Immunities", items: race.conditionImmunities.map(({ condition, note }) => ({ item: condition, note })) },
   ].filter(({ items }) => items.length > 0);
 
-// One grant: "Light Armor, Medium Armor", "Choose 1: Insight, Perception or
-// Survival", or "Choose 1 skill"
-const formatGrant = (grant: ProficiencyGrantType): string => {
-  const names = grant.options.map((option) => option.name);
-  if (grant.type === "fixed") return names.join(", ");
-  if (names.length) return `Choose ${grant.count}: ${joinNames(names, "or")}`;
-  const { one, many } = PROFICIENCY_CATEGORY_META[grant.category];
-  return `Choose ${grant.count} ${grant.count === 1 ? one : many}`;
-};
-
 /**
  * Every proficiency the race's traits grant, one line per grant
  */
 export const formatProficiencies = (traits: RaceTraitType[]): string[] =>
-  traits.flatMap((link) => link.proficiencies.map(formatGrant));
+  traits.flatMap((link) => link.proficiencies.map(formatProficiencyGrant));
 
 const RECHARGE_LABELS: Record<TraitRecharge, string> = {
   shortRest: "Short Rest",

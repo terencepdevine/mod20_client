@@ -29,6 +29,8 @@ const getEntityLabel = (
 };
 
 const RACE_DEFAULTS = { singular: "Race", plural: "Races" };
+const ROLE_DEFAULTS = { singular: "Role", plural: "Roles" };
+const SUBROLE_DEFAULTS = { singular: "Subrole", plural: "Subroles" };
 
 /**
  * What a system calls races, for display only (code, routes and data keep
@@ -38,3 +40,21 @@ export const getRaceLabel = (
   system: Pick<SystemType, "labels"> | null | undefined,
   options: LabelOptions = {},
 ): string => getEntityLabel(system?.labels?.race, RACE_DEFAULTS, options);
+
+/**
+ * What a system calls roles, for display only (code, routes and data keep
+ * "role"): e.g. "Class", "Calling" or the default "Role".
+ */
+export const getRoleLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.role, ROLE_DEFAULTS, options);
+
+/**
+ * What a system calls subroles (e.g. "Subclass"), with the default "Subrole".
+ * Subroles don't exist yet; the label is stored and editable for now.
+ */
+export const getSubroleLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.subrole, SUBROLE_DEFAULTS, options);

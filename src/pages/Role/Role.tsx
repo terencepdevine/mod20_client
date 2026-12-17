@@ -9,7 +9,8 @@ import Hero from "../../components/Hero/Hero";
 import EntitySidebar from "../../components/EntitySidebar";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { Heading } from "../../components/Heading";
-import { joinWithComma } from "../../utils/joinWithComma";
+import { getRoleLabel } from "../../utils/systemLabels";
+import { RoleCoreTraits } from "../../components/RoleCoreTraits";
 import Loading from "../../components/Loading/Loading";
 import "./Role.scss";
 
@@ -58,7 +59,7 @@ const RoleContent: React.FC = () => {
 
   const breadcrumbs: BreadcrumbItem[] = [
     {
-      label: "Roles",
+      label: getRoleLabel(systemData, { plural: true }),
       href: `/systems/${systemData?.slug}/roles`,
     },
     // Add current role as last item (will be disabled)
@@ -71,9 +72,15 @@ const RoleContent: React.FC = () => {
     (a, b) => (a.level || 0) - (b.level || 0) || (a.order || 0) - (b.order || 0),
   );
 
+  const roleLabel = getRoleLabel(systemData);
+  // The ability whose modifier adds to hit points (Constitution in 5e)
+  const hitPointAbilityName = systemData?.gameplay?.hitPointAbility?.name ?? "Constitution";
+  // The fixed alternative to rolling the hit die each level
+  const averageHitPoints = role.hitDie / 2 + 1;
+
   const navItems = [
+    { id: "core-traits", label: `Core ${roleLabel} Traits` },
     { id: "hit-points", label: "Hit Points" },
-    { id: "proficiencies", label: "Proficiencies" },
     ...(features.length > 0 ? [{ id: "features", label: "Features" }] : []),
   ];
 
@@ -96,61 +103,42 @@ const RoleContent: React.FC = () => {
             {role.introduction && (
               <div
                 id="introduction"
-                className="text-lg"
+                className="text-l"
                 dangerouslySetInnerHTML={{
                   __html: role.introduction as string,
                 }}
               />
             )}
 
-            <Heading size="large" id="class-features">
-              Class Features
+            <Heading size="large" id="role-features">
+              {roleLabel} Features
             </Heading>
-            <p>As a {role.name}, you gain the following class features.</p>
+            <p>
+              As a {role.name}, you gain the following{" "}
+              {getRoleLabel(systemData, { lowercase: true })} features.
+            </p>
+
+            <RoleCoreTraits
+              id="core-traits"
+              title={`Core ${role.name} Traits`}
+              role={role}
+            />
 
             <Heading size="medium" id="hit-points">
               Hit Points
             </Heading>
             <p>
-              <strong>Hit Points:</strong> 1d{role.hp_dice} per {role.name}{" "}
-              level
+              <strong>Hit Point Die:</strong> D{role.hitDie} per {role.name} level
             </p>
             <p>
-              <strong>Hit Points at 1st Level:</strong> {role.hp_dice} + your{" "}
-              {role.primaryAbility?.name || "primary ability"} modifier.
+              <strong>Hit Points at Level 1:</strong> {role.hitDie} + your{" "}
+              {hitPointAbilityName} modifier
             </p>
             <p>
-              <strong>Hit Points at Higher Levels:</strong> 1d{role.hp_dice} +
-              your {role.primaryAbility?.name || "primary ability"} modifier per{" "}
-              {role.name} level after 1st.
+              <strong>Hit Points per Level after 1:</strong> 1d{role.hitDie} + your{" "}
+              {hitPointAbilityName} modifier, or {averageHitPoints} + your{" "}
+              {hitPointAbilityName} modifier
             </p>
-
-            <Heading size="medium" id="proficiencies">
-              Proficiencies
-            </Heading>
-            {/* Armor, weapon and tool proficiencies come with role proficiency grants */}
-            {role.savingThrows && (
-              <p>
-                <strong>Saving Throws: </strong>
-                {role.savingThrows.length
-                  ? joinWithComma(role.savingThrows.map((item) => item.name))
-                  : "None"}
-              </p>
-            )}
-            {role.skills && (
-              <p>
-                <strong>Skills: </strong>
-                {role.skills
-                  ? joinWithComma(
-                      role.skills.map((item) =>
-                        item.relatedAbility
-                          ? `${item.name} (${item.relatedAbility.name})`
-                          : item.name,
-                      ),
-                    )
-                  : "None"}
-              </p>
-            )}
 
             {features.length > 0 && (
               <Heading size="large" id="features">

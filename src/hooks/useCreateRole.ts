@@ -2,12 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createRole } from "../services/apiSystem";
+import { useRoleLabel } from "./useRoleLabel";
 import { generateSlug } from "../utils/slugUtils";
 import { RoleInput } from "@mod20/types";
 
 export const useCreateRole = (systemSlug: string) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const roleLabel = useRoleLabel();
 
   return useMutation({
     mutationFn: (roleData: RoleInput) => createRole(systemSlug, roleData),
@@ -27,14 +29,14 @@ export const useCreateRole = (systemSlug: string) => {
           queryKey: ["system", systemSlug],
         });
         
-        toast.success(`Role "${createdRole.name}" created successfully!`);
+        toast.success(`${roleLabel()} "${createdRole.name}" created successfully!`);
         navigate(`/admin/systems/${systemSlug}/roles/${roleSlug}`);
       } else {
-        toast.error("Role created but response format is invalid");
+        toast.error(`${roleLabel()} created but response format is invalid`);
       }
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create role");
+      toast.error(error.message || `Failed to create ${roleLabel({ lowercase: true })}`);
     },
   });
 };

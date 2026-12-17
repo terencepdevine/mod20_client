@@ -2,7 +2,8 @@ import {
   SystemType,
   RoleType,
   RoleInput,
-  RoleHitDice,
+  RoleHitDie,
+  RolePrimaryAbilities,
   RaceType,
   RaceInput,
   RaceSenseInput,
@@ -42,11 +43,14 @@ export type LanguageFormData = Omit<LanguageType, 'id' | 'system' | 'slug' | 'cr
  * Uses the form type for languages. Abilities and skills are edited on their
  * own pages (AbilityListForm, SkillListForm), not in the system form.
  */
-// maxLevel isn't edited by the system form, so it's optional here
-export type SystemGameplayFormData = Omit<SystemGameplay, 'abilities' | 'skills' | 'languages' | 'maxLevel'> & {
-  maxLevel?: number;
+export interface SystemGameplayFormData {
+  maxLevel?: number; // 1 to 100; lowering it trims proficiencyBonus
   languages?: LanguageFormData[];
-};
+  // One bonus per level (index = level - 1)
+  proficiencyBonus?: SystemGameplay["proficiencyBonus"];
+  // Ability id; "" for none
+  hitPointAbility?: string;
+}
 
 /**
  * Form data for System admin components
@@ -60,8 +64,10 @@ export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
  * Form data for Role admin components
  */
 export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterSheets"> & {
-  hp_dice: string; // Select values are strings; converted to RoleHitDice in roleFormToInput
-  primaryAbility?: string; // Ability ID ("" = none)
+  hitDie: string; // Select values are strings; converted to RoleHitDie in roleFormToInput
+  primaryAbilities: RolePrimaryAbilities<string>; // Ability ids, 1 to 3
+  savingThrows: string[]; // Ability ids
+  proficiencies: ProficiencyGrantFormData[]; // Skills, weapons, armor, tools
 };
 
 /**
@@ -421,8 +427,8 @@ export const raceFormToInput = ({
  */
 export const roleFormToInput = (data: RoleFormData): RoleInput => ({
   ...data,
-  hp_dice: data.hp_dice ? (Number(data.hp_dice) as RoleHitDice) : undefined,
-  primaryAbility: data.primaryAbility || null,
+  hitDie: data.hitDie ? (Number(data.hitDie) as RoleHitDie) : undefined,
+  proficiencies: data.proficiencies.map(proficiencyGrantToInput),
 });
 
 /**
@@ -478,8 +484,8 @@ export const createRaceFormData = (race?: RaceType): RaceFormData => ({
   characterSheets: race?.characterSheets || [],
 });
 
-// Hit dice a new role starts with
-const DEFAULT_HIT_DICE: RoleHitDice = 8;
+// Hit die a new role starts with
+const DEFAULT_HIT_DIE: RoleHitDie = 8;
 
 /**
  * Creates form data for Role from entity data (no role = empty create form)
@@ -487,8 +493,13 @@ const DEFAULT_HIT_DICE: RoleHitDice = 8;
 export const createRoleFormData = (role?: RoleType): RoleFormData => ({
   name: role?.name || "",
   introduction: role?.introduction || "",
-  hp_dice: (role?.hp_dice ?? DEFAULT_HIT_DICE).toString(),
-  primaryAbility: role?.primaryAbility?.id || "",
+  hitDie: (role?.hitDie ?? DEFAULT_HIT_DIE).toString(),
+  primaryAbilities: {
+    abilities: role?.primaryAbilities.abilities.map((ability) => ability.id) ?? [],
+    mode: role?.primaryAbilities.mode ?? "any",
+  },
+  savingThrows: role?.savingThrows.map((ability) => ability.id) ?? [],
+  proficiencies: role?.proficiencies.map(proficiencyGrantToFormData) ?? [],
   characterSheets: role?.characterSheets || [],
 });
 
@@ -506,14 +517,22 @@ export const createTraitFormData = (trait?: TraitType): TraitFormData => ({
  */
 export const createSystemFormData = (
   system: SystemType,
-  formatLanguagesForForm?: (languages: any[]) => any[]
+  formatLanguagesForForm?: (languages: LanguageType[]) => LanguageFormData[]
 ): SystemFormData => ({
   name: system.name || "",
-  // Empty means the default name ("Race" / "Races")
+  // Empty means the default name ("Race" / "Races", "Role" / "Roles", ...)
   labels: {
     race: {
       singular: system.labels?.race?.singular ?? "",
       plural: system.labels?.race?.plural ?? "",
+    },
+    role: {
+      singular: system.labels?.role?.singular ?? "",
+      plural: system.labels?.role?.plural ?? "",
+    },
+    subrole: {
+      singular: system.labels?.subrole?.singular ?? "",
+      plural: system.labels?.subrole?.plural ?? "",
     },
   },
   introduction: {
@@ -526,6 +545,9 @@ export const createSystemFormData = (
     languages: formatLanguagesForForm
       ? formatLanguagesForForm(system.gameplay?.languages || [])
       : system.gameplay?.languages || [],
+    maxLevel: system.gameplay?.maxLevel,
+    proficiencyBonus: system.gameplay?.proficiencyBonus ?? [],
+    hitPointAbility: system.gameplay?.hitPointAbility?.id ?? "",
   },
   guide: system.guide || {},
 });
@@ -562,11 +584,13 @@ export interface AdminSystemFormProps {
   isUpdating: boolean;
   optimisticData: Partial<SystemFormData> | null;
   onSubmit: (data: SystemFormData) => void;
-  formatLanguagesForForm: (languages: any[]) => any[];
+  formatLanguagesForForm: (languages: LanguageType[]) => LanguageFormData[];
   // Optional delete functionality
   systemSlug?: string;
   onDelete?: () => void;
   isDeleting?: boolean;
+  // The API's message when the last save failed (e.g. what blocks a lower max level)
+  saveError?: string;
 }
 
 /**

@@ -7,6 +7,8 @@ import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { RoleType } from "@mod20/types";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
+import { getRoleLabel } from "../utils/systemLabels";
+import { hasText, htmlExcerpt } from "../utils/htmlUtils";
 
 const Roles: React.FC = () => {
   const { systemSlug } = useParams();
@@ -41,13 +43,15 @@ const RolesContent: React.FC = () => {
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
+  const rolesLabel = getRoleLabel(system, { plural: true });
+
   const breadcrumbs: BreadcrumbItem[] = [
     {
       label: system?.name || "System",
       href: `/systems/${system?.slug}`,
     },
     {
-      label: "Roles",
+      label: rolesLabel,
     },
   ];
 
@@ -63,7 +67,7 @@ const RolesContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name="Roles" backgroundImage={systemBackgroundUrl} />
+          <Hero name={rolesLabel} backgroundImage={systemBackgroundUrl} />
           <div className="content__main wysiwyg">
             <div className="roles-grid">
               {system.character?.roles?.map((role: RoleType) => (
@@ -72,14 +76,12 @@ const RolesContent: React.FC = () => {
                     <div className="role-card__hero">
                       <h3 className="role-card__title">{role.name}</h3>
                     </div>
-                    {role.introduction && (
+                    {hasText(role.introduction) && (
                       <div className="role-card__content">
-                        <div
-                          className="role-card__intro"
-                          dangerouslySetInnerHTML={{
-                            __html: role.introduction.substring(0, 150) + (role.introduction.length > 150 ? '...' : '')
-                          }}
-                        />
+                        {/* Plain text: cutting HTML could break its tags */}
+                        <p className="role-card__intro">
+                          {htmlExcerpt(role.introduction, 150)}
+                        </p>
                       </div>
                     )}
                   </Link>
@@ -91,7 +93,7 @@ const RolesContent: React.FC = () => {
         <div className="content__sidebar">
           <div className="nav-page-wrap">
             <nav className="nav-page">
-              <h4 className="nav-page__heading">Available Roles</h4>
+              <h4 className="nav-page__heading">Available {rolesLabel}</h4>
               <ul className="nav-page__list">
                 {system.character?.roles?.map((role: RoleType) => (
                   <li key={role.id} className="nav-page__item">

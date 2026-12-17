@@ -6,6 +6,7 @@ import { queryClient } from "../query/queryClient";
 import { updateRole } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { omitKeys } from "../utils/formUtils";
+import { useRoleLabel } from "./useRoleLabel";
 import { RoleInput, RoleType, SystemType } from "@mod20/types";
 
 /**
@@ -13,6 +14,7 @@ import { RoleInput, RoleType, SystemType } from "@mod20/types";
  */
 export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
   const navigate = useNavigate();
+  const roleLabel = useRoleLabel();
   const [optimisticData, setOptimisticData] = useState<{ name: string } | null>(null);
   const [localImageChanges, setLocalImageChanges] = useState<{
     backgroundImageId?: string | null;
@@ -38,19 +40,26 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
       ]);
 
       // RoleInput holds ids; the cached RoleType holds populated objects.
-      // Merge scalar fields directly and resolve primaryAbility from the system's
-      // abilities. Other reference fields are left for the refetch.
-      const { primaryAbility } = variables;
+      // Merge scalar fields directly and resolve primary abilities and saving
+      // throws from the system's abilities. Proficiency grants are left for the
+      // refetch.
+      const { primaryAbilities, savingThrows } = variables;
       const optimisticChanges: Partial<RoleType> = omitKeys(variables, [
-        "primaryAbility",
+        "primaryAbilities",
         "savingThrows",
-        "skills",
+        "proficiencies",
       ]);
-      if (primaryAbility !== undefined) {
-        optimisticChanges.primaryAbility =
-          systemData?.gameplay?.abilities?.find(
-            (ability) => ability.id === primaryAbility,
-          ) ?? null;
+      const systemAbilities = systemData?.gameplay?.abilities ?? [];
+      const toAbilities = (ids: string[]) =>
+        ids.flatMap((id) => systemAbilities.filter((ability) => ability.id === id));
+      if (savingThrows !== undefined) {
+        optimisticChanges.savingThrows = toAbilities(savingThrows);
+      }
+      if (primaryAbilities !== undefined) {
+        optimisticChanges.primaryAbilities = {
+          mode: primaryAbilities.mode,
+          abilities: toAbilities(primaryAbilities.abilities),
+        };
       }
 
       queryClient.setQueryData<RoleType>(
@@ -61,7 +70,7 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
       return { previousRole };
     },
     onSuccess: (_data, variables) => {
-      toast("Role updated successfully");
+      toast(`${roleLabel()} updated successfully`);
       setOptimisticData(variables);
 
       // Handle slug-based redirect

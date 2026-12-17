@@ -25,10 +25,11 @@ const AdminSystemContent: React.FC = () => {
   const {
     mutate,
     isUpdating,
+    saveError,
     optimisticData,
     localImageChanges,
     updateSystemField,
-  } = useSystemMutation(systemSlug as string);
+  } = useSystemMutation();
 
   const { mutate: deleteSystem, isPending: isDeleting } = useDeleteSystem();
 
@@ -86,6 +87,7 @@ const AdminSystemContent: React.FC = () => {
         systemSlug={systemSlug}
         onDelete={handleDelete}
         isDeleting={isDeleting}
+        saveError={saveError?.message}
       />
     </MediaLibraryProvider>
   );
