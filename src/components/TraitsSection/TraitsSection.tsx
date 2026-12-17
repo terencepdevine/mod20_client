@@ -27,8 +27,9 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import { ProficiencyCategory, ProficiencyOptionType, TraitType } from "@mod20/types";
+import { TraitType } from "@mod20/types";
 import { useTraits } from "../../hooks/useTraits";
+import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import { useRaceLabel } from "../../hooks/useRaceLabel";
 import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
@@ -68,8 +69,8 @@ interface TraitsSectionProps {
   systemSlug: string;
   maxLevel: number; // Highest level a trait can be gained at
   inheritedTraitIds?: string[]; // Traits the race already gets from its parent
-  // What proficiency grants can offer: the system's skills and lists
-  proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]>;
+  // What proficiency grants can offer: the system's skills, lists and tool groups
+  proficiencySources: ProficiencySources;
   control: Control<any>;
   getValues?: UseFormGetValues<any>;
   onCreateTrait?: (traitData: CreateTraitData) => Promise<TraitType>;
@@ -84,7 +85,7 @@ interface SortableTraitItemProps {
   remove: (index: number) => void;
   availableTraits: TraitType[];
   usedTraitIds: string[];
-  proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]>;
+  proficiencySources: ProficiencySources;
 }
 
 const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
@@ -96,7 +97,7 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
   remove,
   availableTraits,
   usedTraitIds,
-  proficiencyOptions,
+  proficiencySources,
 }) => {
   const usesType: RaceTraitFormData["usesType"] = useWatch({
     control,
@@ -221,7 +222,7 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
               id={`trait-${field.id}`}
               value={grantsField.value ?? []}
               onChange={grantsField.onChange}
-              optionsByCategory={proficiencyOptions}
+              sources={proficiencySources}
             />
           )}
         />
@@ -255,7 +256,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   systemSlug,
   maxLevel,
   inheritedTraitIds = [],
-  proficiencyOptions,
+  proficiencySources,
   control,
   getValues,
   onCreateTrait,
@@ -477,7 +478,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   remove={remove}
                   availableTraits={traits}
                   usedTraitIds={usedTraitIds}
-                  proficiencyOptions={proficiencyOptions}
+                  proficiencySources={proficiencySources}
                 />
               ))}
             </div>

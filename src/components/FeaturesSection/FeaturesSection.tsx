@@ -17,13 +17,37 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { PencilIcon, TrashIcon } from "@heroicons/react/16/solid";
-import { FeatureType } from "@mod20/types";
+import { AbilityType, FeatureInput, FeatureType, RoleColumn } from "@mod20/types";
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
+import Checkbox from "../Checkbox/Checkbox";
+import Select from "../Select/Select";
+import { FeatureUsesField } from "../FeatureUsesField";
+import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
+import type { ProficiencySources } from "../../hooks/useProficiencySources";
+import { FeatureChoicesField } from "../FeatureChoicesField";
+import {
+  FeatureChoiceFormData,
+  featureChoiceToFormData,
+  featureChoiceToInput,
+  FeatureUsesFormData,
+  featureUsesToFormData,
+  featureUsesToInput,
+  ProficiencyGrantFormData,
+  proficiencyGrantToFormData,
+  proficiencyGrantToInput,
+} from "../../types/adminTypes";
+import {
+  formatChoiceHeading,
+  formatFeatureUses,
+  validateFeatureChoices,
+  validateFeatureUses,
+} from "../../utils/featureUtils";
+import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import {
   createFeature,
   deleteFeature,
@@ -37,6 +61,9 @@ interface FeaturesSectionProps {
   systemSlug: string;
   roleSlug: string;
   maxLevel: number; // Highest level a feature can be gained at
+  columns: RoleColumn[]; // The role's class table columns (column amounts)
+  abilities: AbilityType[]; // The system's abilities (ability modifier amounts)
+  proficiencySources: ProficiencySources; // What proficiency grants can offer
   onFeaturesChange: () => void;
 }
 
@@ -44,9 +71,34 @@ interface FeatureDraft {
   name: string;
   description: string;
   level: number;
+  uses: FeatureUsesFormData | null; // null: unlimited
+  proficiencies: ProficiencyGrantFormData[];
+  improves: string; // Feature id, or "" for none
+  showInTable: boolean;
+  choices: FeatureChoiceFormData[];
 }
 
-const EMPTY_DRAFT: FeatureDraft = { name: "", description: "", level: 1 };
+const EMPTY_DRAFT: FeatureDraft = {
+  name: "",
+  description: "",
+  level: 1,
+  uses: null,
+  proficiencies: [],
+  improves: "",
+  showInTable: true,
+  choices: [],
+};
+
+const draftToInput = (draft: FeatureDraft): FeatureInput => ({
+  name: draft.name,
+  description: draft.description,
+  level: draft.level,
+  uses: draft.uses ? featureUsesToInput(draft.uses) : null,
+  proficiencies: draft.proficiencies.map(proficiencyGrantToInput),
+  improves: draft.improves || null,
+  showInTable: draft.showInTable,
+  choices: draft.choices.map(featureChoiceToInput),
+});
 
 // "new" while adding, a feature id while editing, null when the form is closed
 type EditorState = "new" | string | null;
@@ -116,6 +168,9 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
   systemSlug,
   roleSlug,
   maxLevel,
+  columns,
+  abilities,
+  proficiencySources,
   onFeaturesChange,
 }) => {
   const [editing, setEditing] = useState<EditorState>(null);
@@ -199,6 +254,11 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       name: feature.name,
       description: feature.description || "",
       level: feature.level || 1,
+      uses: feature.uses ? featureUsesToFormData(feature.uses) : null,
+      proficiencies: feature.proficiencies.map(proficiencyGrantToFormData),
+      improves: feature.improves ?? "",
+      showInTable: feature.showInTable,
+      choices: feature.choices.map(featureChoiceToFormData),
     });
     setEditing(feature.id);
   };
@@ -216,13 +276,22 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       alert(`Level must be a whole number from 1 to ${maxLevel}`);
       return;
     }
+    const problem = [
+      draft.uses ? validateFeatureUses(draft.uses) : true,
+      validateProficiencyGrants(draft.proficiencies),
+      validateFeatureChoices(draft.choices, draft.level, maxLevel),
+    ].find((check) => check !== true);
+    if (problem) {
+      alert(problem);
+      return;
+    }
 
     setIsSaving(true);
     try {
       if (editing === "new") {
-        await createFeature(systemSlug, roleSlug, draft);
+        await createFeature(systemSlug, roleSlug, draftToInput(draft));
       } else if (editing) {
-        await updateFeature(systemSlug, roleSlug, editing, draft);
+        await updateFeature(systemSlug, roleSlug, editing, draftToInput(draft));
       }
       closeEditor();
       onFeaturesChange();
@@ -247,6 +316,29 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
     }
   };
 
+  // A feature improves an earlier one of this role (a lower level)
+  const improvableFeatures = (level: number) =>
+    sortedFeatures.filter(
+      (feature) => feature.id !== editing && (feature.level ?? 1) < level,
+    );
+  const improvesOptions = [
+    { value: "", label: "Nothing" },
+    ...improvableFeatures(draft.level).map((feature) => ({
+      value: feature.id,
+      label: `Level ${feature.level}: ${feature.name}`,
+    })),
+  ];
+
+  // Changing the level drops an improves link it would break
+  const changeLevel = (level: number) =>
+    setDraft({
+      ...draft,
+      level,
+      improves: improvableFeatures(level).some((feature) => feature.id === draft.improves)
+        ? draft.improves
+        : "",
+    });
+
   const renderEditor = () => (
     <div className="features-section__create-new">
       <h4 className="features-section__create-title">
@@ -269,12 +361,51 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
           max={maxLevel}
           step={1}
           value={draft.level}
-          onChange={(e) =>
-            setDraft({ ...draft, level: parseInt(e.target.value, 10) || 1 })
-          }
+          onChange={(e) => changeLevel(parseInt(e.target.value, 10) || 1)}
           required
         />
       </FormRow>
+
+      <FormRow columns={2}>
+        <Select
+          id="feature-improves"
+          label="Improves"
+          options={improvesOptions}
+          value={draft.improves}
+          onChange={(e) => setDraft({ ...draft, improves: e.target.value })}
+        />
+        <Checkbox
+          id="feature-show-in-table"
+          label="Show in the class table"
+          checked={draft.showInTable}
+          onChange={(e) => setDraft({ ...draft, showInTable: e.target.checked })}
+        />
+      </FormRow>
+
+      <FeatureUsesField
+        id="feature-uses"
+        value={draft.uses}
+        onChange={(uses) => setDraft({ ...draft, uses })}
+        abilities={abilities}
+        columns={columns}
+      />
+
+      <ProficiencyGrantsField
+        id="feature"
+        value={draft.proficiencies}
+        onChange={(proficiencies) => setDraft({ ...draft, proficiencies })}
+        sources={proficiencySources}
+      />
+
+      <FeatureChoicesField
+        id="feature"
+        value={draft.choices}
+        onChange={(choices) => setDraft({ ...draft, choices })}
+        featureLevel={draft.level}
+        maxLevel={maxLevel}
+        abilities={abilities}
+        columns={columns}
+      />
 
       <div className="features-section__editor-wrapper">
         <Label>Description (Optional)</Label>
@@ -370,6 +501,17 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
                               </button>
                             </div>
                           </div>
+                          {feature.uses && (
+                            <p className="features-section__feature-uses text-s">
+                              {formatFeatureUses(feature.uses, columns)}
+                            </p>
+                          )}
+                          {feature.choices.map((choice) => (
+                            <p key={choice.id} className="features-section__feature-uses text-s">
+                              {formatChoiceHeading(choice, columns)}{" "}
+                              {choice.options.map((option) => option.name).join(", ")}
+                            </p>
+                          ))}
                           {feature.description && (
                             <div
                               className="features-section__feature-description"

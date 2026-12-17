@@ -1,0 +1,42 @@
+.feature-choices-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+  width: 100%;
+
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    width: 100%;
+    padding: var(--spacing-4);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__choice-header,
+  &__option-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-4);
+    width: 100%;
+
+    > :first-child {
+      flex: 2;
+    }
+  }
+
+  &__option-inputs > :last-child {
+    flex: 1;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    width: 100%;
+  }
+}

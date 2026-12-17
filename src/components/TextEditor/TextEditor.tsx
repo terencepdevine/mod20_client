@@ -49,7 +49,11 @@ interface TiptapEditorProps {
   placeholder: string;
 }
 
-const TiptapEditor: React.FC<TiptapEditorProps> = ({
+/**
+ * The rich text editor as a controlled field, for forms kept in component
+ * state rather than react-hook-form (TextEditor wraps it for those)
+ */
+export const TiptapEditor: React.FC<TiptapEditorProps> = ({
   content,
   onUpdate,
   placeholder,

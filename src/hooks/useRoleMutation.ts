@@ -41,13 +41,16 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
 
       // RoleInput holds ids; the cached RoleType holds populated objects.
       // Merge scalar fields directly and resolve primary abilities and saving
-      // throws from the system's abilities. Proficiency grants are left for the
-      // refetch.
+      // throws from the system's abilities. Proficiency grants, multiclass
+      // rules and class table columns (new ones get their ids from the API)
+      // are left for the refetch.
       const { primaryAbilities, savingThrows } = variables;
       const optimisticChanges: Partial<RoleType> = omitKeys(variables, [
         "primaryAbilities",
         "savingThrows",
         "proficiencies",
+        "columns",
+        "multiclass",
       ]);
       const systemAbilities = systemData?.gameplay?.abilities ?? [];
       const toAbilities = (ids: string[]) =>

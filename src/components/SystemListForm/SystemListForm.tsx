@@ -15,6 +15,7 @@ import {
 
 import Checkbox from "../Checkbox/Checkbox";
 import Input from "../Input/Input";
+import Select, { SelectOption } from "../Select/Select";
 import { SortableListForm } from "../SortableListForm";
 import { SortableListRow } from "../SortableListRow";
 import TextEditor from "../TextEditor/TextEditor";
@@ -32,6 +33,7 @@ interface SystemListFormValues {
     name: string;
     description: string;
     isDefault: boolean;
+    group: string; // Group item id, or "" for none
   }>;
 }
 
@@ -39,6 +41,8 @@ interface SystemListFormProps {
   kind: SystemListKind;
   systemSlug: string;
   items: SystemListItemType[];
+  // Lists with a groupKind: the groups items can belong to
+  groups: SystemListItemType[];
   isSaving: boolean;
   onSave: (list: SystemListInput) => void;
 }
@@ -49,15 +53,17 @@ const toFormValues = (items: SystemListItemType[]): SystemListFormValues => ({
     name: item.name,
     description: item.description ?? "",
     isDefault: item.isDefault === true,
+    group: item.group ?? "",
   })),
 });
 
 const toInput = ({ items }: SystemListFormValues): SystemListInput => ({
-  items: items.map(({ itemId, name, description, isDefault }) => ({
+  items: items.map(({ itemId, name, description, isDefault, group }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
     ...(isDefault && { isDefault }),
+    ...(group && { group }),
   })),
 });
 
@@ -70,6 +76,7 @@ interface SystemListRowProps {
   validateName: (index: number) => true | string;
   nameError?: FieldError;
   defaultLabel?: string; // Set for lists with a default item
+  groupOptions?: SelectOption[]; // Set for lists with groups
   onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
@@ -83,6 +90,7 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
   validateName,
   nameError,
   defaultLabel,
+  groupOptions,
   onDefaultChange,
   onRemove,
 }) => (
@@ -99,6 +107,14 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
     />
     {nameError && (
       <span className="sortable-list-form__error">{nameError.message}</span>
+    )}
+    {groupOptions && (
+      <Select
+        id={`system-list-group-${rowKey}`}
+        label="Group"
+        options={groupOptions}
+        {...register(`items.${index}.group`)}
+      />
     )}
     <TextEditor
       control={control}
@@ -128,10 +144,17 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
   kind,
   systemSlug,
   items,
+  groups,
   isSaving,
   onSave,
 }) => {
   const meta = SYSTEM_LIST_META[kind];
+  const groupOptions = meta.groupKind
+    ? [
+        { value: "", label: "No group" },
+        ...groups.map((group) => ({ value: group.id, label: group.name })),
+      ]
+    : undefined;
 
   const {
     control,
@@ -180,7 +203,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
       addLabel={`+ Add ${meta.singular}`}
-      onAdd={() => append({ name: "", description: "", isDefault: false })}
+      onAdd={() => append({ name: "", description: "", isDefault: false, group: "" })}
       isSaving={isSaving}
       isDirty={isDirty}
       onSubmit={handleSubmit((values) => onSave(toInput(values)))}
@@ -196,6 +219,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           validateName={validateName}
           nameError={errors.items?.[index]?.name}
           defaultLabel={meta.defaultLabel}
+          groupOptions={groupOptions}
           onDefaultChange={handleDefaultChange}
           onRemove={() => remove(index)}
         />

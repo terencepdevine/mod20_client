@@ -1,10 +1,23 @@
-import { ProficiencyCategory, ProficiencyGrantType } from "@mod20/types";
+import {
+  ExpertiseCategory,
+  ProficiencyCategory,
+  ProficiencyGrantType,
+} from "@mod20/types";
 import { joinNames } from "./joinNames";
 import type { ProficiencyGrantFormData } from "../types/adminTypes";
 
 /**
+ * Categories a grant can give expertise in (the API's rule)
+ */
+export const EXPERTISE_CATEGORIES: readonly ExpertiseCategory[] = ["skill", "tool"];
+
+export const allowsExpertise = (category: ProficiencyCategory): boolean =>
+  (EXPERTISE_CATEGORIES as readonly string[]).includes(category);
+
+/**
  * Form check matching the API's rules: a fixed grant needs an option; a choice
- * needs a whole count of at least 1, below the number of options if any.
+ * needs a whole count of at least 1, below the number of options if any; a
+ * tool group is offered instead of options, not with them.
  * Returns true, or the first problem.
  */
 export const validateProficiencyGrants = (
@@ -22,6 +35,9 @@ export const validateProficiencyGrants = (
       }
       if (grant.options.length && count >= grant.options.length) {
         return `${label}: choose fewer than the selected options, or grant them all`;
+      }
+      if (grant.group && grant.options.length) {
+        return `${label}: choose from a tool group or from options, not both`;
       }
     }
   }
@@ -53,12 +69,28 @@ export const PROFICIENCY_CATEGORIES = Object.keys(
 
 /**
  * One grant as text: "Light Armor, Medium Armor", "Choose 1: Insight,
- * Perception or Survival", or "Choose 1 skill"
+ * Perception or Survival", "Choose 3: any Musical Instruments" or
+ * "Choose 1 skill". Expertise grants: "Expertise: Thieves' Tools",
+ * "Expertise: choose 1 from Insight or Perception", or with no options
+ * "Expertise: choose 2 skills you're proficient in".
  */
 export const formatProficiencyGrant = (grant: ProficiencyGrantType): string => {
   const names = grant.options.map((option) => option.name);
-  if (grant.type === "fixed") return names.join(", ");
-  if (names.length) return `Choose ${grant.count}: ${joinNames(names, "or")}`;
+  if (grant.type === "fixed") {
+    return grant.expertise ? `Expertise: ${names.join(", ")}` : names.join(", ");
+  }
+
+  const { count } = grant;
+  const from = names.length
+    ? joinNames(names, "or")
+    : grant.group && `any ${grant.group.name}`;
   const { one, many } = PROFICIENCY_CATEGORY_META[grant.category];
-  return `Choose ${grant.count} ${grant.count === 1 ? one : many}`;
+  const category = count === 1 ? one : many;
+
+  if (grant.expertise) {
+    return from
+      ? `Expertise: choose ${count} from ${from}`
+      : `Expertise: choose ${count} ${category} you're proficient in`;
+  }
+  return from ? `Choose ${count}: ${from}` : `Choose ${count} ${category}`;
 };

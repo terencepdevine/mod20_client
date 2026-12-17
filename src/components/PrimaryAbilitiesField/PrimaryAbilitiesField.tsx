@@ -21,20 +21,28 @@ interface PrimaryAbilitiesFieldProps {
   control: Control<RoleFormData>;
   // The system's abilities, in order
   abilities: AbilityType[];
+  // Which set of abilities: the primary abilities, or the multiclass
+  // prerequisites that override them
+  name?: "primaryAbilities" | "multiclass.prerequisites";
+  label?: string;
 }
 
 /**
- * Picks a role's 1 to 3 primary abilities and whether they combine with
- * "or" (Strength or Dexterity) or "and" (Dexterity and Wisdom)
+ * Picks a role's 1 to 3 primary abilities (or multiclass prerequisites) and
+ * whether they combine with "or" (Strength or Dexterity) or "and" (Dexterity
+ * and Wisdom)
  */
 export const PrimaryAbilitiesField: React.FC<PrimaryAbilitiesFieldProps> = ({
   control,
   abilities,
+  name = "primaryAbilities",
+  label = "Primary Abilities",
 }) => {
   const [selectedIds = [], mode = "any"] = useWatch({
     control,
-    name: ["primaryAbilities.abilities", "primaryAbilities.mode"],
+    name: [`${name}.abilities`, `${name}.mode`] as const,
   });
+  const idPrefix = name.replace(".", "-");
   // Selected abilities in the order they were picked
   const preview = formatPrimaryAbilities({
     primaryAbilities: {
@@ -48,21 +56,21 @@ export const PrimaryAbilitiesField: React.FC<PrimaryAbilitiesFieldProps> = ({
   return (
     <FormGroup className="primary-abilities-field">
       <Label description={`Pick 1 to ${MAX_PRIMARY_ABILITIES}. A character needs one of them (or) or all of them (and).`}>
-        Primary Abilities
+        {label}
       </Label>
 
       <Controller
         control={control}
-        name="primaryAbilities.abilities"
+        name={`${name}.abilities`}
         rules={{
           validate: (ids) =>
             (ids.length >= 1 && ids.length <= MAX_PRIMARY_ABILITIES) ||
-            `Pick 1 to ${MAX_PRIMARY_ABILITIES} primary abilities`,
+            `Pick 1 to ${MAX_PRIMARY_ABILITIES} abilities`,
         }}
         render={({ field: { value, onChange }, fieldState: { error } }) => (
           <>
             <CheckboxGroup
-              id="primary-ability"
+              id={idPrefix}
               options={abilities.map((ability) => ({ value: ability.id, label: ability.name }))}
               value={value}
               onChange={onChange}
@@ -77,12 +85,12 @@ export const PrimaryAbilitiesField: React.FC<PrimaryAbilitiesFieldProps> = ({
 
       <Controller
         control={control}
-        name="primaryAbilities.mode"
+        name={`${name}.mode`}
         render={({ field: { value, onChange } }) => (
           <div
             className="primary-abilities-field__mode"
             role="radiogroup"
-            aria-label="Combine primary abilities with"
+            aria-label={`Combine ${label.toLowerCase()} with`}
           >
             {MODE_OPTIONS.map((option) => (
               <label
@@ -94,7 +102,7 @@ export const PrimaryAbilitiesField: React.FC<PrimaryAbilitiesFieldProps> = ({
                 <input
                   type="radio"
                   className="primary-abilities-field__mode-input"
-                  name="primary-abilities-mode"
+                  name={`${idPrefix}-mode`}
                   value={option.value}
                   checked={value === option.value}
                   onChange={() => onChange(option.value)}

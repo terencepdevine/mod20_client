@@ -91,6 +91,11 @@
     height: 14px;
   }
 
+  &__feature-uses {
+    margin: 0 0 var(--spacing-3);
+    color: var(--content-secondary);
+  }
+
   &__feature-description {
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);

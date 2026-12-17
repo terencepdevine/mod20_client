@@ -5,7 +5,7 @@ import { SystemListKind } from "@mod20/types";
 import Loading from "../../components/Loading/Loading";
 import { SystemListForm } from "../../components/SystemListForm";
 import { useSaveSystemList, useSystemList } from "../../hooks/useSystemList";
-import { isSystemListKind } from "../../utils/systemListUtils";
+import { isSystemListKind, SYSTEM_LIST_META } from "../../utils/systemListUtils";
 
 /**
  * Admin page for one system-defined list (creature types, sizes, ...)
@@ -39,12 +39,18 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
     systemSlug,
     kind,
   );
+  // Lists with groups (tools) pick each item's group from another list
+  const groupKind = SYSTEM_LIST_META[kind].groupKind;
+  const { data: groups = [], isLoading: groupsLoading } = useSystemList(
+    systemSlug,
+    groupKind,
+  );
   const { mutate: saveList, isPending: isSaving } = useSaveSystemList(
     systemSlug,
     kind,
   );
 
-  if (isPending) {
+  if (isPending || groupsLoading) {
     return <Loading className="content-wrap" />;
   }
 
@@ -61,6 +67,7 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
       kind={kind}
       systemSlug={systemSlug}
       items={items}
+      groups={groups}
       isSaving={isSaving}
       onSave={saveList}
     />

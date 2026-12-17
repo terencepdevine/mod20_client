@@ -7,6 +7,9 @@ interface SystemListMeta {
   // Lists that can mark one item as the default (the API's
   // SYSTEM_LIST_KINDS_WITH_DEFAULT) describe what the default means
   defaultLabel?: string;
+  // Lists whose items can belong to a group (the API's
+  // SYSTEM_LIST_GROUP_KINDS): the list the groups come from
+  groupKind?: SystemListKind;
 }
 
 /**
@@ -57,10 +60,17 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     singular: "armor proficiency",
     description: "Kinds of armor characters can be trained to wear.",
   },
+  "tool-groups": {
+    label: "Tool Groups",
+    singular: "tool group",
+    description:
+      "Kinds of tools, such as Musical Instruments. Proficiency choices can offer any tool of a group.",
+  },
   "tool-proficiencies": {
     label: "Tool Proficiencies",
     singular: "tool proficiency",
     description: "Tools, kits and instruments characters can be proficient with.",
+    groupKind: "tool-groups",
   },
 };
 

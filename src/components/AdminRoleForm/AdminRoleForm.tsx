@@ -1,6 +1,5 @@
 import React from "react";
-import { Controller, useForm, SubmitHandler } from "react-hook-form";
-import { ProficiencyCategory, ProficiencyOptionType } from "@mod20/types";
+import { Controller, useForm, useWatch, SubmitHandler } from "react-hook-form";
 
 import {
   RoleFormData,
@@ -11,7 +10,7 @@ import { HIT_DIE_OPTIONS } from "../../utils/roleUtils";
 import { PrimaryAbilitiesField } from "../PrimaryAbilitiesField";
 import { CheckboxGroup } from "../CheckboxGroup";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useProficiencySources } from "../../hooks/useProficiencySources";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 
 import { Button } from "@mds/ui";
@@ -24,12 +23,15 @@ import FormRow from "../FormRow/FormRow";
 import IconD20 from "../IconD20/IconD20";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
+import Checkbox from "../Checkbox/Checkbox";
 import { MediaLibraryImageField } from "../MediaLibrary";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 import { FeaturesSection } from "../FeaturesSection";
+import { ClassTableEditor } from "../ClassTableEditor";
+import { validateRoleColumns } from "../../utils/roleColumns";
 import { getRoleLabel } from "../../utils/systemLabels";
 import "./AdminRoleForm.scss";
 
@@ -52,19 +54,13 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     control,
     watch,
     setValue,
+    getValues,
   } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role) });
 
-  // What proficiency grants can offer: the system's skills and its weapon,
-  // armor and tool lists
-  const { data: weaponProficiencies = [] } = useSystemList(system.slug, "weapon-proficiencies");
-  const { data: armorProficiencies = [] } = useSystemList(system.slug, "armor-proficiencies");
-  const { data: toolProficiencies = [] } = useSystemList(system.slug, "tool-proficiencies");
-  const proficiencyOptions: Record<ProficiencyCategory, ProficiencyOptionType[]> = {
-    skill: system.gameplay.skills ?? [],
-    weapon: weaponProficiencies,
-    armor: armorProficiencies,
-    tool: toolProficiencies,
-  };
+  // What proficiency grants can offer: the system's skills, lists and tool groups
+  const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
+  const { multiclassing } = system.gameplay;
+  const sameAsPrimary = useWatch({ control, name: "multiclass.sameAsPrimary" });
   const abilityOptions = (system.gameplay.abilities ?? []).map((ability) => ({
     value: ability.id,
     label: ability.name,
@@ -185,12 +181,86 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                   id="role"
                   value={field.value}
                   onChange={field.onChange}
-                  optionsByCategory={proficiencyOptions}
+                  sources={proficiencySources}
                 />
                 {error && <span className="admin-role-form__error">{error.message}</span>}
               </FormGroup>
             )}
           />
+
+          {/* Class table columns (Rages, Sneak Attack), saved with the role */}
+          <Controller
+            control={control}
+            name="columns"
+            rules={{ validate: (columns) => validateRoleColumns(columns, system.gameplay.maxLevel) }}
+            render={({ field, fieldState: { error } }) => (
+              <FormGroup>
+                <ClassTableEditor
+                  value={field.value}
+                  onChange={field.onChange}
+                  maxLevel={system.gameplay.maxLevel}
+                  proficiencyBonus={system.gameplay.proficiencyBonus}
+                  features={role?.features ?? []}
+                  error={error?.message}
+                />
+              </FormGroup>
+            )}
+          />
+
+          {/* Multiclassing: what taking this role after another needs and gives */}
+          {multiclassing.enabled && (
+            <FormGroup>
+              <Label
+                description={`Taking this ${roleLower} after another needs a score of at least ${multiclassing.minimumScore} in these abilities.`}
+              >
+                Multiclassing
+              </Label>
+              <Controller
+                control={control}
+                name="multiclass.sameAsPrimary"
+                render={({ field }) => (
+                  <Checkbox
+                    id="multiclass-same-as-primary"
+                    label="Prerequisites are the primary abilities"
+                    checked={field.value}
+                    onChange={(event) => {
+                      // Overriding starts from the primary abilities
+                      if (!event.target.checked && !getValues("multiclass.prerequisites.abilities").length) {
+                        setValue("multiclass.prerequisites", getValues("primaryAbilities"));
+                      }
+                      field.onChange(event.target.checked);
+                    }}
+                  />
+                )}
+              />
+              {!sameAsPrimary && (
+                <PrimaryAbilitiesField
+                  control={control}
+                  abilities={system?.gameplay?.abilities ?? []}
+                  name="multiclass.prerequisites"
+                  label="Multiclass Prerequisites"
+                />
+              )}
+              <Controller
+                control={control}
+                name="multiclass.proficiencies"
+                rules={{ validate: validateProficiencyGrants }}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <ProficiencyGrantsField
+                      id="role-multiclass"
+                      label="Multiclass Proficiencies"
+                      description={`Proficiencies gained when this ${roleLower} isn't a character's first.`}
+                      value={field.value}
+                      onChange={field.onChange}
+                      sources={proficiencySources}
+                    />
+                    {error && <span className="admin-role-form__error">{error.message}</span>}
+                  </>
+                )}
+              />
+            </FormGroup>
+          )}
 
           {/* Features Section */}
           {role && systemSlug && sectionSlug && (
@@ -199,6 +269,9 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               systemSlug={systemSlug}
               roleSlug={sectionSlug}
               maxLevel={system.gameplay.maxLevel}
+              columns={role.columns}
+              abilities={system.gameplay.abilities ?? []}
+              proficiencySources={proficiencySources}
               onFeaturesChange={() => {
                 if (onRefetch) {
                   onRefetch();
