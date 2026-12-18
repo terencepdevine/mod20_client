@@ -1,31 +1,49 @@
-// Role-specific styles
+// Role-specific styles (interim layout; redesigned from Figma later)
 // Character sheets list styling moved to CharacterSheetsList component
+// Feature styles live in the FeatureEntry component
 
 .role {
-  // "Uses: Rages column. Regain 1 on a Short Rest, all on a Long Rest."
-  &__feature-uses {
-    margin: 0 0 var(--spacing-3);
-    color: var(--content-secondary);
-  }
+  // "Level 3: Subrole feature", where a subrole gains a feature
+  &__subrole-feature {
+    margin-top: var(--spacing-7);
 
-  // "Choose 2 Metamagic options:" and its options
-  &__feature-choice {
-    margin-top: var(--spacing-5);
+    h3 {
+      margin: 0 0 var(--spacing-2);
+    }
 
     p {
-      margin: 0 0 var(--spacing-3);
+      margin: 0;
+      color: var(--content-secondary);
     }
   }
 
-  &__choice-options {
+  // The role's subroles, each linking to its page
+  &__subroles {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
     margin: 0;
-    padding-left: var(--spacing-6);
+    padding: 0;
+    list-style: none;
   }
 
-  &__choice-option-details {
+  &__subrole {
+    padding: var(--spacing-5);
+    background-color: var(--surface-l2);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__subrole-link {
+    color: var(--content-link);
+
+    &:hover {
+      color: var(--content-link-hover);
+    }
+  }
+
+  &__subrole-intro {
+    margin: var(--spacing-2) 0 0;
     color: var(--content-secondary);
   }
 }

@@ -30,6 +30,8 @@ import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
 import "./AdminSystemForm.scss";
 import { MULTICLASS_SCORE_MAX, MULTICLASS_SCORE_MIN } from "../../utils/multiclassing";
+import { ABBREVIATION_MAX_LENGTH, UNIT_NAME_MAX_LENGTH } from "../../utils/currency";
+import { CurrenciesField } from "../CurrenciesField";
 import {
   fitProficiencyBonus,
   isMaxLevel,
@@ -41,8 +43,8 @@ import {
 const LABEL_FIELDS = [
   { entity: "race", singular: "Race", plural: "Races" },
   { entity: "role", singular: "Role", plural: "Roles" },
-  // Subroles don't exist yet; the label is stored for when they do
   { entity: "subrole", singular: "Subrole", plural: "Subroles" },
+  { entity: "equipment", singular: "Equipment", plural: "Equipment" },
 ] as const;
 
 export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
@@ -305,6 +307,54 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                     {errors.gameplay.multiclassing.minimumScore.message}
                   </span>
                 )}
+              </FormGroup>
+
+              <CurrenciesField
+                control={control}
+                register={register}
+                setValue={setValue}
+                getValues={getValues}
+                errors={errors}
+              />
+
+              <FormGroup>
+                <Label description="Distances (speeds, ranges, class table distances) and weights (equipment).">
+                  Units
+                </Label>
+                <FormRow columns={2}>
+                  {(["distance", "weight"] as const).map((kind) => (
+                    <React.Fragment key={kind}>
+                      <Input
+                        type="text"
+                        label={kind === "distance" ? "Distance Unit" : "Weight Unit"}
+                        placeholder={kind === "distance" ? "foot" : "pound"}
+                        maxLength={UNIT_NAME_MAX_LENGTH}
+                        {...register(`gameplay.units.${kind}.name`, {
+                          validate: (name) => name.trim().length > 0 || "A unit needs a name",
+                        })}
+                      />
+                      <Input
+                        type="text"
+                        label="Abbreviation"
+                        placeholder={kind === "distance" ? "ft" : "lb"}
+                        maxLength={ABBREVIATION_MAX_LENGTH}
+                        {...register(`gameplay.units.${kind}.abbreviation`, {
+                          validate: (abbreviation) =>
+                            abbreviation.trim().length > 0 || "A unit needs an abbreviation",
+                        })}
+                      />
+                    </React.Fragment>
+                  ))}
+                </FormRow>
+                {(["distance", "weight"] as const).map((kind) => {
+                  const error = errors.gameplay?.units?.[kind];
+                  const message = error?.name?.message ?? error?.abbreviation?.message;
+                  return message ? (
+                    <span key={kind} className="admin-system-form__error">
+                      {message}
+                    </span>
+                  ) : null;
+                })}
               </FormGroup>
             </>
           )}

@@ -32,7 +32,23 @@ const SidebarNavigation: React.FC = () => {
     return <div>Error: Navigation data is missing.</div>;
   }
 
-  const { navigation, systemSlug } = data;
+  const { systemSlug } = data;
+
+  // A role's children are its subroles, whose pages live under the role
+  const navigation = data.navigation.map((item) =>
+    item.slug === "roles"
+      ? {
+          ...item,
+          children: item.children.map((role) => ({
+            ...role,
+            children: role.children?.map((subrole) => ({
+              ...subrole,
+              path: `${role.slug}/subroles/${subrole.slug}`,
+            })),
+          })),
+        }
+      : item,
+  );
 
   return (
     <SystemNavigation

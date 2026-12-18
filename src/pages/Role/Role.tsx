@@ -1,4 +1,4 @@
-import { useParams, useNavigation } from "react-router-dom";
+import { Link, useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { RoleType } from "@mod20/types";
 import { useRole, useSystem } from "../../hooks/useProvider";
@@ -9,15 +9,12 @@ import Hero from "../../components/Hero/Hero";
 import EntitySidebar from "../../components/EntitySidebar";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { Heading } from "../../components/Heading";
-import { getRoleLabel } from "../../utils/systemLabels";
+import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
+import { FeatureEntry } from "../../components/FeatureEntry";
+import { hasText, htmlExcerpt } from "../../utils/htmlUtils";
 import { RoleCoreTraits } from "../../components/RoleCoreTraits";
 import { formatMulticlassRule } from "../../utils/multiclassing";
 import { withArticle } from "../../utils/roleUtils";
-import {
-  formatChoiceHeading,
-  formatChoiceOptionDetails,
-  formatFeatureUses,
-} from "../../utils/featureUtils";
 import Loading from "../../components/Loading/Loading";
 import "./Role.scss";
 
@@ -49,7 +46,7 @@ const RoleContent: React.FC = () => {
     useEntityImages(systemData);
 
   // Show loading during navigation
-  if (navigation.state === "loading" || !data) {
+  if (navigation.state === "loading" || !data || !systemData) {
     return (
       <div className="content-wrap">
         <div className="content">
@@ -88,11 +85,24 @@ const RoleContent: React.FC = () => {
   // Hidden when the system has multiclassing off
   const multiclassing = systemData?.gameplay?.multiclassing;
 
+  const subroleLabel = getSubroleLabel(systemData);
+  const subroleLower = getSubroleLabel(systemData, { lowercase: true });
+  const subrolesLabel = getSubroleLabel(systemData, { plural: true });
+  const subroles = role.subroles ?? [];
+
+  // The role's features, with a line at each level a subrole gains one
+  // ("Level 3: Subrole feature"), after the role's own features at that level
+  const featureRows = [
+    ...features.map((feature) => ({ level: feature.level ?? 0, feature })),
+    ...(role.subroleFeatureLevels ?? []).map((level) => ({ level, feature: null })),
+  ].sort((a, b) => a.level - b.level || (a.feature ? 0 : 1) - (b.feature ? 0 : 1));
+
   const navItems = [
     { id: "core-traits", label: `Core ${roleLabel} Traits` },
     ...(multiclassing?.enabled ? [{ id: "becoming", label: `Becoming ${withArticle(role.name)}` }] : []),
     { id: "hit-points", label: "Hit Points" },
-    ...(features.length > 0 ? [{ id: "features", label: "Features" }] : []),
+    ...(featureRows.length > 0 ? [{ id: "features", label: "Features" }] : []),
+    ...(subroles.length > 0 ? [{ id: "subroles", label: `${role.name} ${subrolesLabel}` }] : []),
   ];
 
   return (
@@ -133,6 +143,8 @@ const RoleContent: React.FC = () => {
               id="core-traits"
               title={`Core ${role.name} Traits`}
               role={role}
+              systemSlug={systemData.slug}
+              gameplay={systemData.gameplay}
             />
 
             {multiclassing?.enabled && (
@@ -167,55 +179,60 @@ const RoleContent: React.FC = () => {
               {hitPointAbilityName} modifier
             </p>
 
-            {features.length > 0 && (
+            {featureRows.length > 0 && (
               <Heading size="large" id="features">
                 Features
               </Heading>
             )}
-            {features.map((feature) => (
-              <section key={feature.id}>
-                <Heading size="medium" id={`feature-${feature.id}`}>
-                  Level {feature.level}: {feature.name}
-                </Heading>
-                {feature.uses && (
-                  <p className="role__feature-uses text-s">
-                    {formatFeatureUses(feature.uses, role.columns)}
+            {featureRows.map(({ level, feature }) =>
+              feature ? (
+                <FeatureEntry
+                  key={feature.id}
+                  feature={feature}
+                  columns={role.columns}
+                  systemSlug={systemData.slug}
+                />
+              ) : (
+                <section key={`subrole-${level}`} className="role__subrole-feature">
+                  <h3 className="heading-xs">
+                    Level {level}: {subroleLabel} feature
+                  </h3>
+                  <p className="text-s">
+                    A feature of your {subroleLower}. See{" "}
+                    <a href="#subroles">{role.name} {subrolesLabel}</a>.
                   </p>
-                )}
-                {feature.description && (
-                  <div
-                    dangerouslySetInnerHTML={{ __html: feature.description }}
-                  />
-                )}
-                {feature.choices.map((choice) => (
-                  <div key={choice.id} className="role__feature-choice">
-                    <p className="text-m--bold">
-                      {formatChoiceHeading(choice, role.columns)}
-                    </p>
-                    <ul className="role__choice-options">
-                      {choice.options.map((option) => {
-                        const details = formatChoiceOptionDetails(option);
-                        return (
-                          <li key={option.id} className="role__choice-option">
-                            <strong>{option.name}</strong>
-                            {details.length > 0 && (
-                              <span className="role__choice-option-details text-s">
-                                {" "}({details.join(". ")})
-                              </span>
-                            )}
-                            {option.description && (
-                              <div
-                                dangerouslySetInnerHTML={{ __html: option.description }}
-                              />
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-            ))}
+                </section>
+              ),
+            )}
+
+            {subroles.length > 0 && (
+              <>
+                <Heading size="large" id="subroles">
+                  {role.name} {subrolesLabel}
+                </Heading>
+                <p>
+                  At level {role.subroleLevel} you choose {withArticle(subroleLower)}.
+                </p>
+                <ul className="role__subroles">
+                  {subroles.map((subrole) => (
+                    <li key={subrole.id} className="role__subrole">
+                      <Link
+                        className="role__subrole-link heading-xs"
+                        to={`/systems/${systemData?.slug}/roles/${role.slug}/subroles/${subrole.slug}`}
+                      >
+                        {subrole.name}
+                      </Link>
+                      {hasText(subrole.introduction) && (
+                        // Plain text: cutting HTML could break its tags
+                        <p className="role__subrole-intro text-s">
+                          {htmlExcerpt(subrole.introduction, 150)}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </div>
         <EntitySidebar

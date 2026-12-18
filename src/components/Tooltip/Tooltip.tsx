@@ -159,11 +159,14 @@ const Tooltip: React.FC<TooltipProps> = ({
 
   // Event handlers based on trigger type
   const getTriggerProps = () => {
-    const props: any = {};
+    const props: React.HTMLAttributes<HTMLDivElement> = {};
 
     if (trigger === "hover") {
       props.onMouseEnter = showTooltip;
       props.onMouseLeave = hideTooltip;
+      // Keyboard users get it on focus of the trigger (or a control inside)
+      props.onFocus = showTooltip;
+      props.onBlur = hideTooltip;
     } else if (trigger === "click") {
       props.onClick = toggleTooltip;
     } else if (trigger === "focus") {

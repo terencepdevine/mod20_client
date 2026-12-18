@@ -2,10 +2,16 @@ import {
   FeatureChoiceOption,
   FeatureChoiceType,
   FeatureUsesType,
+  FeatureWeaponMasteryType,
   RoleColumn,
   TraitRecharge,
 } from "@mod20/types";
-import type { FeatureChoiceFormData, FeatureUsesFormData } from "../types/adminTypes";
+import type {
+  FeatureChoiceFormData,
+  FeatureUsesFormData,
+  FeatureWeaponMasteryFormData,
+} from "../types/adminTypes";
+import { joinNames } from "./joinNames";
 import { formatScalingAmount, validateScalingAmount } from "./scalingAmount";
 
 export const RECHARGE_LABELS: Record<TraitRecharge, string> = {
@@ -106,4 +112,45 @@ export const validateFeatureChoices = (
     }
   }
   return true;
+};
+
+/**
+ * The weapons Weapon Mastery covers: "Simple or Martial weapons",
+ * "Simple or Martial melee weapons"
+ */
+export const formatWeaponMasteryWeapons = (weaponMastery: FeatureWeaponMasteryType): string =>
+  `${joinNames(
+    weaponMastery.categories.map((category) => category.name),
+    "or",
+  )} ${weaponMastery.kind ? `${weaponMastery.kind} ` : ""}weapons`;
+
+/**
+ * How many kinds of weapons: "2 kinds", or for a scaling count "a number of
+ * kinds (Weapon Mastery column)" split around the weapons, as the sentence
+ * needs them
+ */
+export const formatWeaponMasteryCount = (
+  weaponMastery: FeatureWeaponMasteryType,
+  columns: Pick<RoleColumn, "id" | "name">[],
+): { before: string; after: string } =>
+  weaponMastery.count.type === "fixed"
+    ? {
+        before: `${weaponMastery.count.value} ${weaponMastery.count.value === 1 ? "kind" : "kinds"} of`,
+        after: "",
+      }
+    : {
+        before: "a number of kinds of",
+        after: ` (number: ${formatScalingAmount(weaponMastery.count, columns)})`,
+      };
+
+/**
+ * Form check matching the API's rules for Weapon Mastery. Returns true, or
+ * the first problem.
+ */
+export const validateFeatureWeaponMastery = (
+  weaponMastery: FeatureWeaponMasteryFormData,
+): true | string => {
+  const count = validateScalingAmount(weaponMastery.count, "Weapon Mastery count");
+  if (count !== true) return count;
+  return weaponMastery.categories.length > 0 || "Weapon Mastery needs at least one weapon category";
 };

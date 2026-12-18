@@ -1,0 +1,1 @@
+export { FeatureEntry } from './FeatureEntry';

@@ -1,0 +1,28 @@
+.rules-term {
+  padding: 0;
+  border: none;
+  border-bottom: var(--border-width-xs) dotted var(--content-secondary);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+
+  &--link {
+    border-bottom: none;
+    color: var(--content-link);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--content-link-hover);
+    }
+  }
+
+  &__rules {
+    max-width: 320px;
+    text-align: left;
+
+    p {
+      margin: 0;
+    }
+  }
+}

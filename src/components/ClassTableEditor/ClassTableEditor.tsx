@@ -5,7 +5,8 @@ import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
-import { newDraftKey, RoleColumnFormData } from "../../types/adminTypes";
+import type { RoleColumnFormData } from "../../types/adminTypes";
+import { newDraftKey } from "../../utils/draftKey";
 import {
   cellProblem,
   columnNameProblem,
@@ -22,6 +23,7 @@ interface ClassTableEditorProps {
   onChange: (columns: RoleColumnFormData[]) => void;
   maxLevel: number; // One row per level
   proficiencyBonus: number[]; // The system's, by level (index = level - 1)
+  distanceUnit: string; // The system's distance abbreviation, for distance cells ("ft")
   features: FeatureType[]; // The role's features (names shown by level)
   error?: string; // The form's validation message
 }
@@ -36,6 +38,7 @@ interface ColumnCellProps {
   level: number;
   value: string;
   format: RoleColumnFormat;
+  distanceUnit: string;
   columnName: string;
   onCellChange: (column: number, level: number, value: string) => void;
   onCellFocus: (cell: Cell) => void;
@@ -43,8 +46,8 @@ interface ColumnCellProps {
 
 // One editable cell. Memoised: typing re-renders only the changed cell.
 const ColumnCell = memo<ColumnCellProps>(
-  ({ column, level, value, format, columnName, onCellChange, onCellFocus }) => {
-    const problem = cellProblem(format, value);
+  ({ column, level, value, format, distanceUnit, columnName, onCellChange, onCellFocus }) => {
+    const problem = cellProblem(format, value, distanceUnit);
     return (
       <td className="class-table-editor__cell">
         <input
@@ -81,6 +84,7 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
   onChange,
   maxLevel,
   proficiencyBonus,
+  distanceUnit,
   features,
   error,
 }) => {
@@ -277,7 +281,7 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
                     <select
                       className="class-table-editor__select"
                       aria-label={`${column.name || `Column ${index + 1}`} format`}
-                      title={`Cells hold ${ROLE_COLUMN_FORMATS[column.format].hint}`}
+                      title={`Cells hold ${ROLE_COLUMN_FORMATS[column.format].hint(distanceUnit)}`}
                       value={column.format}
                       onChange={(event) =>
                         updateColumn(index, { format: event.target.value as RoleColumnFormat })
@@ -341,6 +345,7 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
                     level={level}
                     value={column.values[level] ?? ""}
                     format={column.format}
+                    distanceUnit={distanceUnit}
                     columnName={column.name}
                     onCellChange={handleCellChange}
                     onCellFocus={setActiveCell}

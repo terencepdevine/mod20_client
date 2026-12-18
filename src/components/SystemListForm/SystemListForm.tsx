@@ -11,6 +11,7 @@ import {
   SystemListInput,
   SystemListItemType,
   SystemListKind,
+  SystemListLinkField,
 } from "@mod20/types";
 
 import Checkbox from "../Checkbox/Checkbox";
@@ -33,7 +34,7 @@ interface SystemListFormValues {
     name: string;
     description: string;
     isDefault: boolean;
-    group: string; // Group item id, or "" for none
+    link: string; // The linked item's id (the list's link field), or "" for none
   }>;
 }
 
@@ -41,29 +42,36 @@ interface SystemListFormProps {
   kind: SystemListKind;
   systemSlug: string;
   items: SystemListItemType[];
-  // Lists with a groupKind: the groups items can belong to
-  groups: SystemListItemType[];
+  // Lists with a link: the items of the linked list (a tool's groups)
+  linkItems: SystemListItemType[];
   isSaving: boolean;
   onSave: (list: SystemListInput) => void;
 }
 
-const toFormValues = (items: SystemListItemType[]): SystemListFormValues => ({
+// linkField: the list's link field (SYSTEM_LIST_META), if it has one
+const toFormValues = (
+  items: SystemListItemType[],
+  linkField?: SystemListLinkField,
+): SystemListFormValues => ({
   items: items.map((item) => ({
     itemId: item.id,
     name: item.name,
     description: item.description ?? "",
     isDefault: item.isDefault === true,
-    group: item.group ?? "",
+    link: (linkField && item[linkField]) ?? "",
   })),
 });
 
-const toInput = ({ items }: SystemListFormValues): SystemListInput => ({
-  items: items.map(({ itemId, name, description, isDefault, group }) => ({
+const toInput = (
+  { items }: SystemListFormValues,
+  linkField?: SystemListLinkField,
+): SystemListInput => ({
+  items: items.map(({ itemId, name, description, isDefault, link }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
     ...(isDefault && { isDefault }),
-    ...(group && { group }),
+    ...(linkField && link && { [linkField]: link }),
   })),
 });
 
@@ -76,7 +84,8 @@ interface SystemListRowProps {
   validateName: (index: number) => true | string;
   nameError?: FieldError;
   defaultLabel?: string; // Set for lists with a default item
-  groupOptions?: SelectOption[]; // Set for lists with groups
+  // Set for lists with a link: its select's label and options
+  link?: { label: string; options: SelectOption[] };
   onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
@@ -90,7 +99,7 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
   validateName,
   nameError,
   defaultLabel,
-  groupOptions,
+  link,
   onDefaultChange,
   onRemove,
 }) => (
@@ -108,12 +117,12 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
     {nameError && (
       <span className="sortable-list-form__error">{nameError.message}</span>
     )}
-    {groupOptions && (
+    {link && (
       <Select
-        id={`system-list-group-${rowKey}`}
-        label="Group"
-        options={groupOptions}
-        {...register(`items.${index}.group`)}
+        id={`system-list-link-${rowKey}`}
+        label={link.label}
+        options={link.options}
+        {...register(`items.${index}.link`)}
       />
     )}
     <TextEditor
@@ -144,17 +153,19 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
   kind,
   systemSlug,
   items,
-  groups,
+  linkItems,
   isSaving,
   onSave,
 }) => {
   const meta = SYSTEM_LIST_META[kind];
-  const groupOptions = meta.groupKind
-    ? [
-        { value: "", label: "No group" },
-        ...groups.map((group) => ({ value: group.id, label: group.name })),
-      ]
-    : undefined;
+  const linkField = meta.link?.field;
+  const link = meta.link && {
+    label: meta.link.label,
+    options: [
+      { value: "", label: meta.link.noneLabel },
+      ...linkItems.map((item) => ({ value: item.id, label: item.name })),
+    ],
+  };
 
   const {
     control,
@@ -164,7 +175,9 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
     getValues,
     setValue,
     formState: { errors, isDirty },
-  } = useForm<SystemListFormValues>({ defaultValues: toFormValues(items) });
+  } = useForm<SystemListFormValues>({
+    defaultValues: toFormValues(items, linkField),
+  });
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -173,8 +186,8 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
 
   // Reload when the saved list changes (after a save, or switching list kind)
   useEffect(() => {
-    reset(toFormValues(items));
-  }, [items, reset]);
+    reset(toFormValues(items, linkField));
+  }, [items, linkField, reset]);
 
   // A list has at most one default item
   const handleDefaultChange = (index: number, isDefault: boolean) =>
@@ -203,10 +216,10 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
       addLabel={`+ Add ${meta.singular}`}
-      onAdd={() => append({ name: "", description: "", isDefault: false, group: "" })}
+      onAdd={() => append({ name: "", description: "", isDefault: false, link: "" })}
       isSaving={isSaving}
       isDirty={isDirty}
-      onSubmit={handleSubmit((values) => onSave(toInput(values)))}
+      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField)))}
     >
       {fields.map((field, index) => (
         <SystemListRow
@@ -219,7 +232,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           validateName={validateName}
           nameError={errors.items?.[index]?.name}
           defaultLabel={meta.defaultLabel}
-          groupOptions={groupOptions}
+          link={link}
           onDefaultChange={handleDefaultChange}
           onRemove={() => remove(index)}
         />

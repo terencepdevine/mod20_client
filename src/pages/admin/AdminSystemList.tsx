@@ -39,18 +39,19 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
     systemSlug,
     kind,
   );
-  // Lists with groups (tools) pick each item's group from another list
-  const groupKind = SYSTEM_LIST_META[kind].groupKind;
-  const { data: groups = [], isLoading: groupsLoading } = useSystemList(
+  // Lists with a link (a tool's group, a weapon's category) pick each item's
+  // linked item from another list
+  const linkKind = SYSTEM_LIST_META[kind].link?.kind;
+  const { data: linkItems = [], isLoading: linkItemsLoading } = useSystemList(
     systemSlug,
-    groupKind,
+    linkKind,
   );
   const { mutate: saveList, isPending: isSaving } = useSaveSystemList(
     systemSlug,
     kind,
   );
 
-  if (isPending || groupsLoading) {
+  if (isPending || linkItemsLoading) {
     return <Loading className="content-wrap" />;
   }
 
@@ -67,7 +68,7 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
       kind={kind}
       systemSlug={systemSlug}
       items={items}
-      groups={groups}
+      linkItems={linkItems}
       isSaving={isSaving}
       onSave={saveList}
     />

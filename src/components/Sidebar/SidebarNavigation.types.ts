@@ -10,11 +10,15 @@
 // =============================================================================
 
 /**
- * Third-level navigation item (e.g., variant races like "Mountain Dwarf")
+ * Third-level navigation item (e.g., variant races like "Mountain Dwarf", or
+ * subroles like "Champion")
  */
 export interface NavigationGrandchild {
   name: string;
   slug: string;
+  // The URL path below its section when it isn't just the slug: subroles
+  // live under their role ("fighter/subroles/champion")
+  path?: string;
 }
 
 /**

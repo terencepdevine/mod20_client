@@ -12,19 +12,26 @@ import AdminTrackNew from "../pages/admin/AdminTrackNew";
 import AdminRoles from "../pages/admin/AdminRoles";
 import AdminRole from "../pages/admin/AdminRole";
 import AdminRoleNew from "../pages/admin/AdminRoleNew";
+import AdminSubrole from "../pages/admin/AdminSubrole";
+import AdminSubroleNew from "../pages/admin/AdminSubroleNew";
 import AdminRaces from "../pages/admin/AdminRaces";
 import AdminRace from "../pages/admin/AdminRace";
 import AdminRaceNew from "../pages/admin/AdminRaceNew";
 import AdminTraits from "../pages/admin/AdminTraits";
 import AdminTrait from "../pages/admin/AdminTrait";
 import AdminTraitNew from "../pages/admin/AdminTraitNew";
+import AdminEquipmentList from "../pages/admin/AdminEquipmentList";
+import AdminEquipment from "../pages/admin/AdminEquipment";
+import AdminEquipmentNew from "../pages/admin/AdminEquipmentNew";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminUserNew from "../pages/admin/AdminUserNew";
 import AdminLogin from "../pages/admin/AdminLogin";
 import { systemLoader } from "../loaders/systemLoader";
 import { roleLoader } from "../loaders/roleLoader";
+import { subroleLoader } from "../loaders/subroleLoader";
 import { raceLoader } from "../loaders/raceLoader";
 import { traitLoader } from "../loaders/traitLoader";
+import { equipmentListLoader, equipmentLoader } from "../loaders/equipmentLoader";
 import AdminLayout from "../components/AdminLayout/AdminLayout";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
@@ -100,6 +107,16 @@ const adminRoutes: RouteObject[] = [
         loader: roleLoader,
       },
       {
+        path: "systems/:systemSlug/roles/:sectionSlug/subroles/new",
+        element: <AdminSubroleNew />,
+        loader: roleLoader,
+      },
+      {
+        path: "systems/:systemSlug/roles/:sectionSlug/subroles/:subroleSlug",
+        element: <AdminSubrole />,
+        loader: subroleLoader,
+      },
+      {
         path: "systems/:systemSlug/races",
         element: <AdminRaces />,
         loader: systemLoader,
@@ -128,6 +145,21 @@ const adminRoutes: RouteObject[] = [
         path: "systems/:systemSlug/traits/:sectionSlug",
         element: <AdminTrait />,
         loader: traitLoader,
+      },
+      {
+        path: "systems/:systemSlug/equipment",
+        element: <AdminEquipmentList />,
+        loader: equipmentListLoader,
+      },
+      {
+        path: "systems/:systemSlug/equipment/new",
+        element: <AdminEquipmentNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/equipment/:equipmentSlug",
+        element: <AdminEquipment />,
+        loader: equipmentLoader,
       },
       {
         path: "users",
