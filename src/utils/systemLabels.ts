@@ -31,6 +31,7 @@ const getEntityLabel = (
 const RACE_DEFAULTS = { singular: "Race", plural: "Races" };
 const ROLE_DEFAULTS = { singular: "Role", plural: "Roles" };
 const SUBROLE_DEFAULTS = { singular: "Subrole", plural: "Subroles" };
+const EQUIPMENT_DEFAULTS = { singular: "Equipment", plural: "Equipment" };
 
 /**
  * What a system calls races, for display only (code, routes and data keep
@@ -52,9 +53,17 @@ export const getRoleLabel = (
 
 /**
  * What a system calls subroles (e.g. "Subclass"), with the default "Subrole".
- * Subroles don't exist yet; the label is stored and editable for now.
  */
 export const getSubroleLabel = (
   system: Pick<SystemType, "labels"> | null | undefined,
   options: LabelOptions = {},
 ): string => getEntityLabel(system?.labels?.subrole, SUBROLE_DEFAULTS, options);
+
+/**
+ * What a system calls equipment (e.g. "Gear" in a sci-fi system), with the
+ * default "Equipment" for both forms.
+ */
+export const getEquipmentLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.equipment, EQUIPMENT_DEFAULTS, options);

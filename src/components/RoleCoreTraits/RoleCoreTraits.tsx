@@ -1,9 +1,10 @@
 import React from "react";
-import { ProficiencyCategory, RoleType } from "@mod20/types";
+import { ProficiencyCategory, RoleType, SystemGameplay } from "@mod20/types";
 
 import { joinNames } from "../../utils/joinNames";
 import { formatProficiencyGrant } from "../../utils/proficiencyUtils";
 import { formatPrimaryAbilities } from "../../utils/roleUtils";
+import { StartingEquipmentText } from "./StartingEquipmentText";
 import "./RoleCoreTraits.scss";
 
 // Proficiency rows, in the order 5e lists them
@@ -18,14 +19,17 @@ interface RoleCoreTraitsProps {
   id: string; // Page anchor
   title: string; // e.g. "Core Fighter Traits"
   role: RoleType;
+  systemSlug: string; // For item links
+  gameplay: Pick<SystemGameplay, "currencies" | "displayCurrency">; // For money
 }
 
 /**
  * A role's core traits as a table: primary ability, hit point die, saving
- * throws and proficiency grants by category. Empty rows are left out.
+ * throws, proficiency grants by category and starting equipment. Empty rows
+ * are left out.
  */
-export const RoleCoreTraits: React.FC<RoleCoreTraitsProps> = ({ id, title, role }) => {
-  const rows: Array<{ label: string; value: string }> = [
+export const RoleCoreTraits: React.FC<RoleCoreTraitsProps> = ({ id, title, role, systemSlug, gameplay }) => {
+  const rows: Array<{ label: string; value: React.ReactNode }> = [
     { label: "Primary Ability", value: formatPrimaryAbilities(role) },
     { label: "Hit Point Die", value: `D${role.hitDie} per ${role.name} level` },
     {
@@ -39,6 +43,16 @@ export const RoleCoreTraits: React.FC<RoleCoreTraitsProps> = ({ id, title, role 
         .map(formatProficiencyGrant)
         .join("; "),
     })),
+    {
+      label: "Starting Equipment",
+      value: role.startingEquipment && (
+        <StartingEquipmentText
+          startingEquipment={role.startingEquipment}
+          systemSlug={systemSlug}
+          gameplay={gameplay}
+        />
+      ),
+    },
   ].filter((row) => row.value);
 
   return (

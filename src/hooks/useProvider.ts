@@ -2,6 +2,8 @@ import { useContext, Context } from "react";
 
 import { RaceContext } from "../provider/RaceProvider";
 import { RoleContext } from "../provider/RoleProvider";
+import { SubroleContext } from "../provider/SubroleProvider";
+import { EquipmentContext } from "../provider/EquipmentProvider";
 import { TraitContext } from "../provider/TraitProvider";
 import { SystemContext } from "../provider/SystemProvider";
 import { SystemNavigationContext } from "../provider/SystemNavigationProvider";
@@ -19,6 +21,8 @@ export function useProvider<T>(
 
 export const useRace = () => useProvider(RaceContext, "Race");
 export const useRole = () => useProvider(RoleContext, "Role");
+export const useSubrole = () => useProvider(SubroleContext, "Subrole");
+export const useEquipment = () => useProvider(EquipmentContext, "Equipment");
 export const useTrait = () => useProvider(TraitContext, "Trait");
 
 export const useSystem = () => useProvider(SystemContext, "System");

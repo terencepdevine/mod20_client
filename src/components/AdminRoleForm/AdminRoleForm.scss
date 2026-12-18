@@ -4,4 +4,17 @@
     color: var(--content-negative);
     font-size: var(--font-size-xs);
   }
+
+  &__subroles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0 0 var(--spacing-3);
+    padding-left: var(--spacing-6);
+  }
+
+  &__empty {
+    margin: 0 0 var(--spacing-3);
+    color: var(--content-secondary);
+  }
 }

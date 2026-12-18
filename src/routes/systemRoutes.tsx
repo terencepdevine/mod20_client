@@ -4,9 +4,11 @@ import SystemLayout from "../components/SystemLayout";
 import System from "../pages/System";
 import Systems from "../pages/Systems";
 import Role from "../pages/Role/Role";
+import Subrole from "../pages/Subrole/Subrole";
 import Race from "../pages/Race/Race";
 import Background from "../pages/Background/Background";
 import Equipment from "../pages/Equipment/Equipment";
+import EquipmentItem from "../pages/Equipment/EquipmentItem";
 import Trait from "../pages/Trait";
 import GameMasterRuleset from "../pages/GameMasterRuleset/GameMasterRuleset";
 import WorldAndSettingRuleset from "../pages/WorldAndSettingRuleset/WorldAndSettingRuleset";
@@ -16,10 +18,12 @@ import Roles from "../pages/Roles";
 import Races from "../pages/Races";
 
 import { roleLoader } from "../loaders/roleLoader";
+import { subroleLoader } from "../loaders/subroleLoader";
 import { raceLoader } from "../loaders/raceLoader";
 import { traitLoader } from "../loaders/traitLoader";
 import { rolesLoader } from "../loaders/rolesLoader";
 import { racesLoader } from "../loaders/racesLoader";
+import { equipmentListLoader, equipmentLoader } from "../loaders/equipmentLoader";
 
 const systemRoutes: RouteObject[] = [
   {
@@ -56,6 +60,11 @@ const systemRoutes: RouteObject[] = [
         loader: roleLoader,
       },
       {
+        path: "roles/:sectionSlug/subroles/:subroleSlug",
+        element: <Subrole />,
+        loader: subroleLoader,
+      },
+      {
         path: "races",
         element: <Races />,
         loader: racesLoader,
@@ -72,6 +81,12 @@ const systemRoutes: RouteObject[] = [
       {
         path: "equipment",
         element: <Equipment />,
+        loader: equipmentListLoader,
+      },
+      {
+        path: "equipment/:equipmentSlug",
+        element: <EquipmentItem />,
+        loader: equipmentLoader,
       },
       {
         path: "traits/:sectionSlug",

@@ -30,8 +30,22 @@ import {
   TraitType,
   LanguageType,
   SystemGameplay,
+  SubroleInput,
+  SubroleRoleSummary,
+  SystemCurrencyInput,
+  SystemUnits,
+  SubroleType,
+  FeatureWeaponMasteryInput,
+  FeatureWeaponMasteryType,
+  WeaponKind,
 } from "@mod20/types";
 import { hasText } from "../utils/htmlUtils";
+import { newDraftKey } from "../utils/draftKey";
+import {
+  createStartingEquipmentFormData,
+  StartingEquipmentFormData,
+  startingEquipmentFormToInput,
+} from "./startingEquipmentForm";
 
 // =============================================================================
 // FORM DATA TYPES
@@ -60,6 +74,9 @@ export interface SystemGameplayFormData {
   // Ability id; "" for none
   hitPointAbility?: string;
   multiclassing?: SystemGameplay["multiclassing"];
+  // Sent as they are: ids keep currencies, one row is the display currency
+  currencies?: SystemCurrencyInput[];
+  units?: SystemUnits;
 }
 
 /**
@@ -80,6 +97,8 @@ export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterS
   proficiencies: ProficiencyGrantFormData[]; // Skills, weapons, armor, tools
   multiclass: RoleMulticlassFormData;
   columns: RoleColumnFormData[]; // Class table columns, in display order
+  subroleLevel: number; // The level the subrole is chosen at
+  startingEquipment: StartingEquipmentFormData; // No options means none
 };
 
 /**
@@ -458,9 +477,38 @@ export const featureUsesToInput = (
     }),
 });
 
-// Keys for rows that have no id yet (React keys and drag handles)
-let nextDraftKey = 0;
-export const newDraftKey = (): string => `draft-${nextDraftKey++}`;
+
+/**
+ * Weapon Mastery a feature grants, in a form: a count, weapon category ids,
+ * and "" for melee and ranged weapons alike
+ */
+export interface FeatureWeaponMasteryFormData {
+  count: ScalingAmountFormData;
+  categories: string[];
+  kind: "" | WeaponKind;
+}
+
+export const EMPTY_FEATURE_WEAPON_MASTERY: FeatureWeaponMasteryFormData = {
+  count: EMPTY_SCALING_AMOUNT,
+  categories: [],
+  kind: "",
+};
+
+export const featureWeaponMasteryToFormData = (
+  weaponMastery: FeatureWeaponMasteryType,
+): FeatureWeaponMasteryFormData => ({
+  count: scalingAmountToFormData(weaponMastery.count),
+  categories: weaponMastery.categories.map((category) => category.id),
+  kind: weaponMastery.kind ?? "",
+});
+
+export const featureWeaponMasteryToInput = (
+  weaponMastery: FeatureWeaponMasteryFormData,
+): FeatureWeaponMasteryInput => ({
+  count: scalingAmountToInput(weaponMastery.count),
+  categories: weaponMastery.categories,
+  ...(weaponMastery.kind && { kind: weaponMastery.kind }),
+});
 
 /**
  * One option of a feature choice in a form. key is the row's React and drag
@@ -638,8 +686,14 @@ export const raceFormToInput = ({
 /**
  * Converts Role form values to the RoleInput payload sent to the API
  */
-export const roleFormToInput = ({ multiclass, columns, ...data }: RoleFormData): RoleInput => ({
+export const roleFormToInput = ({
+  multiclass,
+  columns,
+  startingEquipment,
+  ...data
+}: RoleFormData): RoleInput => ({
   ...data,
+  startingEquipment: startingEquipmentFormToInput(startingEquipment),
   hitDie: data.hitDie ? (Number(data.hitDie) as RoleHitDie) : undefined,
   proficiencies: data.proficiencies.map(proficiencyGrantToInput),
   multiclass: {
@@ -709,14 +763,21 @@ export const createRaceFormData = (race?: RaceType): RaceFormData => ({
 
 // Hit die a new role starts with
 const DEFAULT_HIT_DIE: RoleHitDie = 8;
+// The level a new role's subrole is chosen at (5e: 3), within the max level
+const DEFAULT_SUBROLE_LEVEL = 3;
 
 /**
- * Creates form data for Role from entity data (no role = empty create form)
+ * Creates form data for Role from entity data (no role = empty create form).
+ * Starting equipment money starts in the display currency.
  */
-export const createRoleFormData = (role?: RoleType): RoleFormData => ({
+export const createRoleFormData = (
+  role: RoleType | undefined,
+  gameplay: Pick<SystemGameplay, "maxLevel" | "displayCurrency">,
+): RoleFormData => ({
   name: role?.name || "",
   introduction: role?.introduction || "",
   hitDie: (role?.hitDie ?? DEFAULT_HIT_DIE).toString(),
+  subroleLevel: role?.subroleLevel ?? Math.min(DEFAULT_SUBROLE_LEVEL, gameplay.maxLevel),
   primaryAbilities: {
     abilities: role?.primaryAbilities.abilities.map((ability) => ability.id) ?? [],
     mode: role?.primaryAbilities.mode ?? "any",
@@ -739,6 +800,7 @@ export const createRoleFormData = (role?: RoleType): RoleFormData => ({
       format: column.format,
       values: column.values,
     })) ?? [],
+  startingEquipment: createStartingEquipmentFormData(role?.startingEquipment, gameplay.displayCurrency),
   characterSheets: role?.characterSheets || [],
 });
 
@@ -773,6 +835,10 @@ export const createSystemFormData = (
       singular: system.labels?.subrole?.singular ?? "",
       plural: system.labels?.subrole?.plural ?? "",
     },
+    equipment: {
+      singular: system.labels?.equipment?.singular ?? "",
+      plural: system.labels?.equipment?.plural ?? "",
+    },
   },
   introduction: {
     introduction: system.introduction?.introduction || "",
@@ -788,6 +854,14 @@ export const createSystemFormData = (
     proficiencyBonus: system.gameplay?.proficiencyBonus ?? [],
     hitPointAbility: system.gameplay?.hitPointAbility?.id ?? "",
     multiclassing: system.gameplay?.multiclassing,
+    currencies: system.gameplay?.currencies?.map((currency) => ({
+      id: currency.id,
+      name: currency.name,
+      abbreviation: currency.abbreviation,
+      value: currency.value,
+      display: currency.id === system.gameplay.displayCurrency,
+    })),
+    units: system.gameplay?.units,
   },
   guide: system.guide || {},
 });
@@ -855,4 +929,39 @@ export interface AdminRaceFormProps extends BaseAdminFormProps<RaceFormData> {
  */
 export interface AdminTraitFormProps extends BaseAdminFormProps<TraitFormData> {
   trait?: TraitType; // undefined = create a new trait
+}
+
+// =============================================================================
+// SUBROLES
+// =============================================================================
+
+/**
+ * Form data for Subrole admin components
+ */
+export type SubroleFormData = Pick<SubroleInput, "name" | "introduction" | "characterSheets"> & {
+  proficiencies: ProficiencyGrantFormData[];
+};
+
+export const createSubroleFormData = (subrole?: SubroleType): SubroleFormData => ({
+  name: subrole?.name ?? "",
+  introduction: subrole?.introduction ?? "",
+  proficiencies: subrole?.proficiencies.map(proficiencyGrantToFormData) ?? [],
+  characterSheets: subrole?.characterSheets ?? [],
+});
+
+export const subroleFormToInput = (data: SubroleFormData): SubroleInput => ({
+  ...data,
+  proficiencies: data.proficiencies.map(proficiencyGrantToInput),
+});
+
+/**
+ * Admin form props for Subrole components
+ */
+export interface AdminSubroleFormProps extends BaseAdminFormProps<SubroleFormData> {
+  subrole?: SubroleType; // undefined = create a new subrole
+  // The parent role: its name, columns (column amounts) and subrole level
+  // (where features start)
+  role: SubroleRoleSummary;
+  system: SystemType;
+  onRefetch?: () => void;
 }

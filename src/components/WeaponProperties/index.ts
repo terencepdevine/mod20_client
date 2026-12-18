@@ -1,0 +1,1 @@
+export { WeaponProperties } from "./WeaponProperties";

@@ -1,7 +1,11 @@
 import { Outlet, useParams, Link, useLocation } from "react-router-dom";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { useSystem } from "../../hooks/useProvider";
-import { getRaceLabel, getRoleLabel } from "../../utils/systemLabels";
+import {
+  getEquipmentLabel,
+  getRaceLabel,
+  getRoleLabel,
+} from "../../utils/systemLabels";
 import "./AdminLayout.scss";
 import { RaceType, RoleType } from "@mod20/types";
 import SystemPageHeader from "../SystemPageHeader";
@@ -124,9 +128,17 @@ const Sidebar: React.FC = () => {
       name: getRoleLabel(system, { plural: true }),
       slug: "roles",
       children: [
+        // Each role with its subroles nested under it
         ...(system.character?.roles?.map((role: RoleType) => ({
           name: role.name,
           slug: role.slug,
+          children: role.subroles?.length
+            ? role.subroles.map((subrole) => ({
+                name: subrole.name,
+                slug: subrole.slug,
+                path: `${role.slug}/subroles/${subrole.slug}`,
+              }))
+            : undefined,
         })) || []),
         { name: `+ Add ${getRoleLabel(system)}`, slug: "new", isAddButton: true },
       ],
@@ -137,6 +149,14 @@ const Sidebar: React.FC = () => {
       children: [
         ...racesWithVariants,
         { name: `+ Add ${getRaceLabel(system)}`, slug: "new", isAddButton: true },
+      ],
+    },
+    {
+      name: getEquipmentLabel(system, { plural: true }),
+      slug: "equipment",
+      children: [
+        { name: `All ${getEquipmentLabel(system, { plural: true })}`, slug: "" },
+        { name: `+ Add ${getEquipmentLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },
     {

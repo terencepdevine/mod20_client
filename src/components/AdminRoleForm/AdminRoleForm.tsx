@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Controller, useForm, useWatch, SubmitHandler } from "react-hook-form";
 
 import {
@@ -31,8 +32,11 @@ import FormDetails from "../FormDetails/FormDetails";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 import { FeaturesSection } from "../FeaturesSection";
 import { ClassTableEditor } from "../ClassTableEditor";
+import { StartingEquipmentField } from "../StartingEquipmentField";
+import { useEquipmentList } from "../../hooks/useEquipmentList";
+import { validateStartingEquipment } from "../../types/startingEquipmentForm";
 import { validateRoleColumns } from "../../utils/roleColumns";
-import { getRoleLabel } from "../../utils/systemLabels";
+import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
 import "./AdminRoleForm.scss";
 
 export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
@@ -55,7 +59,8 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     watch,
     setValue,
     getValues,
-  } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role) });
+    formState: { errors },
+  } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role, system.gameplay) });
 
   // What proficiency grants can offer: the system's skills, lists and tool groups
   const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
@@ -66,14 +71,20 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     label: ability.name,
   }));
 
+  // Items starting equipment can offer
+  const { data: equipment = [] } = useEquipmentList(system.slug);
+
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
 
+  // Reload when the saved role changes (after a save). Only the settings the
+  // form data uses are dependencies, so a system refetch keeps unsaved edits.
+  const { maxLevel, displayCurrency } = system.gameplay;
   React.useEffect(() => {
     if (role && !optimisticData) {
-      reset(createRoleFormData(role));
+      reset(createRoleFormData(role, { maxLevel, displayCurrency }));
     }
-  }, [role, optimisticData, reset]);
+  }, [role, optimisticData, maxLevel, displayCurrency, reset]);
 
   const handleFormSubmit: SubmitHandler<RoleFormData> = (data) => {
     onSubmit(data);
@@ -88,6 +99,9 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   const isNewRole = !role;
   const roleLabel = getRoleLabel(system);
   const roleLower = getRoleLabel(system, { lowercase: true });
+  const subroleLabel = getSubroleLabel(system);
+  const subroleLabelPlural = getSubroleLabel(system, { plural: true });
+  const subroleLower = getSubroleLabel(system, { lowercase: true });
   const title = role ? `Edit ${role.name}` : `Create New ${roleLabel}`;
   const submitButtonText = isUpdating
     ? isNewRole
@@ -150,7 +164,25 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               options={HIT_DIE_OPTIONS}
               {...register("hitDie", { required: "Hit die is required" })}
             />
+            <Input
+              type="number"
+              label={`${subroleLabel} Level`}
+              description={`The level a ${subroleLower} is chosen at; its features start there.`}
+              min={1}
+              max={system.gameplay.maxLevel}
+              step={1}
+              error={!!errors.subroleLevel}
+              {...register("subroleLevel", {
+                valueAsNumber: true,
+                validate: (level) =>
+                  (Number.isInteger(level) && level >= 1 && level <= system.gameplay.maxLevel) ||
+                  `${subroleLabel} level must be a whole number from 1 to ${system.gameplay.maxLevel}`,
+              })}
+            />
           </FormRow>
+          {errors.subroleLevel && (
+            <span className="admin-role-form__error">{errors.subroleLevel.message}</span>
+          )}
 
           {/* Proficiencies: saving throws are granted outright; skills, weapons,
               armor and tools are fixed or a choice */}
@@ -192,7 +224,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
           <Controller
             control={control}
             name="columns"
-            rules={{ validate: (columns) => validateRoleColumns(columns, system.gameplay.maxLevel) }}
+            rules={{ validate: (columns) => validateRoleColumns(columns, system.gameplay.maxLevel, system.gameplay.units.distance.abbreviation) }}
             render={({ field, fieldState: { error } }) => (
               <FormGroup>
                 <ClassTableEditor
@@ -200,7 +232,27 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                   onChange={field.onChange}
                   maxLevel={system.gameplay.maxLevel}
                   proficiencyBonus={system.gameplay.proficiencyBonus}
+                  distanceUnit={system.gameplay.units.distance.abbreviation}
                   features={role?.features ?? []}
+                  error={error?.message}
+                />
+              </FormGroup>
+            )}
+          />
+
+          {/* Starting equipment: options to choose from */}
+          <Controller
+            control={control}
+            name="startingEquipment"
+            rules={{ validate: validateStartingEquipment }}
+            render={({ field, fieldState: { error } }) => (
+              <FormGroup>
+                <StartingEquipmentField
+                  value={field.value}
+                  onChange={field.onChange}
+                  items={equipment}
+                  currencies={system.gameplay.currencies}
+                  displayCurrency={system.gameplay.displayCurrency}
                   error={error?.message}
                 />
               </FormGroup>
@@ -262,12 +314,42 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
             </FormGroup>
           )}
 
+          {/* Subroles: each is edited on its own page */}
+          {role && systemSlug && sectionSlug && (
+            <FormGroup>
+              <Label description={`${subroleLabelPlural} of this ${roleLower}, chosen at level ${role.subroleLevel}.`}>
+                {subroleLabelPlural}
+              </Label>
+              {role.subroles.length > 0 ? (
+                <ul className="admin-role-form__subroles">
+                  {role.subroles.map((subrole) => (
+                    <li key={subrole.id}>
+                      <Link to={`/admin/systems/${systemSlug}/roles/${sectionSlug}/subroles/${subrole.slug}`}>
+                        {subrole.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="admin-role-form__empty text-s">
+                  No {subroleLabelPlural.toLowerCase()} yet.
+                </p>
+              )}
+              <Button
+                variant="secondary"
+                size="s"
+                href={`/admin/systems/${systemSlug}/roles/${sectionSlug}/subroles/new`}
+              >
+                New {subroleLabel}
+              </Button>
+            </FormGroup>
+          )}
+
           {/* Features Section */}
           {role && systemSlug && sectionSlug && (
             <FeaturesSection
               features={role.features || []}
-              systemSlug={systemSlug}
-              roleSlug={sectionSlug}
+              owner={{ systemSlug, roleSlug: sectionSlug }}
               maxLevel={system.gameplay.maxLevel}
               columns={role.columns}
               abilities={system.gameplay.abilities ?? []}

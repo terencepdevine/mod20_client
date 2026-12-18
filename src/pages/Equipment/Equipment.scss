@@ -1,0 +1,123 @@
+// Equipment pages (interim layout; redesigned from Figma later)
+.equipment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  &__search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  // Wide tables scroll on their own on narrow screens
+  &__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--content-primary);
+
+    th,
+    td {
+      padding: var(--spacing-3) var(--spacing-4);
+      border-bottom: var(--border-width-xs) solid var(--border-secondary);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--content-secondary);
+    }
+  }
+
+  th.equipment__number,
+  td.equipment__number {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+// Item page
+.equipment {
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--spacing-4) var(--spacing-6);
+    margin: 0;
+    padding: var(--spacing-5);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+    background: var(--surface-l2);
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+
+    dt {
+      color: var(--content-secondary);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--content-primary);
+    }
+  }
+
+  &__rules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  &__linked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding-left: var(--spacing-6);
+  }
+}
+
+// Category and kind filters from a link
+.equipment {
+  &__narrowed {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__show-all {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--content-link);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--content-link-hover);
+    }
+  }
+}

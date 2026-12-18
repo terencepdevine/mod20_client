@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   SidebarNav,
   SidebarNavItem,
@@ -13,23 +13,32 @@ export interface SystemNavigationProps {
   buildUrl: (systemSlug: string, sectionSlug?: string, childSlug?: string) => string;
 }
 
-// Sections (e.g. Races) > items (e.g. a race) > sub items (e.g. its subraces).
-// Rows leading to the current page start open.
+// Paths compare without a trailing slash
+const samePath = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
+
+// Sections (e.g. Races) > items (e.g. a race) > sub items (e.g. its subraces,
+// or a role's subroles). The current page's row is active, and rows leading
+// to it start open.
 const SystemNavigation: React.FC<SystemNavigationProps> = ({
   navigation,
   systemSlug,
   buildUrl,
 }) => {
-  const { sectionSlug } = useParams();
+  const { pathname } = useLocation();
 
   return (
     <SidebarNav label="System">
       {navigation.map((item) => {
-        const children = item.children ?? [];
+        const children = (item.children ?? []).map((child) => {
+          const href = buildUrl(systemSlug, item.slug, child.slug);
+          const grandchildren = (child.children ?? []).map((grandchild) => {
+            const grandchildHref = buildUrl(systemSlug, item.slug, grandchild.path ?? grandchild.slug);
+            return { ...grandchild, href: grandchildHref, isCurrent: samePath(grandchildHref, pathname) };
+          });
+          return { ...child, href, grandchildren, isCurrent: samePath(href, pathname) };
+        });
         const containsCurrent = children.some(
-          (child) =>
-            child.slug === sectionSlug ||
-            child.children?.some((grandchild) => grandchild.slug === sectionSlug),
+          (child) => child.isCurrent || child.grandchildren.some((grandchild) => grandchild.isCurrent),
         );
 
         return (
@@ -39,33 +48,27 @@ const SystemNavigation: React.FC<SystemNavigationProps> = ({
             href={buildUrl(systemSlug, item.slug || undefined)}
             defaultOpen={containsCurrent}
           >
-            {children.map((child) => {
-              const grandchildren = child.children ?? [];
-              const isCurrent = child.slug === sectionSlug;
-
-              return (
-                <SidebarNavItem
-                  key={child.slug}
-                  label={child.name}
-                  href={buildUrl(systemSlug, item.slug, child.slug)}
-                  active={isCurrent}
-                  defaultOpen={
-                    isCurrent ||
-                    grandchildren.some((grandchild) => grandchild.slug === sectionSlug)
-                  }
-                >
-                  {grandchildren.map((grandchild) => (
-                    <SidebarNavSubItem
-                      key={grandchild.slug}
-                      href={buildUrl(systemSlug, item.slug, grandchild.slug)}
-                      active={grandchild.slug === sectionSlug}
-                    >
-                      {grandchild.name}
-                    </SidebarNavSubItem>
-                  ))}
-                </SidebarNavItem>
-              );
-            })}
+            {children.map((child) => (
+              <SidebarNavItem
+                key={child.slug}
+                label={child.name}
+                href={child.href}
+                active={child.isCurrent}
+                defaultOpen={
+                  child.isCurrent || child.grandchildren.some((grandchild) => grandchild.isCurrent)
+                }
+              >
+                {child.grandchildren.map((grandchild) => (
+                  <SidebarNavSubItem
+                    key={grandchild.slug}
+                    href={grandchild.href}
+                    active={grandchild.isCurrent}
+                  >
+                    {grandchild.name}
+                  </SidebarNavSubItem>
+                ))}
+              </SidebarNavItem>
+            ))}
           </SidebarNavSection>
         );
       })}

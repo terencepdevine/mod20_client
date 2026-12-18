@@ -1,0 +1,12 @@
+// AdminSubroleForm component styles
+.admin-subrole-form {
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  &__role {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+}

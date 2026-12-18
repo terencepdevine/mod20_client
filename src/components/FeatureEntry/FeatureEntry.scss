@@ -1,0 +1,29 @@
+// Interim layout; redesigned from Figma later
+.feature-entry {
+  // Uses and granted proficiencies under the heading
+  &__meta {
+    margin: 0 0 var(--spacing-3);
+    color: var(--content-secondary);
+  }
+
+  // "Choose 2 Metamagic options:" and its options
+  &__choice {
+    margin-top: var(--spacing-5);
+
+    p {
+      margin: 0 0 var(--spacing-3);
+    }
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding-left: var(--spacing-6);
+  }
+
+  &__option-details {
+    color: var(--content-secondary);
+  }
+}

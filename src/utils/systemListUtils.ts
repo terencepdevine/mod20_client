@@ -1,4 +1,11 @@
-import { SystemListKind } from "@mod20/types";
+import { SystemListKind, SystemListLinkField } from "@mod20/types";
+
+interface SystemListLinkMeta {
+  field: SystemListLinkField; // Where items store the linked id
+  kind: SystemListKind; // The list the linked item comes from
+  label: string; // For the select, e.g. "Category"
+  noneLabel: string; // The select's empty option, e.g. "No category"
+}
 
 interface SystemListMeta {
   label: string; // Plural, e.g. "Damage Types"
@@ -7,9 +14,9 @@ interface SystemListMeta {
   // Lists that can mark one item as the default (the API's
   // SYSTEM_LIST_KINDS_WITH_DEFAULT) describe what the default means
   defaultLabel?: string;
-  // Lists whose items can belong to a group (the API's
-  // SYSTEM_LIST_GROUP_KINDS): the list the groups come from
-  groupKind?: SystemListKind;
+  // Lists whose items can link to an item of another list (the API's
+  // SYSTEM_LIST_LINKS): a tool's group, a weapon proficiency's category
+  link?: SystemListLinkMeta;
 }
 
 /**
@@ -49,16 +56,53 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     description:
       "States that change what a creature can do, such as Charmed or Prone, with their rules.",
   },
+  "weapon-categories": {
+    label: "Weapon Categories",
+    singular: "weapon category",
+    description:
+      "The categories every weapon belongs to, such as Simple and Martial.",
+  },
+  "weapon-properties": {
+    label: "Weapon Properties",
+    singular: "weapon property",
+    description:
+      "Properties weapons can have, such as Finesse or Thrown, with their rules.",
+  },
+  "mastery-properties": {
+    label: "Mastery Properties",
+    singular: "mastery property",
+    description:
+      "Weapon masteries, such as Cleave or Topple, that characters can unlock, with their rules.",
+  },
   "weapon-proficiencies": {
     label: "Weapon Proficiencies",
     singular: "weapon proficiency",
     description:
-      "Weapon groups or specific weapons characters can be proficient with.",
+      "Weapon categories or specific weapons characters can be proficient with. A proficiency with a category covers every weapon in it.",
+    link: {
+      field: "weaponCategory",
+      kind: "weapon-categories",
+      label: "Weapon Category",
+      noneLabel: "No category",
+    },
+  },
+  "armor-categories": {
+    label: "Armor Categories",
+    singular: "armor category",
+    description:
+      "The categories every armor belongs to, such as Light Armor or Shield, with their rules.",
   },
   "armor-proficiencies": {
     label: "Armor Proficiencies",
     singular: "armor proficiency",
-    description: "Kinds of armor characters can be trained to wear.",
+    description:
+      "Kinds of armor characters can be trained to wear. A proficiency with a category covers every armor in it.",
+    link: {
+      field: "armorCategory",
+      kind: "armor-categories",
+      label: "Armor Category",
+      noneLabel: "No category",
+    },
   },
   "tool-groups": {
     label: "Tool Groups",
@@ -70,7 +114,18 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     label: "Tool Proficiencies",
     singular: "tool proficiency",
     description: "Tools, kits and instruments characters can be proficient with.",
-    groupKind: "tool-groups",
+    link: {
+      field: "group",
+      kind: "tool-groups",
+      label: "Group",
+      noneLabel: "No group",
+    },
+  },
+  "gear-categories": {
+    label: "Gear Categories",
+    singular: "gear category",
+    description:
+      "The kinds of adventuring gear, such as Ammunition or Holy Symbol.",
   },
 };
 
