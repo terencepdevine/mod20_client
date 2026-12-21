@@ -27,6 +27,7 @@ export const formatLanguagesForForm = (
     name: language.name || "",
     description: language.description || "",
     order: language.order !== undefined ? language.order : index,
+    category: language.category ?? "", // "" for none
   }));
 
 /**

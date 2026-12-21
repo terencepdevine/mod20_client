@@ -4,7 +4,7 @@ import { ProficiencyCategory, RoleType, SystemGameplay } from "@mod20/types";
 import { joinNames } from "../../utils/joinNames";
 import { formatProficiencyGrant } from "../../utils/proficiencyUtils";
 import { formatPrimaryAbilities } from "../../utils/roleUtils";
-import { StartingEquipmentText } from "./StartingEquipmentText";
+import { StartingEquipmentText } from "../StartingEquipmentText";
 import "./RoleCoreTraits.scss";
 
 // Proficiency rows, in the order 5e lists them

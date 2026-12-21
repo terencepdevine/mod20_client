@@ -1,27 +1,32 @@
-import { ProficiencyCategory, ProficiencyOptionType, SkillType } from "@mod20/types";
+import { ProficiencyCategory, ProficiencyOptionType, SystemType } from "@mod20/types";
 import { useSystemList } from "./useSystemList";
 
 /**
  * What proficiency grants can offer in a system: each category's options
- * (its skills and proficiency lists), and the tool groups a tool choice can
- * offer instead ("Choose 3 Musical Instruments")
+ * (its skills, languages and proficiency lists), and the groups a choice can
+ * offer instead: tool groups ("Choose 3 Musical Instruments") and language
+ * categories ("Choose 2 Standard languages")
  */
 export interface ProficiencySources {
   optionsByCategory: Record<ProficiencyCategory, ProficiencyOptionType[]>;
-  toolGroups: ProficiencyOptionType[];
+  groupsByCategory: Partial<Record<ProficiencyCategory, ProficiencyOptionType[]>>;
 }
 
-export function useProficiencySources(
-  systemSlug: string,
-  skills: SkillType[] = [],
-): ProficiencySources {
-  const { data: weapon = [] } = useSystemList(systemSlug, "weapon-proficiencies");
-  const { data: armor = [] } = useSystemList(systemSlug, "armor-proficiencies");
-  const { data: tool = [] } = useSystemList(systemSlug, "tool-proficiencies");
-  const { data: toolGroups = [] } = useSystemList(systemSlug, "tool-groups");
+export function useProficiencySources(system: SystemType): ProficiencySources {
+  const { data: weapon = [] } = useSystemList(system.slug, "weapon-proficiencies");
+  const { data: armor = [] } = useSystemList(system.slug, "armor-proficiencies");
+  const { data: tool = [] } = useSystemList(system.slug, "tool-proficiencies");
+  const { data: toolGroups = [] } = useSystemList(system.slug, "tool-groups");
+  const { data: languageCategories = [] } = useSystemList(system.slug, "language-categories");
 
   return {
-    optionsByCategory: { skill: skills, weapon, armor, tool },
-    toolGroups,
+    optionsByCategory: {
+      skill: system.gameplay.skills ?? [],
+      weapon,
+      armor,
+      tool,
+      language: system.gameplay.languages ?? [],
+    },
+    groupsByCategory: { tool: toolGroups, language: languageCategories },
   };
 }

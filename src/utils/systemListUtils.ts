@@ -127,6 +127,18 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     description:
       "The kinds of adventuring gear, such as Ammunition or Holy Symbol.",
   },
+  "feat-categories": {
+    label: "Feat Categories",
+    singular: "feat category",
+    description:
+      "The categories feats belong to, such as Origin or General, with when a character can take them.",
+  },
+  "language-categories": {
+    label: "Language Categories",
+    singular: "language category",
+    description:
+      "How common languages are, such as Standard or Rare. Language choices can offer a category: \"Choose 2 Standard languages\".",
+  },
 };
 
 export const SYSTEM_LIST_KINDS = Object.keys(SYSTEM_LIST_META) as SystemListKind[];

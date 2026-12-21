@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useForm, useFieldArray, useWatch, SubmitHandler } from "react-hook-form";
+import { Controller, useForm, useFieldArray, useWatch, SubmitHandler } from "react-hook-form";
 import { Alert } from "@mds/ui";
 import { Link } from "react-router-dom";
 
@@ -7,12 +7,17 @@ import {
   SystemFormData,
   AdminSystemFormProps,
   createSystemFormData,
+  systemFormToSaveData,
 } from "../../types/adminTypes";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
+import { useProficiencySources } from "../../hooks/useProficiencySources";
+import { useSystemList } from "../../hooks/useSystemList";
+import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 
 // Components
 import { LanguagesFieldArray } from "../LanguagesFieldArray";
 import { ProficiencyBonusField } from "../ProficiencyBonusField";
+import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
 import Select from "../Select/Select";
 import Checkbox from "../Checkbox/Checkbox";
 import { Button } from "@mds/ui";
@@ -45,6 +50,7 @@ const LABEL_FIELDS = [
   { entity: "role", singular: "Role", plural: "Roles" },
   { entity: "subrole", singular: "Subrole", plural: "Subroles" },
   { entity: "equipment", singular: "Equipment", plural: "Equipment" },
+  { entity: "feat", singular: "Feat", plural: "Feats" },
 ] as const;
 
 export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
@@ -77,6 +83,11 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     control,
     name: "gameplay.languages",
   });
+
+  // Language categories for the language list; saved languages and the
+  // categories for the starting languages
+  const { data: languageCategories = [] } = useSystemList(system.slug, "language-categories");
+  const proficiencySources = useProficiencySources(system);
 
   // Prevent form field flashing during save operations
   const { createProtectedSubmitHandler } = useFormSubmissionProtection(
@@ -131,7 +142,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
           }),
         );
       }
-      onSubmit(data);
+      onSubmit(systemFormToSaveData(data));
     });
 
   // Computed values
@@ -367,7 +378,32 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             append={appendLanguage}
             move={moveLanguage}
             control={control}
+            categories={languageCategories}
           />
+
+          {/* Every character knows these (2024: Common, plus 2 Standard languages) */}
+          {!isNewSystem && (
+            <Controller
+              control={control}
+              name="gameplay.startingLanguages"
+              rules={{ validate: (grants) => validateProficiencyGrants(grants ?? []) }}
+              render={({ field, fieldState: { error } }) => (
+                <FormGroup>
+                  <ProficiencyGrantsField
+                    id="starting-languages"
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                    sources={proficiencySources}
+                    categories={["language"]}
+                    label="Starting Languages"
+                    description="The languages every character knows. Save new languages before choosing them here."
+                    addLabel="+ Add Starting Languages"
+                  />
+                  {error && <span className="admin-system-form__error">{error.message}</span>}
+                </FormGroup>
+              )}
+            />
+          )}
         </div>
 
         <aside className="content__sidebar">

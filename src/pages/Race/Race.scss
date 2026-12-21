@@ -40,4 +40,10 @@
   &__trait-description {
     margin-top: var(--spacing-3);
   }
+
+  // A feat the trait grants: "You gain one Origin feat of your choice."
+  &__trait-grant {
+    margin: var(--spacing-3) 0 0;
+    color: var(--content-secondary);
+  }
 }

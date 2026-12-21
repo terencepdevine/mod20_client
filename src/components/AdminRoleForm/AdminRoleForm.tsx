@@ -62,8 +62,8 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     formState: { errors },
   } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role, system.gameplay) });
 
-  // What proficiency grants can offer: the system's skills, lists and tool groups
-  const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
+  // What proficiency grants can offer: the system's skills, languages, lists and groups
+  const proficiencySources = useProficiencySources(system);
   const { multiclassing } = system.gameplay;
   const sameAsPrimary = useWatch({ control, name: "multiclass.sameAsPrimary" });
   const abilityOptions = (system.gameplay.abilities ?? []).map((ability) => ({

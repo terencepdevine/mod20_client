@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { SystemFormData } from "../types/adminTypes";
+import { SystemSaveData } from "../types/adminTypes";
 import { createEditSystem } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 
@@ -10,7 +10,7 @@ export const useCreateSystem = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (systemData: SystemFormData) => createEditSystem(systemData),
+    mutationFn: (systemData: SystemSaveData) => createEditSystem(systemData),
     onSuccess: (createdSystem) => {
       
       if (createdSystem && createdSystem.name) {

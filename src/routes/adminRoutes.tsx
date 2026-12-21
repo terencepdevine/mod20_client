@@ -23,6 +23,12 @@ import AdminTraitNew from "../pages/admin/AdminTraitNew";
 import AdminEquipmentList from "../pages/admin/AdminEquipmentList";
 import AdminEquipment from "../pages/admin/AdminEquipment";
 import AdminEquipmentNew from "../pages/admin/AdminEquipmentNew";
+import AdminFeats from "../pages/admin/AdminFeats";
+import AdminFeat from "../pages/admin/AdminFeat";
+import AdminFeatNew from "../pages/admin/AdminFeatNew";
+import AdminBackgrounds from "../pages/admin/AdminBackgrounds";
+import AdminBackground from "../pages/admin/AdminBackground";
+import AdminBackgroundNew from "../pages/admin/AdminBackgroundNew";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminUserNew from "../pages/admin/AdminUserNew";
 import AdminLogin from "../pages/admin/AdminLogin";
@@ -32,6 +38,8 @@ import { subroleLoader } from "../loaders/subroleLoader";
 import { raceLoader } from "../loaders/raceLoader";
 import { traitLoader } from "../loaders/traitLoader";
 import { equipmentListLoader, equipmentLoader } from "../loaders/equipmentLoader";
+import { featLoader, featsLoader } from "../loaders/featLoader";
+import { backgroundLoader, backgroundsLoader } from "../loaders/backgroundLoader";
 import AdminLayout from "../components/AdminLayout/AdminLayout";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
@@ -160,6 +168,36 @@ const adminRoutes: RouteObject[] = [
         path: "systems/:systemSlug/equipment/:equipmentSlug",
         element: <AdminEquipment />,
         loader: equipmentLoader,
+      },
+      {
+        path: "systems/:systemSlug/feats",
+        element: <AdminFeats />,
+        loader: featsLoader,
+      },
+      {
+        path: "systems/:systemSlug/feats/new",
+        element: <AdminFeatNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/feats/:featSlug",
+        element: <AdminFeat />,
+        loader: featLoader,
+      },
+      {
+        path: "systems/:systemSlug/backgrounds",
+        element: <AdminBackgrounds />,
+        loader: backgroundsLoader,
+      },
+      {
+        path: "systems/:systemSlug/backgrounds/new",
+        element: <AdminBackgroundNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/backgrounds/:backgroundSlug",
+        element: <AdminBackground />,
+        loader: backgroundLoader,
       },
       {
         path: "users",

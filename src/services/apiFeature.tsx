@@ -4,18 +4,25 @@ import { getAuthHeaders } from "../utils/fetchWithAuth";
 const API_URL = "http://127.0.0.1:3000/api/v1";
 
 /**
- * Whose features: a role, or one of its subroles
+ * Whose features: a role or one of its subroles (gained at a level), or a
+ * feat or background (no levels)
  */
-export interface FeatureOwnerPath {
-  systemSlug: string;
-  roleSlug: string;
-  subroleSlug?: string;
-}
+export type FeatureOwnerPath =
+  | { systemSlug: string; roleSlug: string; subroleSlug?: string }
+  | { systemSlug: string; featSlug: string }
+  | { systemSlug: string; backgroundSlug: string };
 
-const featuresUrl = ({ systemSlug, roleSlug, subroleSlug }: FeatureOwnerPath) =>
-  `${API_URL}/systems/${systemSlug}/roles/${roleSlug}${
-    subroleSlug ? `/subroles/${subroleSlug}` : ""
-  }/features`;
+/** Whether the owner's features are gained at a level (a role's or subrole's) */
+export const isLevelledOwner = (owner: FeatureOwnerPath): boolean => "roleSlug" in owner;
+
+const featuresUrl = (owner: FeatureOwnerPath) =>
+  "featSlug" in owner
+    ? `${API_URL}/systems/${owner.systemSlug}/feats/${owner.featSlug}/features`
+    : "backgroundSlug" in owner
+    ? `${API_URL}/systems/${owner.systemSlug}/backgrounds/${owner.backgroundSlug}/features`
+    : `${API_URL}/systems/${owner.systemSlug}/roles/${owner.roleSlug}${
+        owner.subroleSlug ? `/subroles/${owner.subroleSlug}` : ""
+      }/features`;
 
 // The API's error message, or a fallback
 const errorMessage = async (res: Response, fallback: string): Promise<string> => {
@@ -24,7 +31,7 @@ const errorMessage = async (res: Response, fallback: string): Promise<string> =>
 };
 
 /**
- * Get all features of a role or subrole
+ * Get all features of a role, subrole or feat
  */
 export async function getFeatures(owner: FeatureOwnerPath): Promise<FeatureType[]> {
   const res = await fetch(featuresUrl(owner), { method: "GET", headers: getAuthHeaders() });
@@ -35,7 +42,7 @@ export async function getFeatures(owner: FeatureOwnerPath): Promise<FeatureType[
 }
 
 /**
- * Create a feature for a role or subrole
+ * Create a feature for a role, subrole or feat
  */
 export async function createFeature(
   owner: FeatureOwnerPath,
@@ -83,8 +90,8 @@ export async function deleteFeature(owner: FeatureOwnerPath, featureId: string):
 }
 
 /**
- * Save the level and order of several features of a role or subrole in one
- * go (e.g. after dragging a feature within its level)
+ * Save the level and order of several features in one go (e.g. after
+ * dragging a feature within its level). A feat's features only have an order.
  */
 export async function reorderFeatures(
   owner: FeatureOwnerPath,

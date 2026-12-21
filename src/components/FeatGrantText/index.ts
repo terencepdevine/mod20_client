@@ -1,0 +1,1 @@
+export { FeatGrantText } from "./FeatGrantText";

@@ -49,8 +49,8 @@ export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
     defaultValues: createSubroleFormData(subrole),
   });
 
-  // What proficiency grants can offer: the system's skills, lists and tool groups
-  const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
+  // What proficiency grants can offer: the system's skills, languages, lists and groups
+  const proficiencySources = useProficiencySources(system);
 
   const characterSheets = watch("characterSheets") || [];
 

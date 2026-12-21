@@ -32,6 +32,8 @@ const RACE_DEFAULTS = { singular: "Race", plural: "Races" };
 const ROLE_DEFAULTS = { singular: "Role", plural: "Roles" };
 const SUBROLE_DEFAULTS = { singular: "Subrole", plural: "Subroles" };
 const EQUIPMENT_DEFAULTS = { singular: "Equipment", plural: "Equipment" };
+const FEAT_DEFAULTS = { singular: "Feat", plural: "Feats" };
+const BACKGROUND_DEFAULTS = { singular: "Background", plural: "Backgrounds" };
 
 /**
  * What a system calls races, for display only (code, routes and data keep
@@ -67,3 +69,20 @@ export const getEquipmentLabel = (
   system: Pick<SystemType, "labels"> | null | undefined,
   options: LabelOptions = {},
 ): string => getEntityLabel(system?.labels?.equipment, EQUIPMENT_DEFAULTS, options);
+
+/**
+ * What a system calls feats (e.g. "Talent"), with the default "Feat".
+ */
+export const getFeatLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.feat, FEAT_DEFAULTS, options);
+
+/**
+ * What a system calls backgrounds (e.g. "Origin" in a sci-fi system), with
+ * the default "Background".
+ */
+export const getBackgroundLabel = (
+  system: Pick<SystemType, "labels"> | null | undefined,
+  options: LabelOptions = {},
+): string => getEntityLabel(system?.labels?.background, BACKGROUND_DEFAULTS, options);

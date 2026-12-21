@@ -1,0 +1,23 @@
+.feat-prerequisites-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  width: 100%;
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  // One proficiency list (Weapon, Armor, Tool) under its heading
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    color: var(--content-secondary);
+  }
+}

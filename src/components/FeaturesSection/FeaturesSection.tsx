@@ -17,7 +17,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { PencilIcon, TrashIcon } from "@heroicons/react/16/solid";
-import { AbilityType, FeatureInput, FeatureType, RoleColumn } from "@mod20/types";
+import {
+  AbilityType,
+  FeatureInput,
+  FeatureType,
+  RoleColumn,
+} from "@mod20/types";
 import { Button } from "@mds/ui";
 import Card from "../Card/Card";
 import FormDetails from "../FormDetails/FormDetails";
@@ -32,6 +37,11 @@ import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import { FeatureChoicesField } from "../FeatureChoicesField";
 import { FeatureWeaponMasteryField } from "../FeatureWeaponMasteryField";
 import { useSystemList } from "../../hooks/useSystemList";
+import { useSystem } from "../../hooks/useProvider";
+import { FeatGrantsField } from "../FeatGrantsField";
+import { FeatGrantText } from "../FeatGrantText";
+import { validateFeatGrants } from "../../utils/featGrants";
+import { getFeatLabel } from "../../utils/systemLabels";
 import {
   FeatureChoiceFormData,
   featureChoiceToFormData,
@@ -42,6 +52,9 @@ import {
   FeatureWeaponMasteryFormData,
   featureWeaponMasteryToFormData,
   featureWeaponMasteryToInput,
+  FeatGrantFormData,
+  featGrantToFormData,
+  featGrantToInput,
   ProficiencyGrantFormData,
   proficiencyGrantToFormData,
   proficiencyGrantToInput,
@@ -62,12 +75,15 @@ import {
   reorderFeatures,
   updateFeature,
   FeatureOwnerPath,
+  isLevelledOwner,
 } from "../../services/apiFeature";
 import "./FeaturesSection.scss";
 
 interface FeaturesSectionProps {
   features: FeatureType[];
-  owner: FeatureOwnerPath; // The role or subrole the features belong to
+  // The role, subrole or feat the features belong to. A feat's features have
+  // no level, improve nothing and aren't in a class table.
+  owner: FeatureOwnerPath;
   // Levels a feature can be gained at: 1 to the max level for a role, the
   // role's subrole level up for a subrole
   minLevel?: number;
@@ -88,6 +104,7 @@ interface FeatureDraft {
   showInTable: boolean;
   choices: FeatureChoiceFormData[];
   weaponMastery: FeatureWeaponMasteryFormData | null; // null: none
+  featGrants: FeatGrantFormData[];
 }
 
 const EMPTY_DRAFT: FeatureDraft = {
@@ -100,18 +117,29 @@ const EMPTY_DRAFT: FeatureDraft = {
   showInTable: true,
   choices: [],
   weaponMastery: null,
+  featGrants: [],
 };
 
-const draftToInput = (draft: FeatureDraft): FeatureInput => ({
+// levelled: the owner's features have a level, improves and a class table
+// place (roles and subroles, not feats)
+const draftToInput = (
+  draft: FeatureDraft,
+  levelled: boolean,
+): FeatureInput => ({
   name: draft.name,
   description: draft.description,
-  level: draft.level,
+  ...(levelled && {
+    level: draft.level,
+    improves: draft.improves || null,
+    showInTable: draft.showInTable,
+  }),
   uses: draft.uses ? featureUsesToInput(draft.uses) : null,
   proficiencies: draft.proficiencies.map(proficiencyGrantToInput),
-  improves: draft.improves || null,
-  showInTable: draft.showInTable,
   choices: draft.choices.map(featureChoiceToInput),
-  weaponMastery: draft.weaponMastery ? featureWeaponMasteryToInput(draft.weaponMastery) : null,
+  weaponMastery: draft.weaponMastery
+    ? featureWeaponMasteryToInput(draft.weaponMastery)
+    : null,
+  featGrants: draft.featGrants.map(featGrantToInput),
 });
 
 // "new" while adding, a feature id while editing, null when the form is closed
@@ -190,8 +218,17 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
   const [editing, setEditing] = useState<EditorState>(null);
   const [draft, setDraft] = useState<FeatureDraft>(EMPTY_DRAFT);
   const [isSaving, setIsSaving] = useState(false);
+  const levelled = isLevelledOwner(owner);
+  const { data: system } = useSystem();
+  const featLabels = {
+    singular: getFeatLabel(system, { lowercase: true }),
+    plural: getFeatLabel(system, { plural: true, lowercase: true }),
+  };
   // What Weapon Mastery can cover
-  const { data: weaponCategories = [] } = useSystemList(owner.systemSlug, "weapon-categories");
+  const { data: weaponCategories = [] } = useSystemList(
+    owner.systemSlug,
+    "weapon-categories",
+  );
 
   // The order after a drag, shown until the saved features come back
   const [draggedOrder, setDraggedOrder] = useState<string[] | null>(null);
@@ -243,7 +280,11 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
     try {
       await reorderFeatures(
         owner,
-        reordered.map((feature, order) => ({ id: feature.id, level, order })),
+        reordered.map((feature, order) => ({
+          id: feature.id,
+          ...(levelled && { level }),
+          order,
+        })),
       );
       onFeaturesChange();
     } catch (error) {
@@ -274,7 +315,10 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       improves: feature.improves ?? "",
       showInTable: feature.showInTable,
       choices: feature.choices.map(featureChoiceToFormData),
-      weaponMastery: feature.weaponMastery ? featureWeaponMasteryToFormData(feature.weaponMastery) : null,
+      weaponMastery: feature.weaponMastery
+        ? featureWeaponMasteryToFormData(feature.weaponMastery)
+        : null,
+      featGrants: feature.featGrants.map(featGrantToFormData),
     });
     setEditing(feature.id);
   };
@@ -285,9 +329,10 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       return;
     }
     if (
-      !Number.isInteger(draft.level) ||
-      draft.level < minLevel ||
-      draft.level > maxLevel
+      levelled &&
+      (!Number.isInteger(draft.level) ||
+        draft.level < minLevel ||
+        draft.level > maxLevel)
     ) {
       alert(`Level must be a whole number from ${minLevel} to ${maxLevel}`);
       return;
@@ -296,7 +341,10 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       draft.uses ? validateFeatureUses(draft.uses) : true,
       validateProficiencyGrants(draft.proficiencies),
       validateFeatureChoices(draft.choices, draft.level, maxLevel),
-      draft.weaponMastery ? validateFeatureWeaponMastery(draft.weaponMastery) : true,
+      draft.weaponMastery
+        ? validateFeatureWeaponMastery(draft.weaponMastery)
+        : true,
+      validateFeatGrants(draft.featGrants),
     ].find((check) => check !== true);
     if (problem) {
       alert(problem);
@@ -306,9 +354,9 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
     setIsSaving(true);
     try {
       if (editing === "new") {
-        await createFeature(owner, draftToInput(draft));
+        await createFeature(owner, draftToInput(draft, levelled));
       } else if (editing) {
-        await updateFeature(owner, editing, draftToInput(draft));
+        await updateFeature(owner, editing, draftToInput(draft, levelled));
       }
       closeEditor();
       onFeaturesChange();
@@ -351,7 +399,9 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
     setDraft({
       ...draft,
       level,
-      improves: improvableFeatures(level).some((feature) => feature.id === draft.improves)
+      improves: improvableFeatures(level).some(
+        (feature) => feature.id === draft.improves,
+      )
         ? draft.improves
         : "",
     });
@@ -361,7 +411,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       <h4 className="features-section__create-title">
         {editing === "new" ? "Add New Feature" : "Edit Feature"}
       </h4>
-      <FormRow columns={2}>
+      <FormRow columns={levelled ? 2 : undefined}>
         <Input
           type="text"
           label="Feature Name"
@@ -370,34 +420,42 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           required
         />
-        <Input
-          type="number"
-          label="Level"
-          placeholder={String(minLevel)}
-          min={minLevel}
-          max={maxLevel}
-          step={1}
-          value={draft.level}
-          onChange={(e) => changeLevel(parseInt(e.target.value, 10) || minLevel)}
-          required
-        />
+        {levelled && (
+          <Input
+            type="number"
+            label="Level"
+            placeholder={String(minLevel)}
+            min={minLevel}
+            max={maxLevel}
+            step={1}
+            value={draft.level}
+            onChange={(e) =>
+              changeLevel(parseInt(e.target.value, 10) || minLevel)
+            }
+            required
+          />
+        )}
       </FormRow>
 
-      <FormRow columns={2}>
-        <Select
-          id="feature-improves"
-          label="Improves"
-          options={improvesOptions}
-          value={draft.improves}
-          onChange={(e) => setDraft({ ...draft, improves: e.target.value })}
-        />
-        <Checkbox
-          id="feature-show-in-table"
-          label="Show in the class table"
-          checked={draft.showInTable}
-          onChange={(e) => setDraft({ ...draft, showInTable: e.target.checked })}
-        />
-      </FormRow>
+      {levelled && (
+        <FormRow columns={2}>
+          <Select
+            id="feature-improves"
+            label="Improves"
+            options={improvesOptions}
+            value={draft.improves}
+            onChange={(e) => setDraft({ ...draft, improves: e.target.value })}
+          />
+          <Checkbox
+            id="feature-show-in-table"
+            label="Show in the class table"
+            checked={draft.showInTable}
+            onChange={(e) =>
+              setDraft({ ...draft, showInTable: e.target.checked })
+            }
+          />
+        </FormRow>
+      )}
 
       <FeatureUsesField
         id="feature-uses"
@@ -433,6 +491,16 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         weaponCategories={weaponCategories}
       />
 
+      <FeatGrantsField
+        id="feature-feat-grants"
+        systemSlug={owner.systemSlug}
+        value={draft.featGrants}
+        onChange={(featGrants) => setDraft({ ...draft, featGrants })}
+        abilities={abilities}
+        columns={columns}
+        excludeFeatSlug={"featSlug" in owner ? owner.featSlug : undefined}
+      />
+
       <div className="features-section__editor-wrapper">
         <Label>Description (Optional)</Label>
         <textarea
@@ -461,7 +529,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
 
   return (
     <div className="features-section">
-      <Label>Features by Level</Label>
+      <Label>{levelled ? "Features by Level" : "Features"}</Label>
       <Card>
         <FormDetails>
           {sortedFeatures.length === 0 && editing === null && (
@@ -502,7 +570,9 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
                         >
                           <div className="features-section__feature-header">
                             <h4 className="features-section__feature-title">
-                              <strong>Level {feature.level}:</strong>{" "}
+                              {levelled && (
+                                <strong>Level {feature.level}: </strong>
+                              )}
                               {feature.name}
                             </h4>
                             <div className="features-section__feature-actions">
@@ -534,15 +604,46 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
                           )}
                           {feature.weaponMastery && (
                             <p className="features-section__feature-uses text-s">
-                              Weapon Mastery: {formatWeaponMasteryCount(feature.weaponMastery, columns).before}{" "}
-                              {formatWeaponMasteryWeapons(feature.weaponMastery)}
-                              {formatWeaponMasteryCount(feature.weaponMastery, columns).after}
+                              Weapon Mastery:{" "}
+                              {
+                                formatWeaponMasteryCount(
+                                  feature.weaponMastery,
+                                  columns,
+                                ).before
+                              }{" "}
+                              {formatWeaponMasteryWeapons(
+                                feature.weaponMastery,
+                              )}
+                              {
+                                formatWeaponMasteryCount(
+                                  feature.weaponMastery,
+                                  columns,
+                                ).after
+                              }
                             </p>
                           )}
+                          {feature.featGrants.map((grant, index) => (
+                            <p
+                              key={index}
+                              className="features-section__feature-uses text-s"
+                            >
+                              <FeatGrantText
+                                grant={grant}
+                                systemSlug={owner.systemSlug}
+                                columns={columns}
+                                featLabels={featLabels}
+                              />
+                            </p>
+                          ))}
                           {feature.choices.map((choice) => (
-                            <p key={choice.id} className="features-section__feature-uses text-s">
+                            <p
+                              key={choice.id}
+                              className="features-section__feature-uses text-s"
+                            >
                               {formatChoiceHeading(choice, columns)}{" "}
-                              {choice.options.map((option) => option.name).join(", ")}
+                              {choice.options
+                                .map((option) => option.name)
+                                .join(", ")}
                             </p>
                           ))}
                           {feature.description && (

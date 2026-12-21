@@ -1,0 +1,46 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// Background page (interim layout; redesigned from Figma later)
+// Feature styles live in the FeatureEntry component
+.background-page {
+  // The 2024 rows: "Ability Scores: Intelligence, Wisdom, Charisma"
+  &__traits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin: 0 0 var(--spacing-7);
+    padding: var(--spacing-5);
+    background-color: var(--surface-l2);
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-radius: var(--radius-m);
+  }
+
+  &__row {
+    @include text(m);
+
+    color: var(--content-primary);
+  }
+
+  &__label {
+    @include text(m, bold);
+
+    display: inline;
+  }
+
+  &__value {
+    display: inline;
+    margin: 0 0 0 var(--spacing-2);
+  }
+
+  // Each grant on its own line
+  &__feats {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    vertical-align: top;
+  }
+
+  &__introduction {
+    @include text(l);
+  }
+}
