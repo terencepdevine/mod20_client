@@ -17,7 +17,8 @@ export const allowsExpertise = (category: ProficiencyCategory): boolean =>
 /**
  * Form check matching the API's rules: a fixed grant needs an option; a choice
  * needs a whole count of at least 1, below the number of options if any; a
- * tool group is offered instead of options, not with them.
+ * group (tool group or language category) is offered instead of options, not
+ * with them.
  * Returns true, or the first problem.
  */
 export const validateProficiencyGrants = (
@@ -37,7 +38,7 @@ export const validateProficiencyGrants = (
         return `${label}: choose fewer than the selected options, or grant them all`;
       }
       if (grant.group && grant.options.length) {
-        return `${label}: choose from a tool group or from options, not both`;
+        return `${label}: choose from a group or from options, not both`;
       }
     }
   }
@@ -61,6 +62,17 @@ export const PROFICIENCY_CATEGORY_META: Record<
   weapon: { label: "Weapon", one: "weapon", many: "weapons" },
   armor: { label: "Armor", one: "kind of armor", many: "kinds of armor" },
   tool: { label: "Tool", one: "tool", many: "tools" },
+  language: { label: "Language", one: "language", many: "languages" },
+};
+
+/**
+ * Categories whose choices can offer a group instead of options, and how the
+ * group reads: "Choose 3: any Musical Instruments" (a tool group names its
+ * tools), "Choose 2 Standard languages" (a language category describes them)
+ */
+export const GROUP_CATEGORIES: Partial<Record<ProficiencyCategory, { label: string; describes: boolean }>> = {
+  tool: { label: "tool group", describes: false },
+  language: { label: "language category", describes: true },
 };
 
 export const PROFICIENCY_CATEGORIES = Object.keys(
@@ -69,8 +81,8 @@ export const PROFICIENCY_CATEGORIES = Object.keys(
 
 /**
  * One grant as text: "Light Armor, Medium Armor", "Choose 1: Insight,
- * Perception or Survival", "Choose 3: any Musical Instruments" or
- * "Choose 1 skill". Expertise grants: "Expertise: Thieves' Tools",
+ * Perception or Survival", "Choose 3: any Musical Instruments", "Choose 2
+ * Standard languages" or "Choose 1 skill". Expertise grants: "Expertise: Thieves' Tools",
  * "Expertise: choose 1 from Insight or Perception", or with no options
  * "Expertise: choose 2 skills you're proficient in".
  */
@@ -81,11 +93,15 @@ export const formatProficiencyGrant = (grant: ProficiencyGrantType): string => {
   }
 
   const { count } = grant;
+  const { one, many } = PROFICIENCY_CATEGORY_META[grant.category];
+  const category = count === 1 ? one : many;
+  // A describing group (language category) reads "Choose 2 Standard languages"
+  if (!names.length && grant.group && GROUP_CATEGORIES[grant.category]?.describes) {
+    return `Choose ${count} ${grant.group.name} ${category}`;
+  }
   const from = names.length
     ? joinNames(names, "or")
     : grant.group && `any ${grant.group.name}`;
-  const { one, many } = PROFICIENCY_CATEGORY_META[grant.category];
-  const category = count === 1 ? one : many;
 
   if (grant.expertise) {
     return from

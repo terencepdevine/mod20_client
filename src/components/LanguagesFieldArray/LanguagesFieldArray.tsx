@@ -16,7 +16,9 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import { SystemListItemType } from "@mod20/types";
 import Input from "../Input/Input";
+import Select, { SelectOption } from "../Select/Select";
 import { Button } from "@mds/ui";
 import TextEditor from "../TextEditor/TextEditor";
 import "./LanguagesFieldArray.scss";
@@ -25,10 +27,12 @@ interface LanguagesFieldArrayProps {
   fields: any[];
   register: any;
   remove: (index: number) => void;
-  append: (value: { name: string; description?: string; order?: number }) => void;
+  append: (value: { name: string; description?: string; order?: number; category?: string }) => void;
   move: (fromIndex: number, toIndex: number) => void;
   setValue?: (name: string, value: any) => void;
   control: any;
+  // The system's language categories (2024: Standard, Rare)
+  categories: SystemListItemType[];
 }
 
 interface SortableLanguageItemProps {
@@ -37,6 +41,7 @@ interface SortableLanguageItemProps {
   register: any;
   remove: (index: number) => void;
   control: any;
+  categoryOptions: SelectOption[];
 }
 
 const SortableLanguageItem: React.FC<SortableLanguageItemProps> = ({
@@ -45,6 +50,7 @@ const SortableLanguageItem: React.FC<SortableLanguageItemProps> = ({
   register,
   remove,
   control,
+  categoryOptions,
 }) => {
   const {
     attributes,
@@ -94,6 +100,12 @@ const SortableLanguageItem: React.FC<SortableLanguageItemProps> = ({
             required: "Language name is required",
           })}
         />
+        <Select
+          id={`language-${index}-category`}
+          label="Category"
+          options={categoryOptions}
+          {...register(`gameplay.languages.${index}.category`)}
+        />
         <Button
           type="button"
           variant="danger"
@@ -121,7 +133,13 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
   append,
   move,
   control,
+  categories,
 }) => {
+  // Language choices can offer a category: "Choose 2 Standard languages"
+  const categoryOptions: SelectOption[] = [
+    { value: "", label: "No category" },
+    ...categories.map((category) => ({ value: category.id, label: category.name })),
+  ];
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -166,6 +184,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
                   register={register}
                   remove={remove}
                   control={control}
+                  categoryOptions={categoryOptions}
                 />
               ))}
             </div>
@@ -176,7 +195,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
       <Button
         type="button"
         variant="secondary"
-        onClick={() => append({ name: "", description: "", order: fields.length })}
+        onClick={() => append({ name: "", description: "", order: fields.length, category: "" })}
       >
         + Add Language
       </Button>

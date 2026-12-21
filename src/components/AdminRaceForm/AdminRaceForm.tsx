@@ -104,7 +104,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   const { data: conditions = [] } = useSystemList(system.slug, "conditions");
 
   // What trait proficiency grants can offer: the system's skills, lists and tool groups
-  const proficiencySources = useProficiencySources(system.slug, system.gameplay.skills);
+  const proficiencySources = useProficiencySources(system);
   const creatureTypeOptions = creatureTypes.map((item) => ({
     value: item.id,
     label: item.name,
@@ -382,6 +382,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             maxLevel={system.gameplay.maxLevel}
             inheritedTraitIds={shownParentTraitIds}
             proficiencySources={proficiencySources}
+            abilities={system.gameplay.abilities ?? []}
             control={control}
             getValues={getValues}
             onCreateTrait={(traitData) => createTrait(system.slug, traitData)}

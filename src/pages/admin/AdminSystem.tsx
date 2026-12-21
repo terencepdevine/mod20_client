@@ -12,7 +12,7 @@ import {
   mergeLocalChanges,
   expandNestedKeys,
 } from "../../utils/formUtils";
-import { SystemFormData } from "../../types/adminTypes";
+import { SystemSaveData } from "../../types/adminTypes";
 
 const AdminSystem = () => {
   return <AdminSystemContent />;
@@ -46,7 +46,7 @@ const AdminSystemContent: React.FC = () => {
   const systemWithLocalChanges = mergeLocalChanges(system, localImageChanges);
 
   // Form submission handler
-  const handleFormSubmit = (data: SystemFormData) => {
+  const handleFormSubmit = (data: SystemSaveData) => {
     // Expand nested keys from localImageChanges (e.g., "introduction.thumbnailImageId" -> { introduction: { thumbnailImageId: ... } })
     const expandedImageChanges = expandNestedKeys(localImageChanges);
 

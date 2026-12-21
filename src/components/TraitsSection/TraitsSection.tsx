@@ -27,13 +27,15 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import { TraitType } from "@mod20/types";
+import { AbilityType, TraitType } from "@mod20/types";
 import { useTraits } from "../../hooks/useTraits";
 import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import { useRaceLabel } from "../../hooks/useRaceLabel";
 import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
+import { FeatGrantsField } from "../FeatGrantsField";
+import { validateFeatGrants } from "../../utils/featGrants";
 import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
@@ -69,8 +71,9 @@ interface TraitsSectionProps {
   systemSlug: string;
   maxLevel: number; // Highest level a trait can be gained at
   inheritedTraitIds?: string[]; // Traits the race already gets from its parent
-  // What proficiency grants can offer: the system's skills, lists and tool groups
+  // What proficiency grants can offer: the system's skills, languages, lists and groups
   proficiencySources: ProficiencySources;
+  abilities: AbilityType[]; // The system's abilities (feat grant counts)
   control: Control<any>;
   getValues?: UseFormGetValues<any>;
   onCreateTrait?: (traitData: CreateTraitData) => Promise<TraitType>;
@@ -86,6 +89,8 @@ interface SortableTraitItemProps {
   availableTraits: TraitType[];
   usedTraitIds: string[];
   proficiencySources: ProficiencySources;
+  systemSlug: string;
+  abilities: AbilityType[];
 }
 
 const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
@@ -98,6 +103,8 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
   availableTraits,
   usedTraitIds,
   proficiencySources,
+  systemSlug,
+  abilities,
 }) => {
   const usesType: RaceTraitFormData["usesType"] = useWatch({
     control,
@@ -226,6 +233,21 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
             />
           )}
         />
+        <Controller
+          control={control}
+          name={`traits.${index}.featGrants`}
+          rules={{ validate: validateFeatGrants }}
+          render={({ field: grantsField }) => (
+            <FeatGrantsField
+              id={`trait-${field.id}-feats`}
+              systemSlug={systemSlug}
+              value={grantsField.value ?? []}
+              onChange={grantsField.onChange}
+              abilities={abilities}
+              columns={[]}
+            />
+          )}
+        />
         {errorMessages.map((message) => (
           <span key={message} className="traits-section__item-error">
             {message}
@@ -257,6 +279,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   maxLevel,
   inheritedTraitIds = [],
   proficiencySources,
+  abilities,
   control,
   getValues,
   onCreateTrait,
@@ -479,6 +502,8 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   availableTraits={traits}
                   usedTraitIds={usedTraitIds}
                   proficiencySources={proficiencySources}
+                  systemSlug={systemSlug}
+                  abilities={abilities}
                 />
               ))}
             </div>

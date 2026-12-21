@@ -8,7 +8,7 @@ import { useEntityImages } from "../../hooks/useImages";
 import { formatTraitBadges, resolveRaceWithParent } from "../../utils/raceDisplay";
 import { hasText } from "../../utils/htmlUtils";
 import { generateSlug } from "../../utils/slugUtils";
-import { getRaceLabel } from "../../utils/systemLabels";
+import { getFeatLabel, getRaceLabel } from "../../utils/systemLabels";
 import { RaceProvider } from "../../provider/RaceProvider";
 import { raceQuery } from "../../loaders/raceLoader";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -20,6 +20,7 @@ import Loading from "../../components/Loading/Loading";
 import { LineageTable } from "../../components/LineageTable";
 import { RaceCard } from "../../components/RaceCard";
 import { RaceStatBlock } from "../../components/RaceStatBlock";
+import { FeatGrantText } from "../../components/FeatGrantText";
 import "./Race.scss";
 
 const Race: React.FC = () => {
@@ -37,8 +38,14 @@ const Race: React.FC = () => {
   );
 };
 
-// One trait, with its level and uses as badges
-const TraitCard: React.FC<{ link: RaceTraitType }> = ({ link }) => (
+interface TraitCardProps {
+  link: RaceTraitType;
+  systemSlug: string; // For feat links
+  featLabels: { singular: string; plural: string }; // What the system calls feats
+}
+
+// One trait, with its level and uses as badges and the feats it grants
+const TraitCard: React.FC<TraitCardProps> = ({ link, systemSlug, featLabels }) => (
   <article className="race-page__trait">
     <header className="race-page__trait-header">
       <h4 className="race-page__trait-name">{link.trait.name}</h4>
@@ -54,6 +61,11 @@ const TraitCard: React.FC<{ link: RaceTraitType }> = ({ link }) => (
         dangerouslySetInnerHTML={{ __html: link.trait.description }}
       />
     )}
+    {link.featGrants.map((grant, index) => (
+      <p key={index} className="race-page__trait-grant text-s">
+        <FeatGrantText grant={grant} systemSlug={systemSlug} columns={[]} featLabels={featLabels} />
+      </p>
+    ))}
   </article>
 );
 
@@ -62,6 +74,10 @@ const RaceContent: React.FC = () => {
   const { systemSlug } = useParams();
   const { data, isError, error } = useRace();
   const { data: systemData } = useSystem();
+  const featLabels = {
+    singular: getFeatLabel(systemData, { lowercase: true }),
+    plural: getFeatLabel(systemData, { plural: true, lowercase: true }),
+  };
 
   // A subrace shows its parent's values where it leaves fields empty, so the
   // parent race is loaded too (same cache entry as the parent's own page)
@@ -189,7 +205,12 @@ const RaceContent: React.FC = () => {
                   <>
                     <h3 className="race-page__group-title">From {parentSummary.name}</h3>
                     {race.parentTraits.map((link) => (
-                      <TraitCard key={link.trait.id} link={link} />
+                      <TraitCard
+                        key={link.trait.id}
+                        link={link}
+                        systemSlug={systemSlug as string}
+                        featLabels={featLabels}
+                      />
                     ))}
                     {race.traits.length > 0 && (
                       <h3 className="race-page__group-title">{race.name}</h3>
@@ -197,7 +218,12 @@ const RaceContent: React.FC = () => {
                   </>
                 )}
                 {race.traits.map((link) => (
-                  <TraitCard key={link.trait.id} link={link} />
+                  <TraitCard
+                        key={link.trait.id}
+                        link={link}
+                        systemSlug={systemSlug as string}
+                        featLabels={featLabels}
+                      />
                 ))}
               </section>
             )}

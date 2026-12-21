@@ -1,0 +1,16 @@
+// Feat page (interim layout; redesigned from Figma later)
+// Feature styles live in the FeatureEntry component
+.feat {
+  &__category {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__benefits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding-left: var(--spacing-6);
+  }
+}

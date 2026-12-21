@@ -8,7 +8,7 @@ import {
   ImageType,
 } from "@mod20/types";
 import { getAuthHeaders } from "../utils/fetchWithAuth";
-import { SystemFormData } from "../types/adminTypes";
+import { SystemSaveData } from "../types/adminTypes";
 
 const API_URL = "http://127.0.0.1:3000/api/v1";
 
@@ -29,7 +29,7 @@ export async function getSystems(): Promise<SystemType[]> {
 }
 
 export async function createEditSystem(
-  systemData: SystemFormData,
+  systemData: SystemSaveData,
   systemSlug?: string,
 ): Promise<SystemType> {
 

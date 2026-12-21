@@ -38,6 +38,8 @@ import {
   FeatureWeaponMasteryInput,
   FeatureWeaponMasteryType,
   WeaponKind,
+  FeatGrantInput,
+  FeatGrantType,
 } from "@mod20/types";
 import { hasText } from "../utils/htmlUtils";
 import { newDraftKey } from "../utils/draftKey";
@@ -77,6 +79,8 @@ export interface SystemGameplayFormData {
   // Sent as they are: ids keep currencies, one row is the display currency
   currencies?: SystemCurrencyInput[];
   units?: SystemUnits;
+  // Language grants only; systemFormToSaveData converts them
+  startingLanguages?: ProficiencyGrantFormData[];
 }
 
 /**
@@ -85,6 +89,28 @@ export interface SystemGameplayFormData {
  */
 export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
   gameplay?: SystemGameplayFormData;
+};
+
+/**
+ * What a system create or update sends: the form data, with the starting
+ * languages as ProficiencyGrantInput
+ */
+export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
+  gameplay?: Omit<SystemGameplayFormData, "startingLanguages"> & {
+    startingLanguages?: ProficiencyGrantInput[];
+  };
+};
+
+export const systemFormToSaveData = ({ gameplay, ...data }: SystemFormData): SystemSaveData => {
+  if (!gameplay) return data;
+  const { startingLanguages, ...rest } = gameplay;
+  return {
+    ...data,
+    gameplay: {
+      ...rest,
+      ...(startingLanguages && { startingLanguages: startingLanguages.map(proficiencyGrantToInput) }),
+    },
+  };
 };
 
 /**
@@ -331,6 +357,7 @@ export interface RaceTraitFormData {
   usesAmount: string; // Number of uses when usesType is "fixed"
   usesRecharge: "" | TraitRecharge;
   proficiencies: ProficiencyGrantFormData[]; // What the trait grants on this race
+  featGrants: FeatGrantFormData[]; // Feats it grants on this race (Human: Versatile)
 }
 
 /**
@@ -342,7 +369,7 @@ export interface ProficiencyGrantFormData {
   type: ProficiencyGrantInput["type"];
   count: string;
   options: string[]; // Skill or list item ids
-  group: string; // Tool choices: a tool-groups item id, or "" for none
+  group: string; // Tool or language choices: a tool-groups or language-categories item id, or "" for none
   expertise: boolean; // Skill and tool grants only
 }
 
@@ -479,6 +506,49 @@ export const featureUsesToInput = (
 
 
 /**
+ * A feat grant in a form (FeatGrant). key is the row's React key. A fixed
+ * grant uses feats; a choice uses count, categories and feats (only these,
+ * when any are checked).
+ */
+export interface FeatGrantFormData {
+  key: string;
+  type: "fixed" | "choice";
+  feats: string[];
+  count: ScalingAmountFormData;
+  categories: string[];
+}
+
+// A new grant: a choice of one feat
+export const newFeatGrant = (): FeatGrantFormData => ({
+  key: newDraftKey(),
+  type: "choice",
+  feats: [],
+  count: { ...EMPTY_SCALING_AMOUNT, type: "fixed", value: "1" },
+  categories: [],
+});
+
+export const featGrantToFormData = (grant: FeatGrantType): FeatGrantFormData => ({
+  key: newDraftKey(),
+  type: grant.type,
+  feats: grant.feats?.map((feat) => feat.id) ?? [],
+  count:
+    grant.type === "choice"
+      ? scalingAmountToFormData(grant.count)
+      : { ...EMPTY_SCALING_AMOUNT, type: "fixed", value: "1" },
+  categories: grant.type === "choice" ? grant.categories.map((category) => category.id) : [],
+});
+
+export const featGrantToInput = (grant: FeatGrantFormData): FeatGrantInput =>
+  grant.type === "fixed"
+    ? { type: "fixed", feats: grant.feats }
+    : {
+        type: "choice",
+        count: scalingAmountToInput(grant.count),
+        categories: grant.categories,
+        ...(grant.feats.length && { feats: grant.feats }),
+      };
+
+/**
  * Weapon Mastery a feature grants, in a form: a count, weapon category ids,
  * and "" for melee and ranged weapons alike
  */
@@ -612,6 +682,7 @@ export const EMPTY_RACE_TRAIT: RaceTraitFormData = {
   usesAmount: "",
   usesRecharge: "",
   proficiencies: [],
+  featGrants: [],
 };
 
 const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
@@ -626,11 +697,13 @@ const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
     typeof link.uses?.amount === "number" ? link.uses.amount.toString() : "",
   usesRecharge: link.uses?.recharge ?? "",
   proficiencies: link.proficiencies.map(proficiencyGrantToFormData),
+  featGrants: link.featGrants.map(featGrantToFormData),
 });
 
 const raceTraitToInput = (row: RaceTraitFormData): RaceTraitInput => ({
   trait: row.trait,
   proficiencies: row.proficiencies.map(proficiencyGrantToInput),
+  featGrants: row.featGrants.map(featGrantToInput),
   level: row.level ? Number(row.level) : undefined,
   uses: row.usesType
     ? {
@@ -839,6 +912,10 @@ export const createSystemFormData = (
       singular: system.labels?.equipment?.singular ?? "",
       plural: system.labels?.equipment?.plural ?? "",
     },
+    feat: {
+      singular: system.labels?.feat?.singular ?? "",
+      plural: system.labels?.feat?.plural ?? "",
+    },
   },
   introduction: {
     introduction: system.introduction?.introduction || "",
@@ -862,6 +939,7 @@ export const createSystemFormData = (
       display: currency.id === system.gameplay.displayCurrency,
     })),
     units: system.gameplay?.units,
+    startingLanguages: (system.gameplay?.startingLanguages ?? []).map(proficiencyGrantToFormData),
   },
   guide: system.guide || {},
 });
@@ -871,7 +949,7 @@ export const createSystemFormData = (
 // =============================================================================
 
 export interface SystemMutationData {
-  newSystem: SystemFormData;
+  newSystem: SystemSaveData;
   systemSlug: string;
 }
 
@@ -897,7 +975,7 @@ export interface AdminSystemFormProps {
   system: SystemType;
   isUpdating: boolean;
   optimisticData: Partial<SystemFormData> | null;
-  onSubmit: (data: SystemFormData) => void;
+  onSubmit: (data: SystemSaveData) => void;
   formatLanguagesForForm: (languages: LanguageType[]) => LanguageFormData[];
   // Optional delete functionality
   systemSlug?: string;

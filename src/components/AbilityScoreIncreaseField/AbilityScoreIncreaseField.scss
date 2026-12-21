@@ -1,0 +1,25 @@
+.ability-score-increase-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  width: 100%;
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__preview {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+}

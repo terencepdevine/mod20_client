@@ -2,7 +2,9 @@ import { Outlet, useParams, Link, useLocation } from "react-router-dom";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { useSystem } from "../../hooks/useProvider";
 import {
+  getBackgroundLabel,
   getEquipmentLabel,
+  getFeatLabel,
   getRaceLabel,
   getRoleLabel,
 } from "../../utils/systemLabels";
@@ -157,6 +159,22 @@ const Sidebar: React.FC = () => {
       children: [
         { name: `All ${getEquipmentLabel(system, { plural: true })}`, slug: "" },
         { name: `+ Add ${getEquipmentLabel(system)}`, slug: "new", isAddButton: true },
+      ],
+    },
+    {
+      name: getFeatLabel(system, { plural: true }),
+      slug: "feats",
+      children: [
+        { name: `All ${getFeatLabel(system, { plural: true })}`, slug: "" },
+        { name: `+ Add ${getFeatLabel(system)}`, slug: "new", isAddButton: true },
+      ],
+    },
+    {
+      name: getBackgroundLabel(system, { plural: true }),
+      slug: "backgrounds",
+      children: [
+        { name: `All ${getBackgroundLabel(system, { plural: true })}`, slug: "" },
+        { name: `+ Add ${getBackgroundLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },
     {
