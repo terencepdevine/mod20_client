@@ -31,7 +31,7 @@ export const useDeleteSystem = () => {
       
       return { previousSystems };
     },
-    onSuccess: (_, { systemSlug }) => {
+    onSuccess: () => {
       
       // Invalidate systems query to ensure fresh data
       queryClient.invalidateQueries({

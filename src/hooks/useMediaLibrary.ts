@@ -176,9 +176,6 @@ export const useMediaLibrary = ({
         closeModal();
       }
     },
-    onError: (_err: Error, _variables) => {
-      // Error handling without cache manipulation - local state handles updates
-    },
   });
 
   // Generic mutation for removing image from entity field
@@ -202,13 +199,8 @@ export const useMediaLibrary = ({
         newValue = null;
       }
       
+      // Removed silently: local state handles the UI
       return await updateEntity(config.fieldKey, newValue);
-    },
-    onSuccess: (_data, _variables) => {
-      // Image removed silently - local state handles UI updates
-    },
-    onError: (_err: Error, _variables) => {
-      // Error handling without cache manipulation - local state handles updates
     },
   });
 

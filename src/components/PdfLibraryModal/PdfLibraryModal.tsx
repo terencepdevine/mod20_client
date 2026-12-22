@@ -8,7 +8,6 @@ import "./PdfLibraryModal.scss";
 interface PdfLibraryModalProps {
   isOpen: boolean;
   title: string;
-  systemId: string;
   libraryPdfs: PdfType[];
   selectedPdfIds: string[];
   onClose: () => void;
@@ -22,7 +21,6 @@ interface PdfLibraryModalProps {
 const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
   isOpen,
   title,
-  systemId,
   libraryPdfs,
   selectedPdfIds,
   onClose,
@@ -32,11 +30,12 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
   onDelete,
   isUploading = false,
 }) => {
-  if (!isOpen) return null;
-
+  // Hooks before the early return
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [pdfTitle, setPdfTitle] = useState<string>("");
+
+  if (!isOpen) return null;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -84,7 +83,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
-    } catch (error) {
+    } catch {
       // Error handling done in parent
     }
   };

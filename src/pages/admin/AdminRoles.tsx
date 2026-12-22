@@ -19,7 +19,7 @@ const AdminRoles: React.FC = () => {
   } = useSystem();
 
   if (systemPending) {
-    return <Loading message="Loading system..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
 
   if (systemError && systemErrorMessage !== null) {

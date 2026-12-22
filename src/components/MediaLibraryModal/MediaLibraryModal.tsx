@@ -20,12 +20,12 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
   imagesError = null,
   isUploading = false,
 }) => {
-  if (!isOpen) return null;
-
-  // Upload functionality state
+  // Upload functionality state (hooks before the early return)
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+
+  if (!isOpen) return null;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = event.target.files;

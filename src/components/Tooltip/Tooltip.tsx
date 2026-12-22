@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import "./Tooltip.scss";
@@ -55,15 +55,18 @@ const Tooltip: React.FC<TooltipProps> = ({
   // Use controlled state if provided, otherwise use internal state
   const isOpen =
     controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
-  const setIsOpen = (open: boolean) => {
-    if (controlledIsOpen === undefined) {
-      setInternalIsOpen(open);
-    }
-    onOpenChange?.(open);
-  };
+  const setIsOpen = useCallback(
+    (open: boolean) => {
+      if (controlledIsOpen === undefined) {
+        setInternalIsOpen(open);
+      }
+      onOpenChange?.(open);
+    },
+    [controlledIsOpen, onOpenChange],
+  );
 
   // Calculate tooltip position
-  const calculatePosition = () => {
+  const calculatePosition = useCallback(() => {
     if (!triggerRef.current || !tooltipRef.current) return;
 
     const triggerRect = triggerRef.current.getBoundingClientRect();
@@ -125,7 +128,7 @@ const Tooltip: React.FC<TooltipProps> = ({
       left: `${left}px`,
       zIndex: 9999,
     });
-  };
+  }, [position, offset]);
 
   // Handle show/hide with delay
   const showTooltip = () => {
@@ -183,7 +186,7 @@ const Tooltip: React.FC<TooltipProps> = ({
     if (isOpen && tooltipRef.current) {
       calculatePosition();
     }
-  }, [isOpen, position, offset]);
+  }, [isOpen, calculatePosition]);
 
   // Handle window resize
   useEffect(() => {
@@ -192,7 +195,7 @@ const Tooltip: React.FC<TooltipProps> = ({
     const handleResize = () => calculatePosition();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [isOpen]);
+  }, [isOpen, calculatePosition]);
 
   // Handle click outside for click trigger
   useEffect(() => {
@@ -211,7 +214,7 @@ const Tooltip: React.FC<TooltipProps> = ({
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen, trigger]);
+  }, [isOpen, trigger, setIsOpen]);
 
   // Cleanup timeout on unmount
   useEffect(() => {

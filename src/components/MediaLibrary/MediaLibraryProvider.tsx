@@ -30,11 +30,11 @@ export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
 
   // Simplified modal handlers
   const handleModalAddImage = (imageId: string) => {
-    modalState.config && handleAddImageToField(imageId, modalState.config);
+    if (modalState.config) handleAddImageToField(imageId, modalState.config);
   };
 
   const handleModalRemoveImage = (imageId: string) => {
-    modalState.config && handleRemoveImageFromField(imageId, modalState.config);
+    if (modalState.config) handleRemoveImageFromField(imageId, modalState.config);
   };
 
   // Handle reordering images in a field
@@ -65,30 +65,32 @@ export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
     <MediaLibraryContext.Provider value={contextValue}>
       {children}
       
-      {/* Media Library Modal */}
-      <MediaLibraryModal
-        isOpen={modalState.isOpen}
-        title={
-          modalState.config
-            ? `Choose Images for ${modalState.config.label}`
-            : "Choose Images"
-        }
-        label={modalState.config?.label || "Images"}
-        isMultiple={modalState.config?.isMultiple || false}
-        maxCount={modalState.config?.maxCount}
-        mediaLibraryImages={mediaLibraryImages}
-        currentImages={
-          modalState.config ? getImagesForField(modalState.config) : []
-        }
-        onClose={closeModal}
-        onAddImage={handleModalAddImage}
-        onRemoveImage={handleModalRemoveImage}
-        onDeleteImage={handleImageDelete}
-        onUpload={(files: File[]) => uploadToMediaLibraryMutation({ files, imageType: modalState.config?.type })}
-        isLoadingImages={isLoadingImages}
-        imagesError={imagesError}
-        isUploading={isUploading}
-      />
+      {/* Media Library Modal: mounted while open, so its upload state starts fresh each time */}
+      {modalState.isOpen && (
+        <MediaLibraryModal
+          isOpen={modalState.isOpen}
+          title={
+            modalState.config
+              ? `Choose Images for ${modalState.config.label}`
+              : "Choose Images"
+          }
+          label={modalState.config?.label || "Images"}
+          isMultiple={modalState.config?.isMultiple || false}
+          maxCount={modalState.config?.maxCount}
+          mediaLibraryImages={mediaLibraryImages}
+          currentImages={
+            modalState.config ? getImagesForField(modalState.config) : []
+          }
+          onClose={closeModal}
+          onAddImage={handleModalAddImage}
+          onRemoveImage={handleModalRemoveImage}
+          onDeleteImage={handleImageDelete}
+          onUpload={(files: File[]) => uploadToMediaLibraryMutation({ files, imageType: modalState.config?.type })}
+          isLoadingImages={isLoadingImages}
+          imagesError={imagesError}
+          isUploading={isUploading}
+        />
+      )}
     </MediaLibraryContext.Provider>
   );
 };
