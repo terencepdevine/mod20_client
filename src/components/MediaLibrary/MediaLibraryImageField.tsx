@@ -48,7 +48,7 @@ const SortableImageItem: React.FC<{
     isDragging,
   } = useSortable({ id: image.id });
 
-  const elementRef = useRef<HTMLDivElement>(null);
+  const elementRef = useRef<HTMLDivElement | null>(null);
 
   // Set CSS custom properties for transform and transition
   useEffect(() => {

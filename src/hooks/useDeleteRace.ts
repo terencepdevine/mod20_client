@@ -12,7 +12,7 @@ export const useDeleteRace = (systemSlug: string) => {
   return useMutation({
     mutationFn: ({ sectionSlug }: { sectionSlug: string }) =>
       deleteRace(systemSlug, sectionSlug),
-    onSuccess: (_, { sectionSlug }) => {
+    onSuccess: () => {
       
       // Invalidate system query to update sidebar navigation
       queryClient.invalidateQueries({

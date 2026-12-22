@@ -24,7 +24,7 @@ const AdminSystems: React.FC = () => {
 
   // Only show loading if we don't have any data at all
   if (isPending && !systems) {
-    return <Loading message="Loading systems..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
 
   if (isError) {

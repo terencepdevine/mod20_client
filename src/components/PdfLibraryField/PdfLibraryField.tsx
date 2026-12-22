@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { PdfType } from "@mod20/types";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { DocumentIcon, XMarkIcon, Bars2Icon } from "@heroicons/react/24/outline";
@@ -35,13 +34,11 @@ import "./PdfLibraryField.scss";
 
 interface SortablePdfItemProps {
   pdf: { id: string; name: string; fileId: string };
-  index: number;
   onRemove: (pdfId: string) => void;
 }
 
 const SortablePdfItem: React.FC<SortablePdfItemProps> = ({
   pdf,
-  index,
   onRemove,
 }) => {
   const {
@@ -116,7 +113,7 @@ export const PdfLibraryField: React.FC<PdfLibraryFieldProps> = ({
   }, [value]);
 
   // Fetch PDFs for this system
-  const { data: libraryPdfs = [], isLoading } = useQuery({
+  const { data: libraryPdfs = [] } = useQuery({
     queryKey: ["pdfs", systemId],
     queryFn: () => getPdfsBySystem(systemId),
     enabled: !!systemId,
@@ -237,11 +234,10 @@ export const PdfLibraryField: React.FC<PdfLibraryFieldProps> = ({
                 items={selectedPdfs.map((p) => p.id || p.fileId)}
                 strategy={verticalListSortingStrategy}
               >
-                {selectedPdfs.map((pdf, index) => (
+                {selectedPdfs.map((pdf) => (
                   <SortablePdfItem
                     key={pdf.id || pdf.fileId}
                     pdf={{ ...pdf, id: pdf.id || pdf.fileId }}
-                    index={index}
                     onRemove={handleRemove}
                   />
                 ))}
@@ -268,7 +264,6 @@ export const PdfLibraryField: React.FC<PdfLibraryFieldProps> = ({
         <PdfLibraryModal
           isOpen={isModalOpen}
           title={`Select ${label}`}
-          systemId={systemId}
           libraryPdfs={libraryPdfs}
           selectedPdfIds={selectedPdfIds}
           onClose={() => setIsModalOpen(false)}

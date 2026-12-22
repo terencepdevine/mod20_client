@@ -61,7 +61,7 @@ const SortableLanguageItem: React.FC<SortableLanguageItemProps> = ({
     isDragging,
   } = useSortable({ id: field.id });
 
-  const elementRef = useRef<HTMLDivElement>(null);
+  const elementRef = useRef<HTMLDivElement | null>(null);
 
   // Set CSS custom properties for transform and transition
   useEffect(() => {

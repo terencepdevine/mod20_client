@@ -303,7 +303,7 @@ export async function getImages(systemId?: string): Promise<ImageType[]> {
     } else {
       return [];
     }
-  } catch (error) {
+  } catch {
     // Return empty array instead of throwing to prevent UI crashes
     return [];
   }

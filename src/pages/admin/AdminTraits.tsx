@@ -26,7 +26,7 @@ const AdminTraits: React.FC = () => {
 
   // Loading states
   if (systemPending) {
-    return <Loading message="Loading system..." className="content-wrap" />;
+    return <Loading className="content-wrap" />;
   }
 
   if (systemError && systemErrorMessage !== null) {
@@ -68,7 +68,7 @@ const AdminTraits: React.FC = () => {
             </Link>
           </div>
 
-          {traitsPending && <Loading message="Loading traits..." />}
+          {traitsPending && <Loading />}
 
           {traitsError && traitsErrorMessage && (
             <div className="error-message">

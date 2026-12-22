@@ -112,7 +112,7 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
   }, [value]);
 
   // Fetch PDFs for this system
-  const { data: libraryPdfs = [], isLoading } = useQuery({
+  const { data: libraryPdfs = [] } = useQuery({
     queryKey: ["pdfs", systemId],
     queryFn: () => getPdfsBySystem(systemId),
     enabled: !!systemId,
@@ -271,7 +271,6 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
         <PdfLibraryModal
           isOpen={isModalOpen}
           title={`Select ${label}`}
-          systemId={systemId}
           libraryPdfs={libraryPdfs}
           selectedPdfIds={selectedPdfIds}
           onClose={() => setIsModalOpen(false)}

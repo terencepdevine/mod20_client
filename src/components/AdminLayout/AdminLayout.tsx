@@ -71,7 +71,7 @@ const Sidebar: React.FC = () => {
 
   if (isPending) {
     return (
-      <div className="main__sidebar" noBorderRadius noPadding>
+      <div className="main__sidebar">
         <div>Loading system...</div>
       </div>
     );
@@ -79,7 +79,7 @@ const Sidebar: React.FC = () => {
 
   if (isError || !system) {
     return (
-      <div className="main__sidebar" noBorderRadius noPadding>
+      <div className="main__sidebar">
         <div>Error loading system</div>
       </div>
     );

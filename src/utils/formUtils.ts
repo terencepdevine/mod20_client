@@ -48,61 +48,45 @@ export const getAbilityAbbreviation = (ability: { name?: string; abbr?: string }
   return generateAbbreviation(ability.name || '');
 };
 
+type NestedRecord = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is NestedRecord =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /**
- * Sets a nested value in an object using dot notation
+ * A copy of obj with value at a dot path ("introduction.thumbnailImageId").
+ * Objects along the path are copied, never changed, so cached data stays
+ * as it was.
  */
-const setNestedValue = (obj: any, path: string, value: any): any => {
-  const keys = path.split('.');
-  const lastKey = keys.pop()!;
-  const target = keys.reduce((current, key) => {
-    if (!current[key]) current[key] = {};
-    return current[key];
-  }, obj);
-  target[lastKey] = value;
-  return obj;
+const withNestedValue = (obj: NestedRecord, path: string, value: unknown): NestedRecord => {
+  const [key, ...rest] = path.split('.');
+  if (!rest.length) return { ...obj, [key]: value };
+  const child = obj[key];
+  return { ...obj, [key]: withNestedValue(isRecord(child) ? child : {}, rest.join('.'), value) };
 };
 
 /**
  * Creates system data with local changes for MediaLibrary
  * Handles nested keys like "introduction.thumbnailImageId"
  */
-export const mergeLocalChanges = <T extends Record<string, any>>(
+export const mergeLocalChanges = <T extends object>(
   entity: T | null,
-  localChanges: Record<string, any>
+  localChanges: NestedRecord
 ): T | null => {
   if (!entity) return null;
 
-  const merged = { ...entity };
-
-  // Handle each local change, supporting nested keys
-  Object.keys(localChanges).forEach(key => {
-    if (key.includes('.')) {
-      // Nested key - use setNestedValue
-      setNestedValue(merged, key, localChanges[key]);
-    } else {
-      // Flat key - simple assignment
-      merged[key] = localChanges[key];
-    }
-  });
-
-  return merged;
+  const merged = Object.entries(localChanges).reduce(
+    (result, [key, value]) => withNestedValue(result, key, value),
+    { ...entity } as NestedRecord
+  );
+  // Same shape as entity: only the changed paths differ
+  return merged as T;
 };
 
 /**
  * Converts flat keys with dot notation to nested object structure
  * Example: { "introduction.thumbnailImageId": "123" } => { introduction: { thumbnailImageId: "123" } }
  */
-export const expandNestedKeys = (flatObject: Record<string, any>): Record<string, any> => {
-  const result: Record<string, any> = {};
-
-  Object.keys(flatObject).forEach(key => {
-    if (key.includes('.')) {
-      setNestedValue(result, key, flatObject[key]);
-    } else {
-      result[key] = flatObject[key];
-    }
-  });
-
-  return result;
-};
+export const expandNestedKeys = (flatObject: NestedRecord): Record<string, any> =>
+  Object.entries(flatObject).reduce<NestedRecord>((result, [key, value]) => withNestedValue(result, key, value), {});
 
