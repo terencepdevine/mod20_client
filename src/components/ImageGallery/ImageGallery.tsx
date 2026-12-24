@@ -7,13 +7,13 @@ import IconImageLarge from "../IconImageLarge/IconImageLarge";
 
 interface ImageGalleryProps {
   images: string[];
-  basePath?: string;
+  basePath?: string; // Prefix for each image; none when images are full addresses
   alt?: string;
 }
 
 const ImageGallery: React.FC<ImageGalleryProps> = ({
   images,
-  basePath = "http://localhost:3000/public/img/roles/",
+  basePath = "",
   alt = "",
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);

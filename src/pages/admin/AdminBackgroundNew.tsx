@@ -32,7 +32,6 @@ const AdminBackgroundNew: React.FC = () => {
     <MediaLibraryProvider
       entityType="background"
       entityData={imageFields}
-      queryKey={["background", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

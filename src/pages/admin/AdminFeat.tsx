@@ -8,7 +8,6 @@ import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibrary
 import { useDeleteFeat } from "../../hooks/useDeleteFeat";
 import { useFeatMutation } from "../../hooks/useFeatMutation";
 import { useFeat, useSystem } from "../../hooks/useProvider";
-import { featQueryKey } from "../../loaders/featLoader";
 import { FeatProvider } from "../../provider/FeatProvider";
 
 /**
@@ -54,7 +53,6 @@ const AdminFeatContent: React.FC<{ systemSlug: string; featSlug: string }> = ({ 
     <MediaLibraryProvider
       entityType="feat"
       entityData={{ ...feat, ...localImageChanges }}
-      queryKey={featQueryKey(systemSlug, featSlug)}
       updateEntity={updateFeatField}
       isUpdating={isUpdating}
       systemId={system.id}

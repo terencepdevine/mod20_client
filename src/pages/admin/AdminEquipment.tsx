@@ -8,7 +8,6 @@ import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibrary
 import { useDeleteEquipment } from "../../hooks/useDeleteEquipment";
 import { useEquipmentMutation } from "../../hooks/useEquipmentMutation";
 import { useEquipment, useSystem } from "../../hooks/useProvider";
-import { equipmentQueryKey } from "../../loaders/equipmentLoader";
 import { EquipmentProvider } from "../../provider/EquipmentProvider";
 
 /**
@@ -55,7 +54,6 @@ const AdminEquipmentContent: React.FC<{ systemSlug: string; equipmentSlug: strin
     <MediaLibraryProvider
       entityType="equipment"
       entityData={{ ...item, ...localImageChanges }}
-      queryKey={equipmentQueryKey(systemSlug, equipmentSlug)}
       updateEntity={updateEquipmentField}
       isUpdating={isUpdating}
       systemId={system.id}

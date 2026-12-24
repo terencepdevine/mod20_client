@@ -8,7 +8,6 @@ import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibrary
 import { useDeleteSubrole } from "../../hooks/useDeleteSubrole";
 import { useSubrole, useSystem } from "../../hooks/useProvider";
 import { useSubroleMutation } from "../../hooks/useSubroleMutation";
-import { subroleQueryKey } from "../../loaders/subroleLoader";
 import { roleQuery } from "../../loaders/roleLoader";
 import { SubroleProvider } from "../../provider/SubroleProvider";
 import { SubroleFormData, subroleFormToInput } from "../../types/adminTypes";
@@ -72,7 +71,6 @@ const AdminSubroleContent: React.FC<AdminSubroleContentProps> = ({ systemSlug, r
     <MediaLibraryProvider
       entityType="subrole"
       entityData={{ ...subrole, ...localImageChanges }}
-      queryKey={subroleQueryKey(systemSlug, roleSlug, subroleSlug)}
       updateEntity={updateSubroleField}
       isUpdating={isUpdating}
       systemId={system.id}

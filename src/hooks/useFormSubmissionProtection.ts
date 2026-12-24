@@ -33,7 +33,7 @@ export function useFormSubmissionProtection<TEntity, TFormData extends FieldValu
     // Use JSON.stringify to capture all relevant fields including nested objects
     try {
       const entityKey = {
-        id: (entityData as any)?.id || (entityData as any)?._id,
+        id: (entityData as any)?.id,
         name: (entityData as any)?.name,
         parentRace: (entityData as any)?.parentRace,
       };

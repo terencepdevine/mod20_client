@@ -9,7 +9,6 @@ import { useDeletePower } from "../../hooks/useDeletePower";
 import { usePowerMutation } from "../../hooks/usePowerMutation";
 import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { usePower, useSystem } from "../../hooks/useProvider";
-import { powerQueryKey } from "../../loaders/powerLoader";
 import { PowerProvider } from "../../provider/PowerProvider";
 
 /**
@@ -58,7 +57,6 @@ const AdminPowerContent: React.FC<{ systemSlug: string; powerSlug: string }> = (
     <MediaLibraryProvider
       entityType="power"
       entityData={{ ...power, ...localImageChanges }}
-      queryKey={powerQueryKey(systemSlug, powerSlug)}
       updateEntity={updatePowerField}
       isUpdating={isUpdating}
       systemId={system.id}

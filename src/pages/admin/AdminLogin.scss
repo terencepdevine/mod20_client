@@ -22,6 +22,17 @@
     color: var(--color-text-primary);
   }
 
+  &__forgot {
+    display: block;
+    margin-top: var(--spacing-5);
+    text-align: center;
+    color: var(--content-link);
+
+    &:hover {
+      color: var(--content-link-hover);
+    }
+  }
+
   &__form {
     display: flex;
     flex-direction: column;

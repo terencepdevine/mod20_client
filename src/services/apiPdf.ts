@@ -1,81 +1,19 @@
 import { PdfType } from "@mod20/types";
-import { getAuthHeaders } from "../utils/fetchWithAuth";
+import { deleteItem, getList, saveItem } from "./apiClient";
 
-const API_BASE_URL = "http://localhost:3000/api/v1";
+/** A system's PDF library (admins only) */
+export const getPdfsBySystem = (systemId: string): Promise<PdfType[]> => getList(`/pdfs/system/${systemId}`, "Failed to fetch PDFs");
 
-// Get all PDFs for a system
-export const getPdfsBySystem = async (systemId: string): Promise<PdfType[]> => {
-  const response = await fetch(`${API_BASE_URL}/pdfs/system/${systemId}`, {
-    headers: getAuthHeaders(),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch PDFs");
-  }
-
-  const data = await response.json();
-  return data.data.pdfs;
-};
-
-// Upload PDF to library
-export const uploadPdf = async (
-  file: File,
-  systemId: string,
-  alt?: string
-): Promise<PdfType> => {
+/** Uploads a PDF to a system's library */
+export const uploadPdf = (file: File, systemId: string, alt?: string): Promise<PdfType> => {
   const formData = new FormData();
   formData.append("pdf", file);
   formData.append("system", systemId);
-  if (alt) {
-    formData.append("alt", alt);
-  }
-
-  // Get auth token for FormData upload (don't set Content-Type, browser will set it)
-  const token = localStorage.getItem("authToken");
-  const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-
-  const response = await fetch(`${API_BASE_URL}/pdfs/upload`, {
-    method: "POST",
-    headers,
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || "Failed to upload PDF");
-  }
-
-  const data = await response.json();
-  return data.data.pdf;
+  if (alt) formData.append("alt", alt);
+  return saveItem("POST", "/pdfs/upload", formData, "Failed to upload PDF");
 };
 
-// Delete PDF from library
-export const deletePdf = async (pdfId: string): Promise<void> => {
-  const response = await fetch(`${API_BASE_URL}/pdfs/${pdfId}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
+// Refused while a character sheet offers it: the message says which
+export const deletePdf = (pdfId: string): Promise<void> => deleteItem(`/pdfs/${pdfId}`, "Failed to delete PDF");
 
-  if (!response.ok) {
-    throw new Error("Failed to delete PDF");
-  }
-};
-
-// Update PDF metadata
-export const updatePdf = async (
-  pdfId: string,
-  alt: string
-): Promise<PdfType> => {
-  const response = await fetch(`${API_BASE_URL}/pdfs/${pdfId}`, {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify({ alt }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to update PDF");
-  }
-
-  const data = await response.json();
-  return data.data.pdf;
-};
+export const updatePdf = (pdfId: string, alt: string): Promise<PdfType> => saveItem("PATCH", `/pdfs/${pdfId}`, { alt }, "Failed to update PDF");

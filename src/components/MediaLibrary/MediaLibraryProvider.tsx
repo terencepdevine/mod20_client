@@ -7,7 +7,6 @@ import { MediaLibraryProviderProps, MediaLibraryContextType, ImageFieldConfig } 
 export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
   entityType,
   entityData,
-  queryKey,
   updateEntity,
   isUpdating = false,
   systemId,
@@ -26,7 +25,7 @@ export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
     uploadToMediaLibraryMutation,
     openModal,
     closeModal,
-  } = useMediaLibrary({ entityType, entityData, queryKey, updateEntity, systemId });
+  } = useMediaLibrary({ entityType, entityData, updateEntity, systemId });
 
   // Simplified modal handlers
   const handleModalAddImage = (imageId: string) => {

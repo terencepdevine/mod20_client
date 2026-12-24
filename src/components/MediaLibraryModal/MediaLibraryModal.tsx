@@ -2,7 +2,13 @@ import React, { useRef, useState } from "react";
 import { MediaLibraryModalProps } from "../../types/ImageField";
 import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
+import { useAuth } from "../../contexts/AuthContext";
+import { getImageUrl } from "../../utils/imageUtils";
 import "./MediaLibraryModal.scss";
+
+// The formats the API accepts (no SVG)
+const ACCEPTED_IMAGE_TYPES =
+  "image/jpeg,image/png,image/webp,image/gif,image/avif";
 
 const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
   isOpen,
@@ -20,6 +26,7 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
   imagesError = null,
   isUploading = false,
 }) => {
+  const { isAdmin } = useAuth();
   // Upload functionality state (hooks before the early return)
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -37,8 +44,10 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
     // Validate each file
     for (const file of files) {
       // Validate file type
-      if (!file.type.startsWith("image/")) {
-        toast.error(`"${file.name}" is not an image file - skipping`);
+      if (!ACCEPTED_IMAGE_TYPES.split(",").includes(file.type)) {
+        toast.error(
+          `"${file.name}" is not a JPEG, PNG, WebP, GIF or AVIF image - skipping`,
+        );
         continue;
       }
 
@@ -112,52 +121,54 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
         </div>
 
         <div className="modal-body">
-          {/* Upload Section */}
-          <div className="modal-upload-section">
-            <h3>Upload New Images</h3>
-            <div className="upload-field-content">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFileChange}
-                className="upload-input"
-                disabled={isUploading}
-              />
+          {/* Upload Section: admins only (the API refuses anyone else) */}
+          {isAdmin && (
+            <div className="modal-upload-section">
+              <h3>Upload New Images</h3>
+              <div className="upload-field-content">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_IMAGE_TYPES}
+                  multiple
+                  onChange={handleFileChange}
+                  className="upload-input"
+                  disabled={isUploading}
+                />
 
-              {previews.length > 0 && (
-                <div className="image-previews">
-                  <h5>Selected Images ({selectedFiles.length}):</h5>
-                  <div className="preview-grid">
-                    {previews.map((preview, index) => (
-                      <div key={index} className="preview-item">
-                        <img
-                          src={preview}
-                          alt={`Preview ${index + 1}`}
-                          className="preview-image"
-                        />
-                        <span className="preview-filename">
-                          {selectedFiles[index]?.name}
-                        </span>
-                      </div>
-                    ))}
+                {previews.length > 0 && (
+                  <div className="image-previews">
+                    <h5>Selected Images ({selectedFiles.length}):</h5>
+                    <div className="preview-grid">
+                      {previews.map((preview, index) => (
+                        <div key={index} className="preview-item">
+                          <img
+                            src={preview}
+                            alt={`Preview ${index + 1}`}
+                            className="preview-image"
+                          />
+                          <span className="preview-filename">
+                            {selectedFiles[index]?.name}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              <Button
-                type="button"
-                onClick={handleUpload}
-                disabled={selectedFiles.length === 0 || isUploading}
-                className="upload-btn"
-              >
-                {isUploading
-                  ? `Uploading ${selectedFiles.length} images...`
-                  : `Upload ${selectedFiles.length} Image${selectedFiles.length !== 1 ? "s" : ""} to Media Library`}
-              </Button>
+                <Button
+                  type="button"
+                  onClick={handleUpload}
+                  disabled={selectedFiles.length === 0 || isUploading}
+                  className="upload-btn"
+                >
+                  {isUploading
+                    ? `Uploading ${selectedFiles.length} images...`
+                    : `Upload ${selectedFiles.length} Image${selectedFiles.length !== 1 ? "s" : ""} to Media Library`}
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Media Library Grid */}
           <div className="modal-media-library-section">
@@ -185,7 +196,7 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                       className={`modal-media-library-item ${isInField ? "in-field" : ""}`}
                     >
                       <img
-                        src={`http://localhost:3000/public/img/media/${image.filename}`}
+                        src={getImageUrl(image.filename, "original")}
                         alt={image.alt || image.originalName}
                         className="modal-media-library-image"
                       />
@@ -220,16 +231,18 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                               {label} Full
                             </Button>
                           )}
-                          <Button
-                            type="button"
-                            onClick={() =>
-                              onDeleteImage(imageId, image.originalName)
-                            }
-                            variant="danger"
-                            size="s"
-                          >
-                            Delete
-                          </Button>
+                          {isAdmin && (
+                            <Button
+                              type="button"
+                              onClick={() =>
+                                onDeleteImage(imageId, image.originalName)
+                              }
+                              variant="danger"
+                              size="s"
+                            >
+                              Delete
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -238,7 +251,7 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                 {mediaLibraryImages.length === 0 && !isLoadingImages && (
                   <div className="no-images-message">
                     <p>No images in media library.</p>
-                    <p>Upload some images first.</p>
+                    {isAdmin && <p>Upload some images first.</p>}
                   </div>
                 )}
               </div>

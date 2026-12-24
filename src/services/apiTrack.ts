@@ -1,77 +1,19 @@
 import { TrackInput, TrackType } from "@mod20/types";
-import { getAuthHeaders } from "../utils/fetchWithAuth";
+import { deleteItem, getItem, getList, saveItem } from "./apiClient";
 
-const API_URL = "http://127.0.0.1:3000/api/v1";
+const tracks = (systemSlug: string, trackSlug?: string) => `/systems/${systemSlug}/tracks${trackSlug ? `/${trackSlug}` : ""}`;
 
-const tracksUrl = (systemSlug: string, trackSlug?: string) =>
-  `${API_URL}/systems/${systemSlug}/tracks${trackSlug ? `/${trackSlug}` : ""}`;
+export const getTracks = (systemSlug: string): Promise<TrackType[]> => getList(tracks(systemSlug), "Failed getting tracks");
 
-// The API's message (e.g. a validation error), or a fallback
-const errorMessage = async (res: Response, fallback: string) => {
-  const body = await res.json().catch(() => null);
-  return body?.message || res.statusText || fallback;
-};
+export const getTrack = (systemSlug: string, trackSlug: string): Promise<TrackType> =>
+  getItem(tracks(systemSlug, trackSlug), "Failed getting track");
 
-export async function getTracks(systemSlug: string): Promise<TrackType[]> {
-  const res = await fetch(tracksUrl(systemSlug));
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed getting tracks"));
+export const createTrack = (systemSlug: string, track: TrackInput): Promise<TrackType> =>
+  saveItem("POST", tracks(systemSlug), track, "Failed creating track");
 
-  const { data }: { data: { items: TrackType[] } } = await res.json();
-  return data.items;
-}
+/** Updates the fields sent; sent thresholds replace the track's */
+export const updateTrack = (systemSlug: string, trackSlug: string, track: Partial<TrackInput>): Promise<TrackType> =>
+  saveItem("PATCH", tracks(systemSlug, trackSlug), track, "Failed saving track");
 
-export async function getTrack(
-  systemSlug: string,
-  trackSlug: string,
-): Promise<TrackType> {
-  const res = await fetch(tracksUrl(systemSlug, trackSlug));
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed getting track"));
-
-  const { data }: { data: TrackType } = await res.json();
-  return data;
-}
-
-export async function createTrack(
-  systemSlug: string,
-  track: TrackInput,
-): Promise<TrackType> {
-  const res = await fetch(tracksUrl(systemSlug), {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(track),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed creating track"));
-
-  const { data }: { data: TrackType } = await res.json();
-  return data;
-}
-
-/**
- * Updates the fields sent; sent thresholds replace the track's
- */
-export async function updateTrack(
-  systemSlug: string,
-  trackSlug: string,
-  track: Partial<TrackInput>,
-): Promise<TrackType> {
-  const res = await fetch(tracksUrl(systemSlug, trackSlug), {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(track),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed saving track"));
-
-  const { data }: { data: TrackType } = await res.json();
-  return data;
-}
-
-export async function deleteTrack(
-  systemSlug: string,
-  trackSlug: string,
-): Promise<void> {
-  const res = await fetch(tracksUrl(systemSlug, trackSlug), {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed deleting track"));
-}
+export const deleteTrack = (systemSlug: string, trackSlug: string): Promise<void> =>
+  deleteItem(tracks(systemSlug, trackSlug), "Failed deleting track");

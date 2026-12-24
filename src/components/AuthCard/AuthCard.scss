@@ -1,0 +1,45 @@
+.auth-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--spacing-5);
+  background-color: var(--surface-l0);
+
+  &__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+    width: 100%;
+    max-width: 400px;
+    padding: var(--spacing-9);
+    background-color: var(--surface-l2);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-l);
+  }
+
+  &__title {
+    margin: 0;
+    text-align: center;
+    color: var(--content-primary);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__link {
+    color: var(--content-link);
+
+    &:hover {
+      color: var(--content-link-hover);
+    }
+  }
+}

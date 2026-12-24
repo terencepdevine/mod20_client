@@ -26,7 +26,8 @@ type EntityWithImages = {
 export const useImages = ({ systemId, enabled = true }: UseImagesOptions = {}) => {
   return useQuery({
     queryKey: ["images", systemId],
-    queryFn: () => getImages(systemId),
+    // Only runs once the system id is known (enabled)
+    queryFn: () => (systemId ? getImages(systemId) : Promise.resolve([])),
     enabled: enabled && !!systemId,
   });
 };

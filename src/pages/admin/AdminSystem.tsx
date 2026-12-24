@@ -73,7 +73,6 @@ const AdminSystemContent: React.FC = () => {
     <MediaLibraryProvider
       entityType="system"
       entityData={systemWithLocalChanges}
-      queryKey={["system", system.slug]}
       updateEntity={updateSystemField}
       isUpdating={isUpdating}
       systemId={system.id}

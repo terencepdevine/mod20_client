@@ -1,11 +1,11 @@
 // Utility functions for handling different image versions
 
-const API_BASE_URL = 'http://localhost:3000';
+import { publicFileUrl } from '../services/apiClient';
 
 export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'background' | 'thumbnail' | 'original' = 'gallery'): string => {
   if (!baseFilename) return '';
 
-  const baseUrl = `${API_BASE_URL}/public/img/media/`;
+  const baseUrl = publicFileUrl('img/media/');
 
   // If requesting original, return as-is
   if (imageType === 'original') {
@@ -30,5 +30,5 @@ export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'backgr
 // URL of a PDF library file (character sheets store the library filename as fileId)
 export const getPdfUrl = (filename: string): string => {
   if (!filename) return '';
-  return `${API_BASE_URL}/public/pdf/library/${filename}`;
+  return publicFileUrl(`pdf/library/${filename}`);
 };
