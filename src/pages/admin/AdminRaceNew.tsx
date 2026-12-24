@@ -54,7 +54,6 @@ const AdminRaceNew: React.FC = () => {
     <MediaLibraryProvider
       entityType="race"
       entityData={imageFields}
-      queryKey={["race", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

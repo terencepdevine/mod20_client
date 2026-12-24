@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { setUserRole, signup } from "../../services/apiUser";
 import "./AdminUserNew.scss";
 
 const AdminUserNew: React.FC = () => {
@@ -24,41 +25,14 @@ const AdminUserNew: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:3000/api/v1/users/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-          passwordConfirm,
-        }),
-      });
+      const { user } = await signup({ name, email, password, passwordConfirm });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to create user");
-      }
-
-      const data = await response.json();
-      const userId = data.data.user._id;
-
-      // If admin role selected, update the user role
+      // Sign-ups are users; an admin role is set afterwards
       if (role === "admin") {
-        const token = localStorage.getItem("authToken");
-        const updateResponse = await fetch(`http://127.0.0.1:3000/api/v1/users/${userId}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
-          },
-          body: JSON.stringify({ role: "admin" }),
-        });
-
-        if (!updateResponse.ok) {
-          toast.warning("User created but failed to set admin role");
+        try {
+          await setUserRole(user.id, "admin");
+        } catch (error) {
+          toast.warning(`User created, but not made an admin: ${error instanceof Error ? error.message : "unknown error"}`);
         }
       }
 

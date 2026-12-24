@@ -1,66 +1,20 @@
 import { FeatInput, FeatType } from "@mod20/types";
-import { getAuthHeaders } from "../utils/fetchWithAuth";
+import { deleteItem, getItem, getList, saveItem } from "./apiClient";
 
-const API_URL = "http://127.0.0.1:3000/api/v1";
+const feats = (systemSlug: string) => `/systems/${systemSlug}/feats`;
 
-const featsUrl = (systemSlug: string) => `${API_URL}/systems/${systemSlug}/feats`;
+/** A system's feats, sorted by name */
+export const getFeats = (systemSlug: string): Promise<FeatType[]> => getList(feats(systemSlug), "Failed getting feats");
 
-// The API's error message, or a fallback
-const errorMessage = async (res: Response, fallback: string): Promise<string> => {
-  const body = await res.json().catch(() => ({}));
-  return body.message || `${fallback} (${res.status})`;
-};
+/** One feat, with its features */
+export const getFeat = (systemSlug: string, featSlug: string): Promise<FeatType> =>
+  getItem(`${feats(systemSlug)}/${featSlug}`, `Failed getting feat ${featSlug}`);
 
-/**
- * A system's feats, sorted by name
- */
-export async function getFeats(systemSlug: string): Promise<FeatType[]> {
-  const res = await fetch(featsUrl(systemSlug));
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed getting feats"));
+export const createFeat = (systemSlug: string, feat: FeatInput): Promise<FeatType> =>
+  saveItem("POST", feats(systemSlug), feat, "Failed creating feat");
 
-  const { data }: { data: { feats: FeatType[] } } = await res.json();
-  return data.feats;
-}
+export const updateFeat = (systemSlug: string, featSlug: string, feat: FeatInput): Promise<FeatType> =>
+  saveItem("PATCH", `${feats(systemSlug)}/${featSlug}`, feat, `Failed updating feat ${featSlug}`);
 
-/**
- * One feat, with its features
- */
-export async function getFeat(systemSlug: string, featSlug: string): Promise<FeatType> {
-  const res = await fetch(`${featsUrl(systemSlug)}/${featSlug}`);
-  if (!res.ok) throw new Error(await errorMessage(res, `Failed getting feat ${featSlug}`));
-
-  const { data }: { data: { feat: FeatType } } = await res.json();
-  return data.feat;
-}
-
-export async function createFeat(systemSlug: string, feat: FeatInput): Promise<FeatType> {
-  const res = await fetch(featsUrl(systemSlug), {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(feat),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed creating feat"));
-
-  const { data }: { data: { feat: FeatType } } = await res.json();
-  return data.feat;
-}
-
-export async function updateFeat(systemSlug: string, featSlug: string, feat: FeatInput): Promise<FeatType> {
-  const res = await fetch(`${featsUrl(systemSlug)}/${featSlug}`, {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(feat),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, `Failed updating feat ${featSlug}`));
-
-  const { data }: { data: { feat: FeatType } } = await res.json();
-  return data.feat;
-}
-
-export async function deleteFeat(systemSlug: string, featSlug: string): Promise<void> {
-  const res = await fetch(`${featsUrl(systemSlug)}/${featSlug}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, `Failed deleting feat ${featSlug}`));
-}
+export const deleteFeat = (systemSlug: string, featSlug: string): Promise<void> =>
+  deleteItem(`${feats(systemSlug)}/${featSlug}`, `Failed deleting feat ${featSlug}`);

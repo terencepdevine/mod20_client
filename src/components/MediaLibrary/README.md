@@ -57,7 +57,6 @@ const updateRoleField = async (fieldKey: string, value: any) => {
 <MediaLibraryProvider
   entityType="role"
   entityData={role}
-  queryKey={["role", systemSlug, sectionSlug]}
   updateEntity={updateRoleField}
   isUpdating={isUpdatingRole}
 >
@@ -126,7 +125,6 @@ const updateSystemField = async (fieldKey: string, value: any) => {
 <MediaLibraryProvider
   entityType="system"
   entityData={system}
-  queryKey={["system", systemSlug]}
   updateEntity={updateSystemField}
   isUpdating={isUpdatingSystem}
 >
@@ -179,7 +177,6 @@ const updateCharacterField = async (fieldKey: string, value: any) => {
 <MediaLibraryProvider
   entityType="character"  
   entityData={character}
-  queryKey={["character", characterId]}
   updateEntity={updateCharacterField}
   isUpdating={isUpdatingCharacter}
 >

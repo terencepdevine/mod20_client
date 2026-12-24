@@ -65,7 +65,6 @@ const AdminSubroleNewContent: React.FC<{ systemSlug: string; roleSlug: string }>
     <MediaLibraryProvider
       entityType="subrole"
       entityData={imageFields}
-      queryKey={["subrole", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

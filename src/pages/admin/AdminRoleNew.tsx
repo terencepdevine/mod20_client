@@ -54,7 +54,6 @@ const AdminRoleNew: React.FC = () => {
     <MediaLibraryProvider
       entityType="role"
       entityData={imageFields}
-      queryKey={["role", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

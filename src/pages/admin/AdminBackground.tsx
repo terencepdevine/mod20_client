@@ -8,7 +8,6 @@ import { MediaLibraryProvider } from "../../components/MediaLibrary/MediaLibrary
 import { useDeleteBackground } from "../../hooks/useDeleteBackground";
 import { useBackgroundMutation } from "../../hooks/useBackgroundMutation";
 import { useBackground, useSystem } from "../../hooks/useProvider";
-import { backgroundQueryKey } from "../../loaders/backgroundLoader";
 import { BackgroundProvider } from "../../provider/BackgroundProvider";
 
 /**
@@ -54,7 +53,6 @@ const AdminBackgroundContent: React.FC<{ systemSlug: string; backgroundSlug: str
     <MediaLibraryProvider
       entityType="background"
       entityData={{ ...background, ...localImageChanges }}
-      queryKey={backgroundQueryKey(systemSlug, backgroundSlug)}
       updateEntity={updateBackgroundField}
       isUpdating={isUpdating}
       systemId={system.id}

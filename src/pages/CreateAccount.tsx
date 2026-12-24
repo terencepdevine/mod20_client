@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import { signup } from "../services/apiUser";
 import "./CreateAccount.scss";
 
 const CreateAccount: React.FC = () => {
@@ -23,23 +24,7 @@ const CreateAccount: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:3000/api/v1/users/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-          passwordConfirm,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to create account");
-      }
+      await signup({ name, email, password, passwordConfirm });
 
       toast.success("Account created successfully! You can now log in.");
       navigate("/admin");

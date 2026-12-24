@@ -42,7 +42,6 @@ const AdminPowerNew: React.FC = () => {
     <MediaLibraryProvider
       entityType="power"
       entityData={imageFields}
-      queryKey={["power", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

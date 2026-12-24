@@ -32,7 +32,6 @@ const AdminFeatNew: React.FC = () => {
     <MediaLibraryProvider
       entityType="feat"
       entityData={imageFields}
-      queryKey={["feat", "new"]}
       updateEntity={updateImageField}
       isUpdating={isCreating}
       systemId={system.id}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ImageFieldProps } from '../../types/ImageField';
 import { Button } from "@mds/ui";
+import { getImageUrl } from '../../utils/imageUtils';
 import './ImageField.scss';
 
 const ImageField: React.FC<ImageFieldProps> = ({
@@ -49,7 +50,7 @@ const ImageField: React.FC<ImageFieldProps> = ({
           {currentImages.map((image, index) => (
             <div key={image.id} className="image-field-item">
               <img
-                src={`http://localhost:3000/public/img/media/${image.filename}`}
+                src={getImageUrl(image.filename, "original")}
                 alt={image.alt || `${label} ${index + 1}`}
                 className="image-field-image"
               />

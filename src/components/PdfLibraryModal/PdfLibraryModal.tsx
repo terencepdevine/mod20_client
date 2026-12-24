@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { PdfType } from "@mod20/types";
 import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
+import { useAuth } from "../../contexts/AuthContext";
 import { DocumentIcon } from "@heroicons/react/24/outline";
 import "./PdfLibraryModal.scss";
 
@@ -30,6 +31,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
   onDelete,
   isUploading = false,
 }) => {
+  const { isAdmin } = useAuth();
   // Hooks before the early return
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -55,7 +57,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
 
     setSelectedFile(file);
     // Set default title from filename (without extension)
-    const defaultTitle = file.name.replace(/\.pdf$/i, '');
+    const defaultTitle = file.name.replace(/\.pdf$/i, "");
     setPdfTitle(defaultTitle);
   };
 
@@ -115,58 +117,60 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
         </div>
 
         <div className="pdf-modal-body">
-          {/* Upload Section */}
-          <div className="pdf-modal-upload-section">
-            <h3>Upload New PDF</h3>
-            <div className="pdf-upload-field-content">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/pdf"
-                onChange={handleFileChange}
-                className="pdf-upload-input"
-                disabled={isUploading}
-              />
+          {/* Upload Section: admins only (the API refuses anyone else) */}
+          {isAdmin && (
+            <div className="pdf-modal-upload-section">
+              <h3>Upload New PDF</h3>
+              <div className="pdf-upload-field-content">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf"
+                  onChange={handleFileChange}
+                  className="pdf-upload-input"
+                  disabled={isUploading}
+                />
 
-              {selectedFile && (
-                <>
-                  <div className="pdf-preview">
-                    <DocumentIcon className="pdf-preview-icon" />
-                    <div className="pdf-preview-info">
-                      <p className="pdf-preview-name">{selectedFile.name}</p>
-                      <p className="pdf-preview-size">
-                        {formatFileSize(selectedFile.size)}
-                      </p>
+                {selectedFile && (
+                  <>
+                    <div className="pdf-preview">
+                      <DocumentIcon className="pdf-preview-icon" />
+                      <div className="pdf-preview-info">
+                        <p className="pdf-preview-name">{selectedFile.name}</p>
+                        <p className="pdf-preview-size">
+                          {formatFileSize(selectedFile.size)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="pdf-title-input-wrapper">
-                    <label htmlFor="pdf-title" className="pdf-title-label">
-                      Title
-                    </label>
-                    <input
-                      id="pdf-title"
-                      type="text"
-                      value={pdfTitle}
-                      onChange={(e) => setPdfTitle(e.target.value)}
-                      placeholder="e.g., Cleric of the Sun Domain"
-                      className="pdf-title-input"
-                      disabled={isUploading}
-                    />
-                  </div>
-                </>
-              )}
+                    <div className="pdf-title-input-wrapper">
+                      <label htmlFor="pdf-title" className="pdf-title-label">
+                        Title
+                      </label>
+                      <input
+                        id="pdf-title"
+                        type="text"
+                        value={pdfTitle}
+                        onChange={(e) => setPdfTitle(e.target.value)}
+                        placeholder="e.g., Cleric of the Sun Domain"
+                        className="pdf-title-input"
+                        disabled={isUploading}
+                      />
+                    </div>
+                  </>
+                )}
 
-              <Button
-                type="button"
-                onClick={handleUpload}
-                disabled={!selectedFile || !pdfTitle.trim() || isUploading}
-                className="pdf-upload-btn"
-              >
-                {isUploading ? "Uploading..." : "Upload to PDF Library"}
-              </Button>
+                <Button
+                  type="button"
+                  onClick={handleUpload}
+                  disabled={!selectedFile || !pdfTitle.trim() || isUploading}
+                  className="pdf-upload-btn"
+                >
+                  {isUploading ? "Uploading..." : "Upload to PDF Library"}
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* PDF Library Grid */}
           <div className="pdf-modal-library-section">
@@ -174,7 +178,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
             {libraryPdfs.length === 0 ? (
               <div className="pdf-no-pdfs-message">
                 <p>No PDFs in library for this system.</p>
-                <p>Upload a PDF first.</p>
+                {isAdmin && <p>Upload a PDF first.</p>}
               </div>
             ) : (
               <div className="pdf-library-grid">
@@ -190,8 +194,12 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
                         <DocumentIcon />
                       </div>
                       <div className="pdf-library-info">
-                        <p className="pdf-name">{pdf.alt || pdf.originalName}</p>
-                        <p className="pdf-size">{formatFileSize(pdf.fileSize)}</p>
+                        <p className="pdf-name">
+                          {pdf.alt || pdf.originalName}
+                        </p>
+                        <p className="pdf-size">
+                          {formatFileSize(pdf.fileSize)}
+                        </p>
                       </div>
                       <div className="pdf-library-buttons">
                         {isPdfSelected ? (
@@ -211,13 +219,15 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
                             Select
                           </Button>
                         )}
-                        <Button
-                          type="button"
-                          onClick={() => onDelete(pdf.id, pdf.originalName)}
-                          variant="danger"
-                        >
-                          Delete
-                        </Button>
+                        {isAdmin && (
+                          <Button
+                            type="button"
+                            onClick={() => onDelete(pdf.id, pdf.originalName)}
+                            variant="danger"
+                          >
+                            Delete
+                          </Button>
+                        )}
                       </div>
                     </div>
                   );

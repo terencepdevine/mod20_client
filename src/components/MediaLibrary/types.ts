@@ -27,7 +27,6 @@ export interface MediaLibraryContextType {
 export interface MediaLibraryProviderProps {
   entityType: string; // e.g., 'role', 'system', 'race'
   entityData: any; // Current entity data
-  queryKey: string[]; // Query key for the entity
   updateEntity: (fieldKey: string, value: any) => Promise<any>; // Function to update entity
   isUpdating?: boolean;
   systemId?: string; // System ID for filtering images

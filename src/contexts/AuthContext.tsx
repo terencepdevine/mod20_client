@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { login as loginRequest } from "../services/apiUser";
 
 interface User {
   id: string;
@@ -13,6 +14,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  isAdmin: boolean; // Only admins change content and media (the API checks too)
   isLoading: boolean;
 }
 
@@ -36,28 +38,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
-    const response = await fetch("http://127.0.0.1:3000/api/v1/users/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
+    const signedIn = await loginRequest(email, password);
+    const signedInUser = { id: signedIn.user.id, name: signedIn.user.name, email: signedIn.user.email, role: signedIn.user.role };
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Login failed");
-    }
+    setToken(signedIn.token);
+    setUser(signedInUser);
 
-    const data = await response.json();
-    const { token: authToken, data: userData } = data;
-
-    setToken(authToken);
-    setUser(userData.user);
-
-    // Store in localStorage
-    localStorage.setItem("authToken", authToken);
-    localStorage.setItem("authUser", JSON.stringify(userData.user));
+    // Kept for the next visit (apiClient reads the token from here)
+    localStorage.setItem("authToken", signedIn.token);
+    localStorage.setItem("authUser", JSON.stringify(signedInUser));
   };
 
   const logout = () => {
@@ -73,6 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     login,
     logout,
     isAuthenticated: !!token,
+    isAdmin: !!token && user?.role === "admin",
     isLoading,
   };
 

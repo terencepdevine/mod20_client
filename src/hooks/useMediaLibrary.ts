@@ -14,7 +14,6 @@ import { ImageFieldConfig } from '../components/MediaLibrary/types';
 interface UseMediaLibraryProps {
   entityType: string; // e.g., 'role', 'system', 'race'
   entityData: any; // Current entity data
-  queryKey: string[]; // Query key for the entity (e.g., ['role', systemSlug, sectionSlug])
   updateEntity: (fieldKey: string, value: any) => Promise<any>; // Function to update entity
   systemId?: string; // System ID for filtering images
 }
@@ -27,7 +26,6 @@ const getNestedValue = (obj: any, path: string): any => {
 export const useMediaLibrary = ({
   entityType,
   entityData,
-  queryKey,
   updateEntity,
   systemId
 }: UseMediaLibraryProps) => {
@@ -84,67 +82,27 @@ export const useMediaLibrary = ({
     },
   });
 
-  // Mutation for permanently deleting image from media library
+  // Permanently deletes an image from the media library. The API refuses
+  // while anything uses it, and its message says what does.
   const { mutate: deleteImageMutation } = useMutation({
-    mutationFn: async (imageId: string) => {
-      await deleteImage(imageId);
-    },
+    mutationFn: deleteImage,
     onMutate: async (imageId: string) => {
-      // Cancel any outgoing refetches
       await queryClient.cancelQueries({ queryKey: ["images", systemId] });
-      await queryClient.cancelQueries({ queryKey });
-      
-      // Snapshot the previous values
-      const previousImages = queryClient.getQueryData(["images", systemId]);
-      const previousEntity = queryClient.getQueryData(queryKey);
-      
-      // Optimistically remove image from images list
-      queryClient.setQueryData(["images", systemId], (old: any) => {
-        if (!Array.isArray(old)) return old;
-        return old.filter((img: any) => img.id !== imageId);
-      });
-      
-      // Optimistically remove image from entity data
-      queryClient.setQueryData(queryKey, (old: any) => {
-        if (!old) return old;
-        
-        const entityToUpdate = old.role || old.system || old.race || old; // Handle different response structures
-        const updatedEntity = { ...entityToUpdate };
-        
-        // Remove from any image ID arrays
-        Object.keys(updatedEntity).forEach(key => {
-          if (Array.isArray(updatedEntity[key]) && key.toLowerCase().includes('image')) {
-            updatedEntity[key] = updatedEntity[key].filter((id: string) => id !== imageId);
-          }
-          
-          // Remove from single image ID fields
-          if (updatedEntity[key] === imageId && key.toLowerCase().includes('image')) {
-            updatedEntity[key] = null;
-          }
-        });
-        
-        return { ...old, [entityType]: updatedEntity };
-      });
-      
-      return { previousImages, previousEntity };
+      const previousImages = queryClient.getQueryData<ImageType[]>(["images", systemId]);
+      // Optimistically take it out of the library
+      queryClient.setQueryData<ImageType[]>(["images", systemId], (old) =>
+        Array.isArray(old) ? old.filter((image) => image.id !== imageId) : old,
+      );
+      return { previousImages };
     },
-    onSuccess: () => {
-      // Image deleted silently from media library
-    },
-    onError: (_err: Error, _imageId, context) => {
-      // Roll back the optimistic updates
+    onError: (err: Error, _imageId, context) => {
       if (context?.previousImages) {
         queryClient.setQueryData(["images", systemId], context.previousImages);
       }
-      if (context?.previousEntity) {
-        queryClient.setQueryData(queryKey, context.previousEntity);
-      }
-      // Failed deletion handled silently
+      toast.error(err.message);
     },
     onSettled: () => {
-      // Always refetch after mutation settles
       queryClient.invalidateQueries({ queryKey: ["images", systemId] });
-      queryClient.invalidateQueries({ queryKey });
     },
   });
 
@@ -257,7 +215,7 @@ export const useMediaLibrary = ({
   };
 
   const handleImageDelete = (imageId: string, imageName: string) => {
-    if (window.confirm(`Are you sure you want to permanently delete "${imageName}" from the media library? This action cannot be undone and will remove the image from all ${entityType}s.`)) {
+    if (window.confirm(`Are you sure you want to permanently delete "${imageName}" from the media library? This action cannot be undone.`)) {
       deleteImageMutation(imageId);
     }
   };

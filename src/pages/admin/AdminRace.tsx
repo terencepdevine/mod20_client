@@ -84,7 +84,6 @@ const AdminRaceContent: React.FC = () => {
     <MediaLibraryProvider
       entityType="race"
       entityData={raceWithLocalChanges}
-      queryKey={["race", systemSlug || "", sectionSlug || ""]}
       updateEntity={updateRaceField}
       isUpdating={isUpdating}
       systemId={system.id}

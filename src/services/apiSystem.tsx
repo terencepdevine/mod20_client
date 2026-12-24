@@ -1,371 +1,65 @@
-import {
-  RaceType,
-  RaceInput,
-  RoleType,
-  RoleInput,
-  SystemType,
-  SystemNavigationType,
-  ImageType,
-} from "@mod20/types";
-import { getAuthHeaders } from "../utils/fetchWithAuth";
+import { RaceType, RaceInput, RoleType, RoleInput, SystemType, SystemNavigationType, ImageType } from "@mod20/types";
+import { deleteItem, getItem, getList, saveItem } from "./apiClient";
 import { SystemSaveData } from "../types/adminTypes";
 
-const API_URL = "http://127.0.0.1:3000/api/v1";
+export const getSystem = (systemSlug: string): Promise<SystemType> =>
+  getItem(`/systems/${systemSlug}`, `Failed getting system ${systemSlug}`);
 
-export async function getSystem(systemSlug: string): Promise<SystemType> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}`);
-  if (!res.ok) throw Error(`Failed getting System ${systemSlug}`);
+export const getSystems = (): Promise<SystemType[]> => getList("/systems", "Failed getting systems");
 
-  const { data }: { data: SystemType } = await res.json();
-  return data;
-}
+export const createEditSystem = (systemData: SystemSaveData, systemSlug?: string): Promise<SystemType> =>
+  systemSlug
+    ? saveItem("PATCH", `/systems/${systemSlug}`, systemData, "Failed updating the system")
+    : saveItem("POST", "/systems", systemData, "Failed creating the system");
 
-export async function getSystems(): Promise<SystemType[]> {
-  const res = await fetch(`${API_URL}/systems/`);
-  if (!res.ok) throw Error(`Failed getting Systems`);
+export const deleteSystem = (systemSlug: string): Promise<void> =>
+  deleteItem(`/systems/${systemSlug}`, `Failed deleting system ${systemSlug}`);
 
-  const { data }: { data: SystemType[] } = await res.json();
-  return data;
-}
+export const getNavigation = (systemSlug: string): Promise<SystemNavigationType> =>
+  getItem(`/systems/${systemSlug}/navigation`, `Failed getting the navigation of ${systemSlug}`);
 
-export async function createEditSystem(
-  systemData: SystemSaveData,
-  systemSlug?: string,
-): Promise<SystemType> {
+export const getRoles = (systemSlug: string): Promise<RoleType[]> =>
+  getList(`/systems/${systemSlug}/roles`, "Failed getting roles");
 
-  let res: Response;
+export const getRole = (systemSlug: string, sectionSlug: string): Promise<RoleType> =>
+  getItem(`/systems/${systemSlug}/roles/${sectionSlug}`, `Failed getting role ${sectionSlug}`);
 
-  if (!systemSlug) {
-    res = await fetch(`${API_URL}/systems/`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(systemData),
-    });
-  } else {
-    res = await fetch(`${API_URL}/systems/${systemSlug}`, {
-      method: "PATCH",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(systemData),
-    });
-  }
+export const createRole = (systemSlug: string, roleData: RoleInput): Promise<RoleType> =>
+  saveItem("POST", `/systems/${systemSlug}/roles`, roleData, "Failed creating the role");
 
-  if (!res.ok) {
-    const errorData = await res.json();
-    throw Error(
-      `Failed to ${systemSlug ? 'update' : 'create'} System: ${errorData.message || res.statusText}`,
-    );
-  }
+export const updateRole = (systemSlug: string, sectionSlug: string, roleData: Partial<RoleInput>): Promise<RoleType> =>
+  saveItem("PATCH", `/systems/${systemSlug}/roles/${sectionSlug}`, roleData, `Failed updating role ${sectionSlug}`);
 
-  const { data }: { data: SystemType } = await res.json();
-  return data;
-}
+export const deleteRole = (systemSlug: string, sectionSlug: string): Promise<void> =>
+  deleteItem(`/systems/${systemSlug}/roles/${sectionSlug}`, `Failed deleting role ${sectionSlug}`);
 
-export async function deleteSystem(systemSlug: string): Promise<void> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed deleting System ${systemSlug}: ${res.status} - ${errorText}`);
-  }
-}
+export const getRaces = (systemSlug: string): Promise<RaceType[]> =>
+  getList(`/systems/${systemSlug}/races`, "Failed getting races");
 
-// export async function createEditSystem(newSystem, id) {
-//   const res = await fetch(`${API_URL}/systems`);
-// }
+export const getRace = (systemSlug: string, sectionSlug: string): Promise<RaceType> =>
+  getItem(`/systems/${systemSlug}/races/${sectionSlug}`, `Failed getting race ${sectionSlug}`);
 
-// export async function updateSystem(newSystem: {
-//   name: string;
-//   version?: string;
-//   introduction?: string;
-// }): Promise<SystemType> {
-//   const res = await fetch(`${API_URL}/systems/:id`, {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/json",
-//     },
-//     body: JSON.stringify(newSystem),
-//   });
+// The API derives the slug from the name
+export const createRace = (systemSlug: string, raceData: RaceInput): Promise<RaceType> =>
+  saveItem("POST", `/systems/${systemSlug}/races`, raceData, "Failed creating the race");
 
-//   if (!res.ok) {
-//     const errorData = await res.json();
-//     throw Error(
-//       `Failed to update System: ${errorData.message || res.statusText}`,
-//     );
-//   }
+export const updateRace = (systemSlug: string, sectionSlug: string, raceData: Partial<RaceInput>): Promise<RaceType> =>
+  saveItem("PATCH", `/systems/${systemSlug}/races/${sectionSlug}`, raceData, `Failed updating race ${sectionSlug}`);
 
-//   const { data }: { data: System } = await res.json();
-//   return data;
-// }
+// Refused while it has subraces: the message says which
+export const deleteRace = (systemSlug: string, sectionSlug: string): Promise<void> =>
+  deleteItem(`/systems/${systemSlug}/races/${sectionSlug}`, `Failed deleting race ${sectionSlug}`);
 
-export async function getRoles(systemSlug: string): Promise<RoleType[]> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/roles`);
-  if (!res.ok) throw Error(`Failed getting Roles for System #${systemSlug}`);
+// Media library: a system's images
+export const getImages = (systemId: string): Promise<ImageType[]> =>
+  getList(`/images?systemId=${encodeURIComponent(systemId)}`, "Failed getting the media library");
 
-  const { data }: { data: RoleType[] } = await res.json();
-  return data;
-}
+export const getImage = (imageId: string): Promise<ImageType> => getItem(`/images/${imageId}`, `Failed getting image ${imageId}`);
 
-export async function getRole(
-  systemSlug: string,
-  sectionSlug: string,
-): Promise<RoleType> {
-  const res = await fetch(
-    `${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`,
-  );
+export const uploadImage = (formData: FormData): Promise<ImageType> => saveItem("POST", "/images", formData, "Failed uploading image");
 
-  if (!res.ok) throw new Error(`Failed getting Role #${sectionSlug}`);
+export const updateImage = (imageId: string, imageData: Partial<ImageType>): Promise<ImageType> =>
+  saveItem("PATCH", `/images/${imageId}`, imageData, "Failed updating image");
 
-  const { data }: { data: { role: RoleType } } = await res.json();
-  return data.role;
-}
-
-export async function getRaces(systemSlug: string): Promise<unknown> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/races`);
-  if (!res.ok) throw Error(`Failed getting Races for System #${systemSlug}`);
-
-  const { data }: { data: RaceType[] } = await res.json();
-  return data;
-}
-
-export async function getRace(
-  systemSlug: string,
-  sectionSlug: string,
-): Promise<RaceType> {
-  const res = await fetch(
-    `${API_URL}/systems/${systemSlug}/races/${sectionSlug}`,
-  );
-  if (!res.ok) throw Error(`Failed getting Race #${sectionSlug}`);
-
-  const { data }: { data: { race: RaceType } } = await res.json();
-  return data.race;
-}
-
-export async function getNavigation(systemSlug: string): Promise<SystemNavigationType> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/navigation`);
-  if (!res.ok) throw Error(`Failed getting System ${systemSlug}`);
-
-  const { data }: { data: SystemNavigationType } = await res.json();
-  return data;
-}
-
-export async function createRole(
-  systemSlug: string,
-  roleData: RoleInput
-): Promise<RoleType> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/roles`, {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(roleData),
-  });
-  
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(errorData.message || `Failed creating Role: ${res.status}`);
-  }
-
-  const response = await res.json();
-  
-  if (response.data?.role) {
-    return response.data.role;
-  } else if (response.data) {
-    return response.data;
-  } else {
-    throw new Error("Invalid response format from create role API");
-  }
-}
-
-export async function updateRole(
-  systemSlug: string,
-  sectionSlug: string,
-  roleData: Partial<RoleInput>
-): Promise<RoleType> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`, {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(roleData),
-  });
-  
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed updating Role ${sectionSlug}: ${res.status} - ${errorText}`);
-  }
-
-  const { data }: { data: { role: RoleType } } = await res.json();
-  return data.role;
-}
-
-export async function deleteRole(
-  systemSlug: string,
-  sectionSlug: string
-): Promise<void> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/roles/${sectionSlug}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed deleting Role ${sectionSlug}: ${res.status} - ${errorText}`);
-  }
-}
-
-export async function updateRace(
-  systemSlug: string,
-  sectionSlug: string,
-  raceData: Partial<RaceInput>
-): Promise<RaceType> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/races/${sectionSlug}`, {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(raceData),
-  });
-  
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed updating Race ${sectionSlug}: ${res.status} - ${errorText}`);
-  }
-
-  const { data }: { data: { race: RaceType } } = await res.json();
-  return data.race;
-}
-
-export async function deleteRace(
-  systemSlug: string,
-  sectionSlug: string
-): Promise<void> {
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/races/${sectionSlug}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  
-  if (!res.ok) {
-    // e.g. "Elf still has subraces (...)"
-    const errorData = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(errorData.message || `Failed deleting Race ${sectionSlug}: ${res.status}`);
-  }
-}
-
-export async function createRace(
-  systemSlug: string,
-  raceData: RaceInput
-): Promise<RaceType> {
-  // The API derives the slug from the name
-  const res = await fetch(`${API_URL}/systems/${systemSlug}/races`, {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(raceData),
-  });
-  
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(errorData.message || `Failed creating Race: ${res.status}`);
-  }
-
-  const response = await res.json();
-  
-  if (response.data?.race) {
-    return response.data.race;
-  } else if (response.data) {
-    return response.data;
-  } else {
-    throw new Error("Invalid response format from create race API");
-  }
-}
-
-
-// Media Library API Functions
-export async function getImages(systemId?: string): Promise<ImageType[]> {
-  try {
-    const url = systemId 
-      ? `${API_URL}/images?systemId=${systemId}`
-      : `${API_URL}/images`;
-    const res = await fetch(url);
-    
-    if (!res.ok) {
-      if (res.status === 404) {
-        return [];
-      }
-      throw Error(`Failed getting images from media library: ${res.status} ${res.statusText}`);
-    }
-
-    const responseData = await res.json();
-    
-    // Handle different response structures
-    if (responseData.data && responseData.data.images && Array.isArray(responseData.data.images)) {
-      return responseData.data.images;
-    } else if (responseData.data && Array.isArray(responseData.data)) {
-      return responseData.data;
-    } else if (Array.isArray(responseData)) {
-      return responseData;
-    } else {
-      return [];
-    }
-  } catch {
-    // Return empty array instead of throwing to prevent UI crashes
-    return [];
-  }
-}
-
-export async function getImage(imageId: string): Promise<ImageType> {
-  const res = await fetch(`${API_URL}/images/${imageId}`);
-  if (!res.ok) throw Error(`Failed getting image ${imageId}`);
-
-  const { data }: { data: ImageType } = await res.json();
-  return data;
-}
-
-export async function uploadImage(formData: FormData): Promise<ImageType> {
-  const token = localStorage.getItem("authToken");
-  const headers: HeadersInit = {};
-
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`${API_URL}/images`, {
-    method: "POST",
-    headers,
-    body: formData,
-  });
-  
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw Error(`Failed uploading image: ${res.status} ${res.statusText} - ${errorText}`);
-  }
-
-  const responseData = await res.json();
-  
-  // Handle different response structures
-  if (responseData.data) {
-    return responseData.data;
-  } else if (responseData.id) {
-    return responseData;
-  } else {
-    throw Error('Unexpected response format from upload API');
-  }
-}
-
-export async function updateImage(imageId: string, imageData: Partial<ImageType>): Promise<ImageType> {
-  const res = await fetch(`${API_URL}/images/${imageId}`, {
-    method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(imageData),
-  });
-  
-  if (!res.ok) throw Error(`Failed updating image ${imageId}`);
-
-  const { data }: { data: ImageType } = await res.json();
-  return data;
-}
-
-export async function deleteImage(imageId: string): Promise<void> {
-  const res = await fetch(`${API_URL}/images/${imageId}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-  
-  if (!res.ok) throw Error(`Failed deleting image ${imageId}`);
-}
+// Refused while anything uses it: the message says what
+export const deleteImage = (imageId: string): Promise<void> => deleteItem(`/images/${imageId}`, "Failed deleting image");

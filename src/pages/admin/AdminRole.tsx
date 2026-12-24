@@ -90,7 +90,6 @@ const AdminRoleContent: React.FC = () => {
     <MediaLibraryProvider
       entityType="role"
       entityData={roleWithLocalChanges}
-      queryKey={["role", systemSlug || "", sectionSlug || ""]}
       updateEntity={updateRoleField}
       isUpdating={isUpdating}
       systemId={system.id}
