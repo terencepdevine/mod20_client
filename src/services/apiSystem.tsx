@@ -100,7 +100,7 @@ export async function deleteSystem(systemSlug: string): Promise<void> {
 //   return data;
 // }
 
-export async function getRoles(systemSlug: string): Promise<unknown> {
+export async function getRoles(systemSlug: string): Promise<RoleType[]> {
   const res = await fetch(`${API_URL}/systems/${systemSlug}/roles`);
   if (!res.ok) throw Error(`Failed getting Roles for System #${systemSlug}`);
 

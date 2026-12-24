@@ -6,6 +6,7 @@ import Input from "../Input/Input";
 import Label from "../Label/Label";
 import Select from "../Select/Select";
 import type { RoleColumnFormData } from "../../types/adminTypes";
+import type { CastingTableView } from "../../utils/castingTables";
 import { newDraftKey } from "../../utils/draftKey";
 import {
   cellProblem,
@@ -25,6 +26,8 @@ interface ClassTableEditorProps {
   proficiencyBonus: number[]; // The system's, by level (index = level - 1)
   distanceUnit: string; // The system's distance abbreviation, for distance cells ("ft")
   features: FeatureType[]; // The role's features (names shown by level)
+  // The role's casting resource tables, shown read-only after the columns
+  castingTables?: CastingTableView[];
   error?: string; // The form's validation message
 }
 
@@ -76,8 +79,9 @@ ColumnCell.displayName = "ColumnCell";
  * reformatted, reordered and deleted; cells are checked against the column's
  * format as you type. Keyboard: arrows move between cells (left and right at
  * the edge of the text), Enter moves down, Ctrl+D fills down from the cell.
- * A controlled field, for use with react-hook-form's Controller; it saves
- * with the role form.
+ * Casting resource tables (Spell Slots, ...) show read-only after the
+ * columns; they are edited on the power system. A controlled field, for use
+ * with react-hook-form's Controller; it saves with the role form.
  */
 export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
   value,
@@ -86,6 +90,7 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
   proficiencyBonus,
   distanceUnit,
   features,
+  castingTables = [],
   error,
 }) => {
   const tableRef = useRef<HTMLTableElement>(null);
@@ -324,6 +329,14 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
                   </th>
                 );
               })}
+              {castingTables.flatMap((table) =>
+                table.columns.map((column, index) => (
+                  <th key={`${table.key}-${index}`} scope="col" className="class-table-editor__read-only">
+                    <span className="class-table-editor__casting-title">{table.title}</span>
+                    {column}
+                  </th>
+                )),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -351,6 +364,13 @@ export const ClassTableEditor: React.FC<ClassTableEditorProps> = ({
                     onCellFocus={setActiveCell}
                   />
                 ))}
+                {castingTables.flatMap((table) =>
+                  (table.rows[level] ?? []).map((cell, index) => (
+                    <td key={`${table.key}-${index}`} className="class-table-editor__read-only">
+                      {cell}
+                    </td>
+                  )),
+                )}
               </tr>
             ))}
           </tbody>

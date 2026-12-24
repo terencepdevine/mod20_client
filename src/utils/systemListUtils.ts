@@ -17,6 +17,9 @@ interface SystemListMeta {
   // Lists whose items can link to an item of another list (the API's
   // SYSTEM_LIST_LINKS): a tool's group, a weapon proficiency's category
   link?: SystemListLinkMeta;
+  // Lists whose items say what they measure (the API's
+  // SYSTEM_LIST_KINDS_WITH_TIME_KIND): time units
+  hasTimeKind?: boolean;
 }
 
 /**
@@ -138,6 +141,18 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
     singular: "language category",
     description:
       "How common languages are, such as Standard or Rare. Language choices can offer a category: \"Choose 2 Standard languages\".",
+  },
+  "time-units": {
+    label: "Time Units",
+    singular: "time unit",
+    description:
+      "What casting times and durations are measured in: action types (Action, Bonus Action), reactions, and lengths of time (Minute, Hour). Durations use lengths.",
+    hasTimeKind: true,
+  },
+  "area-shapes": {
+    label: "Area Shapes",
+    singular: "area shape",
+    description: "The shapes of a power's area of effect, such as Cone, Line or Sphere.",
   },
 };
 

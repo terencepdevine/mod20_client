@@ -1,0 +1,76 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// Power system page (interim layout; redesigned from Figma later)
+.power-system-page {
+  &__facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin: 0 0 var(--spacing-7);
+    padding: var(--spacing-5);
+    background-color: var(--surface-l2);
+    border: var(--border-width-xs) solid var(--border-primary);
+    border-radius: var(--radius-m);
+  }
+
+  &__fact {
+    @include text(m);
+  }
+
+  &__label {
+    @include text(m, bold);
+
+    display: inline;
+  }
+
+  &__value {
+    display: inline;
+    margin: 0 0 0 var(--spacing-2);
+  }
+
+  &__categories {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+
+    .power-system-page__value {
+      display: block;
+      margin: 0;
+    }
+  }
+
+  &__table-section {
+    margin-top: var(--spacing-7);
+  }
+
+  &__note {
+    @include text(s);
+
+    color: var(--content-secondary);
+  }
+
+  &__scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  &__table {
+    @include text(s);
+
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--spacing-2) var(--spacing-3);
+      text-align: center;
+      border-bottom: var(--border-width-xs) solid var(--border-secondary);
+    }
+
+    thead th {
+      color: var(--content-secondary);
+      white-space: nowrap;
+      background-color: var(--surface-l3);
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import React from "react";
+import { AbilityType } from "@mod20/types";
 import {
   Control,
+  Controller,
   UseFormRegister,
   useFieldArray,
   useFormState,
@@ -10,6 +12,7 @@ import {
 import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
+import { PowerGrantsField } from "../PowerGrantsField";
 import Textarea from "../Textarea/Textarea";
 import TextEditor from "../TextEditor/TextEditor";
 import { useRaceLabel } from "../../hooks/useRaceLabel";
@@ -18,6 +21,7 @@ import {
   EMPTY_LINEAGE_OPTION,
   RaceFormData,
 } from "../../types/adminTypes";
+import { validatePowerGrants } from "../../types/powerGrantForm";
 import "./LineagesSection.scss";
 
 // The API's limits
@@ -27,6 +31,9 @@ const MAX_OPTIONS = 12;
 interface FormProps {
   control: Control<RaceFormData>;
   register: UseFormRegister<RaceFormData>;
+  systemSlug: string; // Power grants come from the system's powers
+  abilities: AbilityType[];
+  maxLevel: number; // The system's highest character level
 }
 
 // Shows the first message among errors, if any
@@ -38,16 +45,17 @@ const FieldErrors: React.FC<{ messages: Array<string | undefined> }> = ({ messag
 interface OptionLevelsProps extends FormProps {
   lineageIndex: number;
   optionIndex: number;
-  maxLevel: number;
 }
 
 // The levels of one option: what it grants at each character level
 const OptionLevels: React.FC<OptionLevelsProps> = ({
   control,
   register,
+  systemSlug,
+  abilities,
+  maxLevel,
   lineageIndex,
   optionIndex,
-  maxLevel,
 }) => {
   const name = `lineages.${lineageIndex}.options.${optionIndex}.levels` as const;
   const { fields, append, remove } = useFieldArray({ control, name });
@@ -85,10 +93,27 @@ const OptionLevels: React.FC<OptionLevelsProps> = ({
               Remove
             </Button>
           </div>
+          <Controller
+            control={control}
+            name={`${name}.${levelIndex}.powerGrants`}
+            rules={{ validate: (grants) => validatePowerGrants(grants, maxLevel) }}
+            render={({ field: grantsField }) => (
+              <PowerGrantsField
+                id={`lineage-level-${field.id}-powers`}
+                systemSlug={systemSlug}
+                value={grantsField.value}
+                onChange={grantsField.onChange}
+                abilities={abilities}
+                columns={[]}
+                maxLevel={maxLevel}
+              />
+            )}
+          />
           <FieldErrors
             messages={[
               levelErrors?.[levelIndex]?.level?.message,
               levelErrors?.[levelIndex]?.text?.message,
+              levelErrors?.[levelIndex]?.powerGrants?.message,
             ]}
           />
         </div>
@@ -100,7 +125,7 @@ const OptionLevels: React.FC<OptionLevelsProps> = ({
         // Lineage levels usually step by two (1, 3, 5)
         onClick={() => {
           const highest = Math.max(0, ...levels.map((entry) => entry.level || 0));
-          append({ level: highest ? Math.min(maxLevel, highest + 2) : 1, text: "" });
+          append({ level: highest ? Math.min(maxLevel, highest + 2) : 1, text: "", powerGrants: [] });
         }}
       >
         + Add Level
@@ -111,16 +136,11 @@ const OptionLevels: React.FC<OptionLevelsProps> = ({
 
 interface LineageOptionsProps extends FormProps {
   lineageIndex: number;
-  maxLevel: number;
 }
 
 // The options of one lineage (e.g. Drow, High Elf, Wood Elf)
-const LineageOptions: React.FC<LineageOptionsProps> = ({
-  control,
-  register,
-  lineageIndex,
-  maxLevel,
-}) => {
+const LineageOptions: React.FC<LineageOptionsProps> = ({ lineageIndex, ...form }) => {
+  const { control, register } = form;
   const name = `lineages.${lineageIndex}.options` as const;
   const { fields, append, remove } = useFieldArray({
     control,
@@ -158,13 +178,7 @@ const LineageOptions: React.FC<LineageOptionsProps> = ({
             maxLength={500}
             {...register(`${name}.${optionIndex}.description`)}
           />
-          <OptionLevels
-            control={control}
-            register={register}
-            lineageIndex={lineageIndex}
-            optionIndex={optionIndex}
-            maxLevel={maxLevel}
-          />
+          <OptionLevels {...form} lineageIndex={lineageIndex} optionIndex={optionIndex} />
         </div>
       ))}
       <FieldErrors messages={[optionErrors?.root?.message]} />
@@ -181,20 +195,15 @@ const LineageOptions: React.FC<LineageOptionsProps> = ({
   );
 };
 
-interface LineagesSectionProps extends FormProps {
-  maxLevel: number; // The system's highest character level
-}
+type LineagesSectionProps = FormProps;
 
 /**
  * Edits a race's in-page lineage choices (2024 style, e.g. Elven Lineage):
  * each lineage has options, and each option what it grants at some levels.
  * They're shown as a table on the race page. Larger variants are subraces.
  */
-export const LineagesSection: React.FC<LineagesSectionProps> = ({
-  control,
-  register,
-  maxLevel,
-}) => {
+export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
+  const { control, register } = form;
   const { fields, append, remove } = useFieldArray({ control, name: "lineages" });
   const raceLabel = useRaceLabel();
   const { errors } = useFormState({ control, name: "lineages" });
@@ -231,12 +240,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = ({
             label="Description (Optional)"
             placeholder="Shown above the table, e.g. how the choice is made..."
           />
-          <LineageOptions
-            control={control}
-            register={register}
-            lineageIndex={lineageIndex}
-            maxLevel={maxLevel}
-          />
+          <LineageOptions {...form} lineageIndex={lineageIndex} />
         </div>
       ))}
 

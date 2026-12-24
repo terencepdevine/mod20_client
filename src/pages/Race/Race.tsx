@@ -21,6 +21,7 @@ import { LineageTable } from "../../components/LineageTable";
 import { RaceCard } from "../../components/RaceCard";
 import { RaceStatBlock } from "../../components/RaceStatBlock";
 import { FeatGrantText } from "../../components/FeatGrantText";
+import { PowerGrantText } from "../../components/PowerGrantText";
 import "./Race.scss";
 
 const Race: React.FC = () => {
@@ -40,11 +41,11 @@ const Race: React.FC = () => {
 
 interface TraitCardProps {
   link: RaceTraitType;
-  systemSlug: string; // For feat links
+  systemSlug: string; // For feat and power links
   featLabels: { singular: string; plural: string }; // What the system calls feats
 }
 
-// One trait, with its level and uses as badges and the feats it grants
+// One trait, with its level and uses as badges and the feats and powers it grants
 const TraitCard: React.FC<TraitCardProps> = ({ link, systemSlug, featLabels }) => (
   <article className="race-page__trait">
     <header className="race-page__trait-header">
@@ -65,6 +66,11 @@ const TraitCard: React.FC<TraitCardProps> = ({ link, systemSlug, featLabels }) =
       <p key={index} className="race-page__trait-grant text-s">
         <FeatGrantText grant={grant} systemSlug={systemSlug} columns={[]} featLabels={featLabels} />
       </p>
+    ))}
+    {link.powerGrants.map((grant, index) => (
+      <div key={index} className="race-page__trait-grant text-s">
+        <PowerGrantText grant={grant} systemSlug={systemSlug} columns={[]} />
+      </div>
     ))}
   </article>
 );
@@ -236,7 +242,7 @@ const RaceContent: React.FC = () => {
                 {hasText(lineage.description) && (
                   <div dangerouslySetInnerHTML={{ __html: lineage.description }} />
                 )}
-                <LineageTable lineage={lineage} />
+                <LineageTable lineage={lineage} systemSlug={systemSlug as string} />
               </section>
             ))}
 

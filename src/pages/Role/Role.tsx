@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link, useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { RoleType } from "@mod20/types";
@@ -13,6 +14,10 @@ import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
 import { FeatureEntry } from "../../components/FeatureEntry";
 import { hasText, htmlExcerpt } from "../../utils/htmlUtils";
 import { RoleCoreTraits } from "../../components/RoleCoreTraits";
+import { CastingSection } from "../../components/CastingSection";
+import { PowerList } from "../../components/PowerList";
+import { usePowers } from "../../hooks/usePowers";
+import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { formatMulticlassRule } from "../../utils/multiclassing";
 import { withArticle } from "../../utils/roleUtils";
 import Loading from "../../components/Loading/Loading";
@@ -37,6 +42,11 @@ const RoleContent: React.FC = () => {
   const navigation = useNavigation();
   const { data, isError, error } = useRole();
   const { data: systemData } = useSystem();
+  const { systemSlug } = useParams();
+  // Each casting entry's full power system (tables, formulas)
+  const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
+  // The role's power lists
+  const { data: powers = [] } = usePowers(systemSlug as string);
 
   const role = data as RoleType;
 
@@ -101,6 +111,7 @@ const RoleContent: React.FC = () => {
     { id: "core-traits", label: `Core ${roleLabel} Traits` },
     ...(multiclassing?.enabled ? [{ id: "becoming", label: `Becoming ${withArticle(role.name)}` }] : []),
     { id: "hit-points", label: "Hit Points" },
+    ...role.casting.map((entry) => ({ id: `casting-${entry.powerSystem.slug}`, label: entry.powerSystem.name })),
     ...(featureRows.length > 0 ? [{ id: "features", label: "Features" }] : []),
     ...(subroles.length > 0 ? [{ id: "subroles", label: `${role.name} ${subrolesLabel}` }] : []),
   ];
@@ -178,6 +189,26 @@ const RoleContent: React.FC = () => {
               {hitPointAbilityName} modifier, or {averageHitPoints} + your{" "}
               {hitPointAbilityName} modifier
             </p>
+
+            {role.casting.map((entry) => (
+              <Fragment key={entry.powerSystem.id}>
+                <CastingSection
+                  id={`casting-${entry.powerSystem.slug}`}
+                  casting={entry}
+                  powerSystem={powerSystems.find((powerSystem) => powerSystem.id === entry.powerSystem.id)}
+                  columns={role.columns}
+                />
+                <PowerList
+                  title={`${role.name} ${entry.powerSystem.labels.power.plural} List`}
+                  powerSystem={entry.powerSystem}
+                  powers={powers.filter(
+                    (power) =>
+                      power.powerSystem.id === entry.powerSystem.id && power.roles.some((listed) => listed.id === role.id),
+                  )}
+                  linkTo={(power) => `/systems/${systemData.slug}/powers/${entry.powerSystem.slug}/${power.slug}`}
+                />
+              </Fragment>
+            ))}
 
             {featureRows.length > 0 && (
               <Heading size="large" id="features">

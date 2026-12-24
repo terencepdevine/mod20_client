@@ -1,0 +1,29 @@
+// Functional admin styles; restyle when the admin design exists
+.admin-power-form {
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  // A line of related inputs: casting time, range, area, duration
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-4);
+  }
+
+  &__component {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-4);
+    padding: var(--spacing-3) 0;
+    border-bottom: var(--border-width-xs) solid var(--border-tertiary);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--content-secondary);
+  }
+}

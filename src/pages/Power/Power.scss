@@ -1,0 +1,38 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// Power page (interim layout; redesigned from Figma later)
+.power-page {
+  // "Level 3 Evocation (Sorcerer, Wizard)"
+  &__tier-line {
+    @include text(m, italic);
+
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+  }
+
+  &__stat {
+    @include text(m);
+  }
+
+  &__label {
+    @include text(m, bold);
+
+    display: inline;
+  }
+
+  &__value {
+    display: inline;
+    margin: 0 0 0 var(--spacing-2);
+  }
+
+  &__tier-title {
+    @include text(m, bold);
+  }
+}

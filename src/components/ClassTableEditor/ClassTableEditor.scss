@@ -65,6 +65,13 @@
     white-space: nowrap;
   }
 
+  // The resource a read-only casting column belongs to ("Spell Slots")
+  &__casting-title {
+    display: block;
+    color: var(--content-tertiary);
+    font-size: var(--font-size-2xs);
+  }
+
   &__features {
     min-width: var(--spacing-20);
     white-space: normal;

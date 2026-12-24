@@ -72,6 +72,7 @@ const AdminSubroleNewContent: React.FC<{ systemSlug: string; roleSlug: string }>
     >
       <AdminSubroleForm
         role={role}
+        roleCasting={role.casting}
         system={system}
         isUpdating={isCreating}
         optimisticData={null}

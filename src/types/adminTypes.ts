@@ -48,6 +48,8 @@ import {
   StartingEquipmentFormData,
   startingEquipmentFormToInput,
 } from "./startingEquipmentForm";
+import { CastingFormData, castingFormToInput, castingToFormData } from "./castingForm";
+import { PowerGrantFormData, powerGrantToFormData, powerGrantToInput } from "./powerGrantForm";
 
 // =============================================================================
 // FORM DATA TYPES
@@ -87,7 +89,8 @@ export interface SystemGameplayFormData {
  * Form data for System admin components
  * Uses form-specific types for nested arrays that differ from API representation
  */
-export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
+// The system's character data (roles, races) is edited on its own pages, not here
+export type SystemFormData = Omit<Partial<SystemType>, 'gameplay' | 'character'> & {
   gameplay?: SystemGameplayFormData;
 };
 
@@ -125,6 +128,7 @@ export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterS
   columns: RoleColumnFormData[]; // Class table columns, in display order
   subroleLevel: number; // The level the subrole is chosen at
   startingEquipment: StartingEquipmentFormData; // No options means none
+  casting: CastingFormData[]; // One entry per power system
 };
 
 /**
@@ -273,14 +277,17 @@ export interface RaceLineageOptionFormData {
   optionId: string;
   name: string;
   description: string; // Plain text
-  levels: RaceLineageLevel[];
+  levels: RaceLineageLevelFormData[];
 }
+
+/** A lineage option's level in the race form: its text and the powers it grants */
+export type RaceLineageLevelFormData = RaceLineageLevel<PowerGrantFormData>;
 
 export const EMPTY_LINEAGE_OPTION: RaceLineageOptionFormData = {
   optionId: "",
   name: "",
   description: "",
-  levels: [{ level: 1, text: "" }],
+  levels: [{ level: 1, text: "", powerGrants: [] }],
 };
 
 export const EMPTY_LINEAGE: RaceLineageFormData = {
@@ -299,7 +306,11 @@ const raceLineageToFormData = (lineage: RaceLineageType): RaceLineageFormData =>
     optionId: option.id,
     name: option.name,
     description: option.description ?? "",
-    levels: option.levels,
+    levels: option.levels.map((level) => ({
+      level: level.level,
+      text: level.text,
+      powerGrants: level.powerGrants.map(powerGrantToFormData),
+    })),
   })),
 });
 
@@ -311,7 +322,11 @@ const raceLineageToInput = (lineage: RaceLineageFormData): RaceLineageInput => (
     ...(option.optionId && { id: option.optionId }),
     name: option.name.trim(),
     description: option.description.trim() || undefined,
-    levels: option.levels.map(({ level, text }) => ({ level, text: text.trim() })),
+    levels: option.levels.map(({ level, text, powerGrants }) => ({
+      level,
+      text: text.trim(),
+      powerGrants: powerGrants.map(powerGrantToInput),
+    })),
   })),
 });
 
@@ -358,6 +373,7 @@ export interface RaceTraitFormData {
   usesRecharge: "" | TraitRecharge;
   proficiencies: ProficiencyGrantFormData[]; // What the trait grants on this race
   featGrants: FeatGrantFormData[]; // Feats it grants on this race (Human: Versatile)
+  powerGrants: PowerGrantFormData[]; // Powers it grants on this race
 }
 
 /**
@@ -683,6 +699,7 @@ export const EMPTY_RACE_TRAIT: RaceTraitFormData = {
   usesRecharge: "",
   proficiencies: [],
   featGrants: [],
+  powerGrants: [],
 };
 
 const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
@@ -698,12 +715,14 @@ const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
   usesRecharge: link.uses?.recharge ?? "",
   proficiencies: link.proficiencies.map(proficiencyGrantToFormData),
   featGrants: link.featGrants.map(featGrantToFormData),
+  powerGrants: link.powerGrants.map(powerGrantToFormData),
 });
 
 const raceTraitToInput = (row: RaceTraitFormData): RaceTraitInput => ({
   trait: row.trait,
   proficiencies: row.proficiencies.map(proficiencyGrantToInput),
   featGrants: row.featGrants.map(featGrantToInput),
+  powerGrants: row.powerGrants.map(powerGrantToInput),
   level: row.level ? Number(row.level) : undefined,
   uses: row.usesType
     ? {
@@ -763,10 +782,12 @@ export const roleFormToInput = ({
   multiclass,
   columns,
   startingEquipment,
+  casting,
   ...data
 }: RoleFormData): RoleInput => ({
   ...data,
   startingEquipment: startingEquipmentFormToInput(startingEquipment),
+  casting: casting.map(castingFormToInput),
   hitDie: data.hitDie ? (Number(data.hitDie) as RoleHitDie) : undefined,
   proficiencies: data.proficiencies.map(proficiencyGrantToInput),
   multiclass: {
@@ -874,6 +895,7 @@ export const createRoleFormData = (
       values: column.values,
     })) ?? [],
   startingEquipment: createStartingEquipmentFormData(role?.startingEquipment, gameplay.displayCurrency),
+  casting: role?.casting.map(castingToFormData) ?? [],
   characterSheets: role?.characterSheets || [],
 });
 
@@ -1018,18 +1040,21 @@ export interface AdminTraitFormProps extends BaseAdminFormProps<TraitFormData> {
  */
 export type SubroleFormData = Pick<SubroleInput, "name" | "introduction" | "characterSheets"> & {
   proficiencies: ProficiencyGrantFormData[];
+  casting: CastingFormData[]; // Power systems the subrole adds
 };
 
 export const createSubroleFormData = (subrole?: SubroleType): SubroleFormData => ({
   name: subrole?.name ?? "",
   introduction: subrole?.introduction ?? "",
   proficiencies: subrole?.proficiencies.map(proficiencyGrantToFormData) ?? [],
+  casting: subrole?.casting.map(castingToFormData) ?? [],
   characterSheets: subrole?.characterSheets ?? [],
 });
 
 export const subroleFormToInput = (data: SubroleFormData): SubroleInput => ({
   ...data,
   proficiencies: data.proficiencies.map(proficiencyGrantToInput),
+  casting: data.casting.map(castingFormToInput),
 });
 
 /**
@@ -1040,6 +1065,8 @@ export interface AdminSubroleFormProps extends BaseAdminFormProps<SubroleFormDat
   // The parent role: its name, columns (column amounts) and subrole level
   // (where features start)
   role: SubroleRoleSummary;
+  // The role's casting: a subrole can't add a power system its role uses
+  roleCasting: Array<{ powerSystem: { id: string; name: string } }>;
   system: SystemType;
   onRefetch?: () => void;
 }

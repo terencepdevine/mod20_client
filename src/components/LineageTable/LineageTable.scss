@@ -24,6 +24,12 @@
     font-weight: var(--font-weight-medium);
   }
 
+  &__powers {
+    display: block;
+    margin-top: var(--spacing-2);
+    font-size: var(--font-size-xs);
+  }
+
   &__option-description {
     display: block;
     margin-top: var(--spacing-2);

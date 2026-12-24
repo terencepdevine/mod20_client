@@ -1,0 +1,19 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// Casting on role and subrole pages (interim layout; redesigned from Figma later)
+.casting-section {
+  margin-bottom: var(--spacing-7);
+
+  &__start {
+    margin: 0 0 var(--spacing-3);
+    color: var(--content-secondary);
+  }
+
+  // A save DC or attack formula, on its own line
+  &__formula {
+    @include text(m);
+
+    display: block;
+    margin-top: var(--spacing-2);
+  }
+}

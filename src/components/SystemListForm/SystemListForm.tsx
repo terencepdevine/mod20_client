@@ -12,6 +12,7 @@ import {
   SystemListItemType,
   SystemListKind,
   SystemListLinkField,
+  TimeUnitKind,
 } from "@mod20/types";
 
 import Checkbox from "../Checkbox/Checkbox";
@@ -35,8 +36,16 @@ interface SystemListFormValues {
     description: string;
     isDefault: boolean;
     link: string; // The linked item's id (the list's link field), or "" for none
+    timeKind: TimeUnitKind; // Time units: what the item measures
   }>;
 }
+
+// What a time unit can measure, for its select
+const TIME_KIND_OPTIONS: SelectOption[] = [
+  { value: "action", label: "Action type" },
+  { value: "reaction", label: "Reaction (has a trigger)" },
+  { value: "length", label: "Length of time" },
+];
 
 interface SystemListFormProps {
   kind: SystemListKind;
@@ -59,19 +68,22 @@ const toFormValues = (
     description: item.description ?? "",
     isDefault: item.isDefault === true,
     link: (linkField && item[linkField]) ?? "",
+    timeKind: item.timeKind ?? "action",
   })),
 });
 
 const toInput = (
   { items }: SystemListFormValues,
   linkField?: SystemListLinkField,
+  hasTimeKind?: boolean,
 ): SystemListInput => ({
-  items: items.map(({ itemId, name, description, isDefault, link }) => ({
+  items: items.map(({ itemId, name, description, isDefault, link, timeKind }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
     ...(isDefault && { isDefault }),
     ...(linkField && link && { [linkField]: link }),
+    ...(hasTimeKind && { timeKind }),
   })),
 });
 
@@ -86,6 +98,7 @@ interface SystemListRowProps {
   defaultLabel?: string; // Set for lists with a default item
   // Set for lists with a link: its select's label and options
   link?: { label: string; options: SelectOption[] };
+  hasTimeKind?: boolean; // Set for time units: a select of what it measures
   onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
@@ -100,6 +113,7 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
   nameError,
   defaultLabel,
   link,
+  hasTimeKind,
   onDefaultChange,
   onRemove,
 }) => (
@@ -131,6 +145,14 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
       label="Description (Optional)"
       placeholder={`Describe this ${singular}...`}
     />
+    {hasTimeKind && (
+      <Select
+        id={`system-list-time-kind-${rowKey}`}
+        label="Measures"
+        options={TIME_KIND_OPTIONS}
+        {...register(`items.${index}.timeKind`)}
+      />
+    )}
     {defaultLabel && (
       // At most one default: checking this row unchecks the others
       <Controller
@@ -216,10 +238,10 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
       addLabel={`+ Add ${meta.singular}`}
-      onAdd={() => append({ name: "", description: "", isDefault: false, link: "" })}
+      onAdd={() => append({ name: "", description: "", isDefault: false, link: "", timeKind: "action" })}
       isSaving={isSaving}
       isDirty={isDirty}
-      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField)))}
+      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField, meta.hasTimeKind)))}
     >
       {fields.map((field, index) => (
         <SystemListRow
@@ -233,6 +255,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           nameError={errors.items?.[index]?.name}
           defaultLabel={meta.defaultLabel}
           link={link}
+          hasTimeKind={meta.hasTimeKind}
           onDefaultChange={handleDefaultChange}
           onRemove={() => remove(index)}
         />

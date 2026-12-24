@@ -29,9 +29,10 @@ export const useSubroleMutation = (systemSlug: string, roleSlug: string, subrole
     onMutate: async (variables) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<SubroleType>(queryKey);
-      // Scalar fields show at once; grants (ids in the input) come with the refetch
+      // Scalar fields show at once; grants and casting (ids in the input) come
+      // with the refetch
       queryClient.setQueryData<SubroleType>(queryKey, (old) =>
-        old ? { ...old, ...omitKeys(variables, ["proficiencies"]) } : old,
+        old ? { ...old, ...omitKeys(variables, ["proficiencies", "casting"]) } : old,
       );
       return { previous };
     },

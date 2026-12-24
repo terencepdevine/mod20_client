@@ -1,5 +1,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import { AdminSubroleForm } from "../../components/AdminSubroleForm";
 import Loading from "../../components/Loading/Loading";
@@ -8,6 +9,7 @@ import { useDeleteSubrole } from "../../hooks/useDeleteSubrole";
 import { useSubrole, useSystem } from "../../hooks/useProvider";
 import { useSubroleMutation } from "../../hooks/useSubroleMutation";
 import { subroleQueryKey } from "../../loaders/subroleLoader";
+import { roleQuery } from "../../loaders/roleLoader";
 import { SubroleProvider } from "../../provider/SubroleProvider";
 import { SubroleFormData, subroleFormToInput } from "../../types/adminTypes";
 
@@ -50,8 +52,10 @@ const AdminSubroleContent: React.FC<AdminSubroleContentProps> = ({ systemSlug, r
     subroleSlug,
   );
   const { mutate: deleteSubrole, isPending: isDeleting } = useDeleteSubrole(systemSlug, roleSlug);
+  // The role's power systems, which the subrole can't add (same cache as the role page)
+  const { data: role, isPending: rolePending } = useQuery(roleQuery(systemSlug, roleSlug));
 
-  if (isPending || systemPending || !system) return <Loading className="content-wrap" />;
+  if (isPending || systemPending || rolePending || !system || !role) return <Loading className="content-wrap" />;
   if (isError || !subrole) {
     return (
       <div className="content-wrap">
@@ -76,6 +80,7 @@ const AdminSubroleContent: React.FC<AdminSubroleContentProps> = ({ systemSlug, r
       <AdminSubroleForm
         subrole={subrole}
         role={subrole.role}
+        roleCasting={role.casting}
         system={system}
         isUpdating={isUpdating}
         optimisticData={optimisticData}

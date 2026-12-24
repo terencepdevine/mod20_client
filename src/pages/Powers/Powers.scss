@@ -1,0 +1,74 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// Powers index (interim layout; redesigned from Figma later)
+.powers-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+
+  &__rules {
+    @include text(s);
+
+    margin: 0;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  &__search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__empty {
+    @include text(m);
+
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  &__table {
+    @include text(s);
+
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--content-primary);
+
+    th,
+    td {
+      padding: var(--spacing-3) var(--spacing-4);
+      text-align: left;
+      border-bottom: var(--border-width-xs) solid var(--border-secondary);
+    }
+
+    thead th {
+      color: var(--content-secondary);
+      white-space: nowrap;
+    }
+
+    tbody th {
+      font-weight: inherit;
+    }
+  }
+
+  // A one-letter ritual or concentration marker after a value
+  &__marker {
+    @include text(2xs, bold);
+
+    margin-left: var(--spacing-2);
+    padding: 0 var(--spacing-1);
+    color: var(--content-secondary);
+    text-decoration: none;
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-xs);
+  }
+}
