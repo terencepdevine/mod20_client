@@ -1,0 +1,14 @@
+.admin-power-system-form {
+  &__error {
+    color: var(--content-negative);
+    font-size: var(--font-size-xs);
+  }
+
+  // A rule or formula: its switch and settings on one line
+  &__rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-4);
+  }
+}

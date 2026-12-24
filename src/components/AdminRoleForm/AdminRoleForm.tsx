@@ -32,6 +32,13 @@ import FormDetails from "../FormDetails/FormDetails";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
 import { FeaturesSection } from "../FeaturesSection";
 import { ClassTableEditor } from "../ClassTableEditor";
+import { CastingField } from "../CastingField";
+import { PowerList } from "../PowerList";
+import { usePowers } from "../../hooks/usePowers";
+import { usePowerSystems } from "../../hooks/usePowerSystems";
+import { useSystemList } from "../../hooks/useSystemList";
+import { validateCasting } from "../../types/castingForm";
+import { castingTableViews } from "../../utils/castingTables";
 import { StartingEquipmentField } from "../StartingEquipmentField";
 import { useEquipmentList } from "../../hooks/useEquipmentList";
 import { validateStartingEquipment } from "../../types/startingEquipmentForm";
@@ -73,6 +80,25 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
 
   // Items starting equipment can offer
   const { data: equipment = [] } = useEquipmentList(system.slug);
+
+  // Casting: the system's power systems, what a focus can be, and the saved
+  // columns column amounts can count. The class table shows each entry's
+  // resource table.
+  const { data: powerSystems = [] } = usePowerSystems(system.slug);
+  // The role's power lists, shown read-only (edited on each power)
+  const { data: powers = [] } = usePowers(system.slug);
+  const { data: gearCategories = [] } = useSystemList(system.slug, "gear-categories");
+  const watchedCasting = useWatch({ control, name: "casting" });
+  const watchedColumns = useWatch({ control, name: "columns" });
+  const savedColumns = (watchedColumns ?? [])
+    .filter((column) => column.id)
+    .map((column) => ({ id: column.id as string, name: column.name, format: column.format, values: column.values }));
+  const castingTables = castingTableViews(
+    (watchedCasting ?? []).map((entry) => ({ ...entry, startLevel: Number(entry.startLevel) || 1 })),
+    powerSystems,
+    system.gameplay.maxLevel,
+  );
+  const powerSystemName = (id: string) => powerSystems.find((powerSystem) => powerSystem.id === id)?.name ?? "Casting";
 
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
@@ -234,11 +260,64 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                   proficiencyBonus={system.gameplay.proficiencyBonus}
                   distanceUnit={system.gameplay.units.distance.abbreviation}
                   features={role?.features ?? []}
+                  castingTables={castingTables}
                   error={error?.message}
                 />
               </FormGroup>
             )}
           />
+
+          {/* How the role casts, one entry per power system */}
+          <Controller
+            control={control}
+            name="casting"
+            rules={{
+              validate: (casting) =>
+                validateCasting(casting, { minLevel: 1, maxLevel: system.gameplay.maxLevel, names: powerSystemName }),
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <FormGroup>
+                <CastingField
+                  id="role-casting"
+                  value={field.value}
+                  onChange={field.onChange}
+                  powerSystems={powerSystems}
+                  abilities={system.gameplay.abilities ?? []}
+                  columns={savedColumns}
+                  gearCategories={gearCategories}
+                  minLevel={1}
+                  maxLevel={system.gameplay.maxLevel}
+                  error={error?.message}
+                />
+              </FormGroup>
+            )}
+          />
+
+          {/* The saved casting's power lists, read-only: powers are put on a
+              list from their own editor */}
+          {role?.casting.map((entry) => {
+            const { singular, plural } = entry.powerSystem.labels.power;
+            const adminPowers = `/admin/systems/${system.slug}/powers`;
+            return (
+              <PowerList
+                key={entry.powerSystem.id}
+                title={`${role.name} ${plural} List`}
+                powerSystem={entry.powerSystem}
+                powers={powers.filter(
+                  (power) => power.powerSystem.id === entry.powerSystem.id && power.roles.some((listed) => listed.id === role.id),
+                )}
+                linkTo={(power) => `${adminPowers}/${power.slug}`}
+              >
+                <p className="text-s">
+                  <Link to={`${adminPowers}/new?powerSystem=${entry.powerSystem.slug}&role=${role.id}`}>
+                    + Add a {singular.toLowerCase()} to this list
+                  </Link>{" "}
+                  or <Link to={`${adminPowers}?powerSystem=${entry.powerSystem.slug}`}>edit {plural.toLowerCase()}</Link> to put
+                  existing ones on it.
+                </p>
+              </PowerList>
+            );
+          })}
 
           {/* Starting equipment: options to choose from */}
           <Controller

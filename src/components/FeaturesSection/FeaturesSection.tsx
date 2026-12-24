@@ -41,6 +41,14 @@ import { useSystem } from "../../hooks/useProvider";
 import { FeatGrantsField } from "../FeatGrantsField";
 import { FeatGrantText } from "../FeatGrantText";
 import { validateFeatGrants } from "../../utils/featGrants";
+import { PowerGrantsField } from "../PowerGrantsField";
+import { PowerGrantText } from "../PowerGrantText";
+import {
+  PowerGrantFormData,
+  powerGrantToFormData,
+  powerGrantToInput,
+  validatePowerGrants,
+} from "../../types/powerGrantForm";
 import { getFeatLabel } from "../../utils/systemLabels";
 import {
   FeatureChoiceFormData,
@@ -105,6 +113,7 @@ interface FeatureDraft {
   choices: FeatureChoiceFormData[];
   weaponMastery: FeatureWeaponMasteryFormData | null; // null: none
   featGrants: FeatGrantFormData[];
+  powerGrants: PowerGrantFormData[];
 }
 
 const EMPTY_DRAFT: FeatureDraft = {
@@ -118,6 +127,7 @@ const EMPTY_DRAFT: FeatureDraft = {
   choices: [],
   weaponMastery: null,
   featGrants: [],
+  powerGrants: [],
 };
 
 // levelled: the owner's features have a level, improves and a class table
@@ -140,6 +150,7 @@ const draftToInput = (
     ? featureWeaponMasteryToInput(draft.weaponMastery)
     : null,
   featGrants: draft.featGrants.map(featGrantToInput),
+  powerGrants: draft.powerGrants.map(powerGrantToInput),
 });
 
 // "new" while adding, a feature id while editing, null when the form is closed
@@ -319,6 +330,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         ? featureWeaponMasteryToFormData(feature.weaponMastery)
         : null,
       featGrants: feature.featGrants.map(featGrantToFormData),
+      powerGrants: feature.powerGrants.map(powerGrantToFormData),
     });
     setEditing(feature.id);
   };
@@ -345,6 +357,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         ? validateFeatureWeaponMastery(draft.weaponMastery)
         : true,
       validateFeatGrants(draft.featGrants),
+      validatePowerGrants(draft.powerGrants, maxLevel),
     ].find((check) => check !== true);
     if (problem) {
       alert(problem);
@@ -501,6 +514,16 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         excludeFeatSlug={"featSlug" in owner ? owner.featSlug : undefined}
       />
 
+      <PowerGrantsField
+        id="feature-power-grants"
+        systemSlug={owner.systemSlug}
+        value={draft.powerGrants}
+        onChange={(powerGrants) => setDraft({ ...draft, powerGrants })}
+        abilities={abilities}
+        columns={columns}
+        maxLevel={maxLevel}
+      />
+
       <div className="features-section__editor-wrapper">
         <Label>Description (Optional)</Label>
         <textarea
@@ -634,6 +657,18 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
                                 featLabels={featLabels}
                               />
                             </p>
+                          ))}
+                          {feature.powerGrants.map((grant, index) => (
+                            <div
+                              key={index}
+                              className="features-section__feature-uses text-s"
+                            >
+                              <PowerGrantText
+                                grant={grant}
+                                systemSlug={owner.systemSlug}
+                                columns={columns}
+                              />
+                            </div>
                           ))}
                           {feature.choices.map((choice) => (
                             <p

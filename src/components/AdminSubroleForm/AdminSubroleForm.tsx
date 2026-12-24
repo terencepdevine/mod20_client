@@ -15,6 +15,10 @@ import Input from "../Input/Input";
 import Label from "../Label/Label";
 import { MediaLibraryImageField } from "../MediaLibrary";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
+import { CastingField } from "../CastingField";
+import { usePowerSystems } from "../../hooks/usePowerSystems";
+import { useSystemList } from "../../hooks/useSystemList";
+import { validateCasting } from "../../types/castingForm";
 import TextEditor from "../TextEditor/TextEditor";
 import { useProficiencySources } from "../../hooks/useProficiencySources";
 import {
@@ -35,6 +39,7 @@ import "./AdminSubroleForm.scss";
 export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
   subrole,
   role,
+  roleCasting,
   system,
   isUpdating,
   optimisticData,
@@ -51,6 +56,12 @@ export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
 
   // What proficiency grants can offer: the system's skills, languages, lists and groups
   const proficiencySources = useProficiencySources(system);
+
+  // Casting: power systems the role doesn't use, from the subrole level
+  const { data: powerSystems = [] } = usePowerSystems(system.slug);
+  const { data: gearCategories = [] } = useSystemList(system.slug, "gear-categories");
+  const powerSystemName = (id: string) => powerSystems.find((powerSystem) => powerSystem.id === id)?.name ?? "Casting";
+  const roleCastingNames = roleCasting.map((entry) => entry.powerSystem.name);
 
   const characterSheets = watch("characterSheets") || [];
 
@@ -122,6 +133,40 @@ export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
                   sources={proficiencySources}
                 />
                 {error && <span className="admin-subrole-form__error">{error.message}</span>}
+              </FormGroup>
+            )}
+          />
+
+          {/* Power systems the subrole adds, from the level it is chosen */}
+          <Controller
+            control={control}
+            name="casting"
+            rules={{
+              validate: (casting) =>
+                validateCasting(casting, {
+                  minLevel: role.subroleLevel,
+                  maxLevel: system.gameplay.maxLevel,
+                  names: powerSystemName,
+                }),
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <FormGroup>
+                <CastingField
+                  id="subrole-casting"
+                  value={field.value}
+                  onChange={field.onChange}
+                  powerSystems={powerSystems}
+                  abilities={system.gameplay.abilities ?? []}
+                  columns={role.columns}
+                  gearCategories={gearCategories}
+                  minLevel={role.subroleLevel}
+                  maxLevel={system.gameplay.maxLevel}
+                  unavailable={{
+                    ids: roleCasting.map((entry) => entry.powerSystem.id),
+                    reason: `${role.name} already casts with ${roleCastingNames.join(", ")}, so a ${subroleLower} can only add other power systems.`,
+                  }}
+                  error={error?.message}
+                />
               </FormGroup>
             )}
           />

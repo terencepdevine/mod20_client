@@ -4,6 +4,10 @@ import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 
 import EntitySidebar from "../../components/EntitySidebar";
 import { FeatureEntry } from "../../components/FeatureEntry";
+import { CastingSection } from "../../components/CastingSection";
+import { PowerList } from "../../components/PowerList";
+import { usePowers } from "../../hooks/usePowers";
+import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { Heading } from "../../components/Heading";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
@@ -39,6 +43,11 @@ const SubroleContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: subrole, isError, error } = useSubrole();
   const { data: systemData } = useSystem();
+  const { systemSlug } = useParams();
+  // Each casting entry's full power system (tables, formulas)
+  const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
+  // The subrole's power lists
+  const { data: powers = [] } = usePowers(systemSlug as string);
 
   const { galleryImageUrls, backgroundImageUrl: subroleBackgroundUrl } = useEntityImages(subrole);
   const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(systemData);
@@ -73,8 +82,17 @@ const SubroleContent: React.FC = () => {
     { label: subrole.name },
   ];
 
+  // A list per power system the subrole casts with, or has powers listed in
+  // through its role's casting (a domain's spells)
+  const listed = powers.filter((power) => power.subroles.some((entry) => entry.id === subrole.id));
+  const listSystems = [
+    ...subrole.casting.map((entry) => entry.powerSystem),
+    ...listed.map((power) => power.powerSystem),
+  ].filter((powerSystem, index, all) => all.findIndex((other) => other.id === powerSystem.id) === index);
+
   const navItems = [
     ...(subrole.proficiencies.length > 0 ? [{ id: "proficiencies", label: "Proficiencies" }] : []),
+    ...subrole.casting.map((entry) => ({ id: `casting-${entry.powerSystem.slug}`, label: entry.powerSystem.name })),
     ...features.map((feature) => ({
       id: `feature-${feature.id}`,
       label: `Level ${feature.level}: ${feature.name}`,
@@ -123,6 +141,26 @@ const SubroleContent: React.FC = () => {
                 </ul>
               </>
             )}
+
+            {subrole.casting.map((entry) => (
+              <CastingSection
+                key={entry.powerSystem.id}
+                id={`casting-${entry.powerSystem.slug}`}
+                casting={entry}
+                powerSystem={powerSystems.find((powerSystem) => powerSystem.id === entry.powerSystem.id)}
+                columns={role.columns}
+              />
+            ))}
+
+            {listSystems.map((powerSystem) => (
+              <PowerList
+                key={powerSystem.id}
+                title={`${subrole.name} ${powerSystem.labels.power.plural} List`}
+                powerSystem={powerSystem}
+                powers={listed.filter((power) => power.powerSystem.id === powerSystem.id)}
+                linkTo={(power) => `/systems/${systemData.slug}/powers/${powerSystem.slug}/${power.slug}`}
+              />
+            ))}
 
             {features.map((feature) => (
               <FeatureEntry

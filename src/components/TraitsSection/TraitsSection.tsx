@@ -36,6 +36,8 @@ import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
 import { FeatGrantsField } from "../FeatGrantsField";
 import { validateFeatGrants } from "../../utils/featGrants";
+import { PowerGrantsField } from "../PowerGrantsField";
+import { validatePowerGrants } from "../../types/powerGrantForm";
 import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
@@ -245,6 +247,22 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
               onChange={grantsField.onChange}
               abilities={abilities}
               columns={[]}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name={`traits.${index}.powerGrants`}
+          rules={{ validate: (grants) => validatePowerGrants(grants ?? [], maxLevel) }}
+          render={({ field: grantsField }) => (
+            <PowerGrantsField
+              id={`trait-${field.id}-powers`}
+              systemSlug={systemSlug}
+              value={grantsField.value ?? []}
+              onChange={grantsField.onChange}
+              abilities={abilities}
+              columns={[]}
+              maxLevel={maxLevel}
             />
           )}
         />

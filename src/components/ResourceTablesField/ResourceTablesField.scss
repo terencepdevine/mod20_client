@@ -1,0 +1,128 @@
+// Functional admin styles; restyle when the admin design exists
+.resource-tables-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  width: 100%;
+
+  &__table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-5);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__settings,
+  &__add,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-4);
+  }
+
+  &__costs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  &__cost-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+  }
+
+  &__cost {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    width: var(--spacing-14);
+    color: var(--content-secondary);
+  }
+
+  &__error {
+    color: var(--content-negative);
+  }
+}
+
+// A table's rows: scrolls both ways; the header row and Level column stay in view
+.resource-table-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  width: 100%;
+
+  &__scroll {
+    width: 100%;
+    max-height: 50vh;
+    overflow: auto;
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-m);
+  }
+
+  &__table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+
+    th,
+    td {
+      padding: var(--spacing-2) var(--spacing-3);
+      text-align: left;
+      border-bottom: var(--border-width-xs) solid var(--border-tertiary);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      color: var(--content-secondary);
+      white-space: nowrap;
+      background-color: var(--surface-l3);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--surface-l1);
+    }
+  }
+
+  &__level {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--surface-l2);
+
+    thead & {
+      z-index: 3;
+    }
+  }
+
+  &__cell {
+    padding: var(--spacing-1);
+  }
+
+  &__input {
+    width: var(--spacing-14);
+    padding: var(--spacing-2);
+    color: var(--content-primary);
+    font: inherit;
+    background-color: var(--surface-l0);
+    border: var(--border-width-xs) solid var(--border-secondary);
+    border-radius: var(--radius-xs);
+
+    &:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    &--invalid,
+    &--invalid:focus {
+      border-color: var(--border-negative);
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { Outlet, useParams, Link, useLocation } from "react-router-dom";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { useSystem } from "../../hooks/useProvider";
+import { usePowerSystems } from "../../hooks/usePowerSystems";
 import {
   getBackgroundLabel,
   getEquipmentLabel,
@@ -68,6 +69,7 @@ const AdminLayout: React.FC = () => {
 const Sidebar: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
   const { data: system, isPending, isError } = useSystem();
+  const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
 
   if (isPending) {
     return (
@@ -177,6 +179,23 @@ const Sidebar: React.FC = () => {
         { name: `+ Add ${getBackgroundLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },
+    // Each power system's powers, named by it ("Spells", "Programs")
+    ...powerSystems.map((powerSystem) => ({
+      name: powerSystem.labels.power.plural,
+      slug: `powers:${powerSystem.slug}`,
+      children: [
+        { name: `All ${powerSystem.labels.power.plural}`, slug: "" },
+        { name: `+ Add ${powerSystem.labels.power.singular}`, slug: "new", isAddButton: true },
+      ],
+    })),
+    {
+      name: "Power Systems",
+      slug: "power-systems",
+      children: [
+        { name: "All Power Systems", slug: "" },
+        { name: "+ Add Power System", slug: "new", isAddButton: true },
+      ],
+    },
     {
       name: "Traits",
       slug: "traits",
@@ -191,6 +210,14 @@ const Sidebar: React.FC = () => {
   ): string => {
     if (!sectionSlug) {
       return `/admin/systems/${systemSlug}`;
+    }
+
+    // A power system's powers: "powers:<power system slug>"
+    if (sectionSlug.startsWith("powers:")) {
+      const query = `?powerSystem=${sectionSlug.slice("powers:".length)}`;
+      return childSlug === "new"
+        ? `/admin/systems/${systemSlug}/powers/new${query}`
+        : `/admin/systems/${systemSlug}/powers${query}`;
     }
 
     if (sectionSlug === "system") {

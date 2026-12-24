@@ -1,0 +1,1 @@
+export { AdminPowerSystemForm } from "./AdminPowerSystemForm";

@@ -8,6 +8,7 @@ import {
 
 import { FeatGrantText } from "../FeatGrantText";
 import { Heading } from "../Heading";
+import { PowerGrantText } from "../PowerGrantText";
 import { useSystem } from "../../hooks/useProvider";
 import { getFeatLabel } from "../../utils/systemLabels";
 import {
@@ -99,6 +100,11 @@ export const FeatureEntry: React.FC<FeatureEntryProps> = ({
             featLabels={featLabels}
           />
         </p>
+      ))}
+      {feature.powerGrants.map((grant, index) => (
+        <div key={index} className="feature-entry__meta text-s">
+          <PowerGrantText grant={grant} systemSlug={systemSlug} columns={columns} />
+        </div>
       ))}
       {feature.description && (
         <div dangerouslySetInnerHTML={{ __html: feature.description }} />

@@ -392,6 +392,8 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
           <LineagesSection
             control={control}
             register={register}
+            systemSlug={system.slug}
+            abilities={system.gameplay.abilities ?? []}
             maxLevel={system.gameplay.maxLevel}
           />
 

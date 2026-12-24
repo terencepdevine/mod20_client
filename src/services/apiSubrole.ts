@@ -71,3 +71,14 @@ export async function deleteSubrole(
   });
   if (!res.ok) throw new Error(await errorMessage(res, `Failed deleting subrole ${subroleSlug}`));
 }
+
+/**
+ * A role's subroles, by name, with their casting
+ */
+export async function getSubroles(systemSlug: string, roleSlug: string): Promise<SubroleType[]> {
+  const res = await fetch(subrolesUrl(systemSlug, roleSlug));
+  if (!res.ok) throw new Error(await errorMessage(res, `Failed getting the subroles of ${roleSlug}`));
+
+  const { data }: { data: { subroles: SubroleType[] } } = await res.json();
+  return data.subroles;
+}

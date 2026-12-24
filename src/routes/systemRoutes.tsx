@@ -8,6 +8,9 @@ import Subrole from "../pages/Subrole/Subrole";
 import Race from "../pages/Race/Race";
 import Backgrounds from "../pages/Backgrounds/Backgrounds";
 import Background from "../pages/Background/Background";
+import PowerSystem from "../pages/PowerSystem/PowerSystem";
+import Powers from "../pages/Powers/Powers";
+import Power from "../pages/Power/Power";
 import Equipment from "../pages/Equipment/Equipment";
 import EquipmentItem from "../pages/Equipment/EquipmentItem";
 import Feats from "../pages/Feats/Feats";
@@ -29,6 +32,8 @@ import { racesLoader } from "../loaders/racesLoader";
 import { equipmentListLoader, equipmentLoader } from "../loaders/equipmentLoader";
 import { featLoader, featsLoader } from "../loaders/featLoader";
 import { backgroundLoader, backgroundsLoader } from "../loaders/backgroundLoader";
+import { powerSystemLoader } from "../loaders/powerSystemLoader";
+import { powerLoader } from "../loaders/powerLoader";
 
 const systemRoutes: RouteObject[] = [
   {
@@ -88,6 +93,21 @@ const systemRoutes: RouteObject[] = [
         path: "backgrounds/:backgroundSlug",
         element: <Background />,
         loader: backgroundLoader,
+      },
+      {
+        path: "power-systems/:powerSystemSlug",
+        element: <PowerSystem />,
+        loader: powerSystemLoader,
+      },
+      {
+        path: "powers/:powerSystemSlug",
+        element: <Powers />,
+        loader: powerSystemLoader,
+      },
+      {
+        path: "powers/:powerSystemSlug/:powerSlug",
+        element: <Power />,
+        loader: powerLoader,
       },
       {
         path: "equipment",

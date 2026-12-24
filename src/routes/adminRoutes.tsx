@@ -29,6 +29,12 @@ import AdminFeatNew from "../pages/admin/AdminFeatNew";
 import AdminBackgrounds from "../pages/admin/AdminBackgrounds";
 import AdminBackground from "../pages/admin/AdminBackground";
 import AdminBackgroundNew from "../pages/admin/AdminBackgroundNew";
+import AdminPowerSystems from "../pages/admin/AdminPowerSystems";
+import AdminPowerSystem from "../pages/admin/AdminPowerSystem";
+import AdminPowerSystemNew from "../pages/admin/AdminPowerSystemNew";
+import AdminPowers from "../pages/admin/AdminPowers";
+import AdminPower from "../pages/admin/AdminPower";
+import AdminPowerNew from "../pages/admin/AdminPowerNew";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminUserNew from "../pages/admin/AdminUserNew";
 import AdminLogin from "../pages/admin/AdminLogin";
@@ -40,6 +46,8 @@ import { traitLoader } from "../loaders/traitLoader";
 import { equipmentListLoader, equipmentLoader } from "../loaders/equipmentLoader";
 import { featLoader, featsLoader } from "../loaders/featLoader";
 import { backgroundLoader, backgroundsLoader } from "../loaders/backgroundLoader";
+import { powerSystemLoader, powerSystemsLoader } from "../loaders/powerSystemLoader";
+import { powerLoader, powersLoader } from "../loaders/powerLoader";
 import AdminLayout from "../components/AdminLayout/AdminLayout";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
@@ -198,6 +206,36 @@ const adminRoutes: RouteObject[] = [
         path: "systems/:systemSlug/backgrounds/:backgroundSlug",
         element: <AdminBackground />,
         loader: backgroundLoader,
+      },
+      {
+        path: "systems/:systemSlug/power-systems",
+        element: <AdminPowerSystems />,
+        loader: powerSystemsLoader,
+      },
+      {
+        path: "systems/:systemSlug/power-systems/new",
+        element: <AdminPowerSystemNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/power-systems/:powerSystemSlug",
+        element: <AdminPowerSystem />,
+        loader: powerSystemLoader,
+      },
+      {
+        path: "systems/:systemSlug/powers",
+        element: <AdminPowers />,
+        loader: powersLoader,
+      },
+      {
+        path: "systems/:systemSlug/powers/new",
+        element: <AdminPowerNew />,
+        loader: systemLoader,
+      },
+      {
+        path: "systems/:systemSlug/powers/:powerSlug",
+        element: <AdminPower />,
+        loader: powerLoader,
       },
       {
         path: "users",

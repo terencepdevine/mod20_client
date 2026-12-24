@@ -1,0 +1,41 @@
+@use "@mds/ui/mixins/typography" as *;
+
+// A role's power list, grouped by tier (interim layout; redesigned from Figma later)
+.power-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-7);
+
+  &__title {
+    @include heading(xs);
+
+    margin: 0;
+  }
+
+  &__tier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  &__tier-name {
+    @include text(s, bold);
+
+    margin: 0;
+    color: var(--content-secondary);
+  }
+
+  &__powers {
+    @include text(m);
+
+    margin: 0;
+  }
+
+  &__empty {
+    @include text(s);
+
+    margin: 0;
+    color: var(--content-secondary);
+  }
+}
