@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigation, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { EquipmentKind, EquipmentType, SystemListItemType, SystemType } from "@mod20/types";
+import { EquipmentKind, EquipmentListSummary, ListItemRef, SystemListItemType, SystemType } from "@mod20/types";
 import { Breadcrumbs, Search, type BreadcrumbItem } from "@mds/ui";
 
 import { Heading } from "../../components/Heading";
@@ -13,7 +13,7 @@ import { WeaponProperties } from "../../components/WeaponProperties";
 import { useEquipmentList } from "../../hooks/useEquipmentList";
 import { useEntityImages } from "../../hooks/useImages";
 import { useSystem } from "../../hooks/useProvider";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useSystemLists } from "../../hooks/useSystemList";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { formatPrice } from "../../utils/currency";
 import {
@@ -30,7 +30,10 @@ import {
 import { getEquipmentLabel } from "../../utils/systemLabels";
 import "./Equipment.scss";
 
-type ItemOf<K extends EquipmentKind> = Extract<EquipmentType, { type: K }>;
+type ItemOf<K extends EquipmentKind> = Extract<EquipmentListSummary, { type: K }>;
+
+// The lists the tables group by and take rules from, loaded together
+const EQUIPMENT_PAGE_LISTS = ["weapon-categories", "armor-categories", "weapon-properties", "mastery-properties"] as const;
 
 interface Column<T> {
   label: string;
@@ -70,7 +73,7 @@ const groupByCategory = <T,>(
   );
 };
 
-const ItemTable = <T extends EquipmentType>({
+const ItemTable = <T extends EquipmentListSummary>({
   items,
   columns,
   itemHref,
@@ -137,9 +140,15 @@ const EquipmentContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
   const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: items, isPending, isError: itemsError, error: itemsErrorMessage } = useEquipmentList(systemSlug);
-  // Category orders for the weapon and armor groups
-  const { data: weaponCategories = [] } = useSystemList(systemSlug, "weapon-categories");
-  const { data: armorCategories = [] } = useSystemList(systemSlug, "armor-categories");
+  // Category orders for the weapon and armor groups, and the rules of
+  // weapon properties and masteries (rows carry their names)
+  const { lists } = useSystemLists(systemSlug, EQUIPMENT_PAGE_LISTS);
+  const {
+    "weapon-categories": weaponCategories,
+    "armor-categories": armorCategories,
+    "weapon-properties": weaponProperties,
+    "mastery-properties": masteries,
+  } = lists;
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const typeParam = params.get("type");
@@ -250,6 +259,8 @@ const EquipmentContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
               packs={ofType("pack")}
               weaponCategories={weaponCategories}
               armorCategories={armorCategories}
+              weaponProperties={weaponProperties}
+              masteries={masteries}
             />
           </div>
         </div>
@@ -267,6 +278,8 @@ interface EquipmentSectionsProps {
   packs: ItemOf<"pack">[];
   weaponCategories: SystemListItemType[];
   armorCategories: SystemListItemType[];
+  weaponProperties: SystemListItemType[]; // Their rules, for tooltips
+  masteries: SystemListItemType[];
 }
 
 const EquipmentSections: React.FC<EquipmentSectionsProps> = ({
@@ -278,15 +291,22 @@ const EquipmentSections: React.FC<EquipmentSectionsProps> = ({
   packs,
   weaponCategories,
   armorCategories,
+  weaponProperties,
+  masteries,
 }) => {
   const { gameplay } = system;
-  const itemHref = (item: EquipmentType) => `/systems/${system.slug}/equipment/${item.slug}`;
-  const weight: Column<EquipmentType> = {
+  // A list item a row names, with its rules from the system's list
+  const withRules = (ref: ListItemRef, list: SystemListItemType[]) => ({
+    ...ref,
+    description: list.find((entry) => entry.id === ref.id)?.description,
+  });
+  const itemHref = (item: EquipmentListSummary) => `/systems/${system.slug}/equipment/${item.slug}`;
+  const weight: Column<EquipmentListSummary> = {
     label: "Weight",
     numeric: true,
     render: (item) => (item.weight !== undefined ? formatWeight(item.weight, gameplay.units.weight.abbreviation) : "—"),
   };
-  const cost: Column<EquipmentType> = {
+  const cost: Column<EquipmentListSummary> = {
     label: "Cost",
     numeric: true,
     render: (item) => (item.cost ? formatPrice(item.cost, gameplay) : "—"),
@@ -318,7 +338,7 @@ const EquipmentSections: React.FC<EquipmentSectionsProps> = ({
       label: "Properties",
       render: (item) => (
         <WeaponProperties
-          properties={item.weapon.properties}
+          properties={item.weapon.properties.map((entry) => ({ ...entry, property: withRules(entry.property, weaponProperties) }))}
           distanceUnit={gameplay.units.distance.abbreviation}
         />
       ),
@@ -327,7 +347,7 @@ const EquipmentSections: React.FC<EquipmentSectionsProps> = ({
       label: "Mastery",
       render: (item) =>
         item.weapon.mastery ? (
-          <RulesTerm name={item.weapon.mastery.name} description={item.weapon.mastery.description} />
+          <RulesTerm name={item.weapon.mastery.name} description={withRules(item.weapon.mastery, masteries).description} />
         ) : (
           "—"
         ),

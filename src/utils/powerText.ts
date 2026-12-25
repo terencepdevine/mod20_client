@@ -1,8 +1,25 @@
-import { PowerType, SystemGameplay } from "@mod20/types";
+import { PowerComponentSummary, PowerComponentUse, PowerRange, SystemGameplay, TimeUnitKind } from "@mod20/types";
 import { CastingLabels, pluralOf } from "./castingLabels";
 import { formatPrice } from "./currency";
 
 type Gameplay = Pick<SystemGameplay, "currencies" | "displayCurrency" | "units">;
+
+/**
+ * What powerText reads: a whole power (PowerType), or a row of a list
+ * (PowerRow), whose roles are names and components abbreviations
+ */
+export interface PowerTextSource {
+  tier: number;
+  category?: { name: string };
+  roles: Array<string | { name: string }>;
+  castingTime: { amount: number; unit: { name: string; timeKind?: TimeUnitKind }; reactionTrigger?: string };
+  ritual: boolean;
+  area?: { size: number; shape: { name: string } };
+  range: PowerRange;
+  components: Array<string | PowerComponentUse<PowerComponentSummary>>;
+  duration: { type: string; amount?: number; unit?: { name: string }; concentration: boolean };
+  powerSystem: { labels: { tier: string } };
+}
 
 const RANGE_WORDS: Record<string, string> = {
   self: "Self",
@@ -21,11 +38,11 @@ const amountOf = (amount: number, unit: string) => (amount === 1 ? `1 ${unit}` :
  * Cantrip", "Action or Ritual", "150 ft (20-ft Sphere)", "V, S, M (a ball of
  * bat guano)", "Concentration, up to 1 Minute"
  */
-export const powerText = (power: PowerType, words: CastingLabels, gameplay: Gameplay) => {
+export const powerText = (power: PowerTextSource, words: CastingLabels, gameplay: Gameplay) => {
   const distance = gameplay.units.distance.abbreviation;
   const category = power.category?.name;
   const tierName = words.tierName(power.tier);
-  const roles = power.roles.map((role) => role.name);
+  const roles = power.roles.map((role) => (typeof role === "string" ? role : role.name));
 
   /** "Level 3 Evocation" or "Evocation Cantrip"; no category: "Level 3" */
   const tierCategory =
@@ -47,6 +64,7 @@ export const powerText = (power: PowerType, words: CastingLabels, gameplay: Game
 
   const components = power.components
     .map((use) => {
+      if (typeof use === "string") return use;
       const parts = [
         use.details,
         use.cost && `worth ${formatPrice(use.cost, gameplay)}`,

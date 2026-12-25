@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { deleteSubrole } from "../services/apiSubrole";
 import { subroleQueryKey } from "../loaders/subroleLoader";
+import { refreshSubroles } from "../query/refreshLists";
 import { useSubroleLabel } from "./useSubroleLabel";
 
 /**
@@ -18,8 +19,7 @@ export const useDeleteSubrole = (systemSlug: string, roleSlug: string) => {
       deleteSubrole(systemSlug, roleSlug, subroleSlug),
     onSuccess: (_, { subroleSlug }) => {
       queryClient.removeQueries({ queryKey: subroleQueryKey(systemSlug, roleSlug, subroleSlug) });
-      queryClient.invalidateQueries({ queryKey: ["role", systemSlug, roleSlug] });
-      queryClient.invalidateQueries({ queryKey: ["system", systemSlug] });
+      refreshSubroles(queryClient, systemSlug, roleSlug);
 
       toast.success(`${subroleLabel()} deleted`);
       navigate(`/admin/systems/${systemSlug}/roles/${roleSlug}`);

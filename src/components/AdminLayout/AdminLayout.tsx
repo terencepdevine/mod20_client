@@ -10,7 +10,8 @@ import {
   getRoleLabel,
 } from "../../utils/systemLabels";
 import "./AdminLayout.scss";
-import { RaceType, RoleType } from "@mod20/types";
+import { useQuery } from "@tanstack/react-query";
+import { systemNavigationQuery } from "../../loaders/systemNavigationLoader";
 import SystemPageHeader from "../SystemPageHeader";
 import SystemNavigation from "../SystemNavigation";
 import {
@@ -70,6 +71,10 @@ const Sidebar: React.FC = () => {
   const { systemSlug } = useParams<{ systemSlug: string }>();
   const { data: system, isPending, isError } = useSystem();
   const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
+  // Roles with their subroles, and base races with their subraces, as the
+  // public navigation has them (one light request)
+  const { data: navigation } = useQuery(systemNavigationQuery(systemSlug as string));
+  const sectionOf = (slug: string) => navigation?.navigation.find((section) => section.slug === slug)?.children ?? [];
 
   if (isPending) {
     return (
@@ -87,26 +92,12 @@ const Sidebar: React.FC = () => {
     );
   }
 
-  // Organize races hierarchically (parent races with variant children)
-  const parentRaces =
-    system.character?.races?.filter((race: RaceType) => !race.parentRace) || [];
-  const variantRaces =
-    system.character?.races?.filter((race: RaceType) => race.parentRace) || [];
-
-  const racesWithVariants = parentRaces.map((parentRace: RaceType) => {
-    const variants = variantRaces
-      .filter((variant: RaceType) => variant.parentRace?.id === parentRace.id)
-      .map((variant: RaceType) => ({
-        name: variant.name,
-        slug: variant.slug,
-      }));
-
-    return {
-      name: parentRace.name,
-      slug: parentRace.slug,
-      children: variants.length > 0 ? variants : undefined,
-    };
-  });
+  // Base races, each with its subraces
+  const racesWithVariants = sectionOf("races").map((race) => ({
+    name: race.name,
+    slug: race.slug,
+    children: race.children?.length ? race.children : undefined,
+  }));
 
   // Create admin navigation structure using the same pattern as SidebarNavigation
   const adminNavigation = [
@@ -133,17 +124,17 @@ const Sidebar: React.FC = () => {
       slug: "roles",
       children: [
         // Each role with its subroles nested under it
-        ...(system.character?.roles?.map((role: RoleType) => ({
+        ...sectionOf("roles").map((role) => ({
           name: role.name,
           slug: role.slug,
-          children: role.subroles?.length
-            ? role.subroles.map((subrole) => ({
+          children: role.children?.length
+            ? role.children.map((subrole) => ({
                 name: subrole.name,
                 slug: subrole.slug,
                 path: `${role.slug}/subroles/${subrole.slug}`,
               }))
             : undefined,
-        })) || []),
+        })),
         { name: `+ Add ${getRoleLabel(system)}`, slug: "new", isAddButton: true },
       ],
     },

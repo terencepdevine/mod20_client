@@ -22,7 +22,7 @@ import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import { useFeats } from "../../hooks/useFeats";
 import { useProficiencySources } from "../../hooks/useProficiencySources";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useSystemLists } from "../../hooks/useSystemList";
 import {
   createFeatFormData,
   FEAT_NAME_MAX_LENGTH,
@@ -35,6 +35,9 @@ import {
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { getFeatLabel } from "../../utils/systemLabels";
 import "./AdminFeatForm.scss";
+
+// The system lists the form picks from, loaded together
+const FEAT_FORM_LISTS = ["feat-categories", "weapon-proficiencies", "armor-proficiencies", "tool-proficiencies"] as const;
 
 interface AdminFeatFormProps {
   feat?: FeatType; // None for a new feat
@@ -76,10 +79,13 @@ export const AdminFeatForm: React.FC<AdminFeatFormProps> = ({
     if (feat && !optimisticData) reset(createFeatFormData(feat));
   }, [feat, optimisticData, reset]);
 
-  const { data: categories = [], isPending: categoriesPending } = useSystemList(system.slug, "feat-categories");
-  const { data: weaponProficiencies = [] } = useSystemList(system.slug, "weapon-proficiencies");
-  const { data: armorProficiencies = [] } = useSystemList(system.slug, "armor-proficiencies");
-  const { data: toolProficiencies = [] } = useSystemList(system.slug, "tool-proficiencies");
+  const { lists, isPending: categoriesPending } = useSystemLists(system.slug, FEAT_FORM_LISTS);
+  const {
+    "feat-categories": categories,
+    "weapon-proficiencies": weaponProficiencies,
+    "armor-proficiencies": armorProficiencies,
+    "tool-proficiencies": toolProficiencies,
+  } = lists;
   const { data: allFeats = [] } = useFeats(system.slug);
   // What proficiency grants can offer: the system's skills, languages, lists and groups
   const proficiencySources = useProficiencySources(system);

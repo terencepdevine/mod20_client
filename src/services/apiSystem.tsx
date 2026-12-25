@@ -1,11 +1,29 @@
-import { RaceType, RaceInput, RoleType, RoleInput, SystemType, SystemNavigationType, ImageType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import {
+  ImageType,
+  RaceInput,
+  RaceListSummary,
+  RaceSortField,
+  RaceType,
+  RoleInput,
+  RoleListSummary,
+  RoleSortField,
+  RoleType,
+  SystemListSummary,
+  SystemNavigationType,
+  SystemSortField,
+  SystemType,
+} from "@mod20/types";
+import { deleteItem, getItem, getList, ListFilters, saveItem, withQuery } from "./apiClient";
 import { SystemSaveData } from "../types/adminTypes";
 
 export const getSystem = (systemSlug: string): Promise<SystemType> =>
   getItem(`/systems/${systemSlug}`, `Failed getting system ${systemSlug}`);
 
-export const getSystems = (): Promise<SystemType[]> => getList("/systems", "Failed getting systems");
+export type SystemListQuery = ListFilters<SystemSortField>;
+
+/** Every system as a summary (name, slug, excerpt, thumbnail), by name */
+export const getSystems = (query: SystemListQuery = {}): Promise<SystemListSummary[]> =>
+  getList(withQuery("/systems", query), "Failed getting systems");
 
 export const createEditSystem = (systemData: SystemSaveData, systemSlug?: string): Promise<SystemType> =>
   systemSlug
@@ -18,8 +36,11 @@ export const deleteSystem = (systemSlug: string): Promise<void> =>
 export const getNavigation = (systemSlug: string): Promise<SystemNavigationType> =>
   getItem(`/systems/${systemSlug}/navigation`, `Failed getting the navigation of ${systemSlug}`);
 
-export const getRoles = (systemSlug: string): Promise<RoleType[]> =>
-  getList(`/systems/${systemSlug}/roles`, "Failed getting roles");
+export type RoleListQuery = ListFilters<RoleSortField>;
+
+/** A system's roles as summaries, by name */
+export const getRoles = (systemSlug: string, query: RoleListQuery = {}): Promise<RoleListSummary[]> =>
+  getList(withQuery(`/systems/${systemSlug}/roles`, query), "Failed getting roles");
 
 export const getRole = (systemSlug: string, sectionSlug: string): Promise<RoleType> =>
   getItem(`/systems/${systemSlug}/roles/${sectionSlug}`, `Failed getting role ${sectionSlug}`);
@@ -33,8 +54,11 @@ export const updateRole = (systemSlug: string, sectionSlug: string, roleData: Pa
 export const deleteRole = (systemSlug: string, sectionSlug: string): Promise<void> =>
   deleteItem(`/systems/${systemSlug}/roles/${sectionSlug}`, `Failed deleting role ${sectionSlug}`);
 
-export const getRaces = (systemSlug: string): Promise<RaceType[]> =>
-  getList(`/systems/${systemSlug}/races`, "Failed getting races");
+export type RaceListQuery = ListFilters<RaceSortField>;
+
+/** A system's races as summaries, by name */
+export const getRaces = (systemSlug: string, query: RaceListQuery = {}): Promise<RaceListSummary[]> =>
+  getList(withQuery(`/systems/${systemSlug}/races`, query), "Failed getting races");
 
 export const getRace = (systemSlug: string, sectionSlug: string): Promise<RaceType> =>
   getItem(`/systems/${systemSlug}/races/${sectionSlug}`, `Failed getting race ${sectionSlug}`);

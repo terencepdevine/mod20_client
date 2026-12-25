@@ -1,11 +1,13 @@
-import { EquipmentInput, EquipmentKind, EquipmentType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import { EquipmentInput, EquipmentListFilters, EquipmentListSummary, EquipmentSortField, EquipmentType } from "@mod20/types";
+import { deleteItem, getItem, getList, ListFilters, saveItem, withQuery } from "./apiClient";
 
 const equipment = (systemSlug: string) => `/systems/${systemSlug}/equipment`;
 
-/** A system's items, sorted by name; only one type's with `type` */
-export const getEquipmentList = (systemSlug: string, type?: EquipmentKind): Promise<EquipmentType[]> =>
-  getList(`${equipment(systemSlug)}${type ? `?type=${type}` : ""}`, "Failed getting equipment");
+export type EquipmentListQuery = ListFilters<EquipmentSortField, EquipmentListFilters>;
+
+/** A system's items as summaries, sorted by name; only one type's with `type` */
+export const getEquipmentList = (systemSlug: string, query: EquipmentListQuery = {}): Promise<EquipmentListSummary[]> =>
+  getList(withQuery(equipment(systemSlug), query), "Failed getting equipment");
 
 export const getEquipment = (systemSlug: string, equipmentSlug: string): Promise<EquipmentType> =>
   getItem(`${equipment(systemSlug)}/${equipmentSlug}`, `Failed getting item ${equipmentSlug}`);

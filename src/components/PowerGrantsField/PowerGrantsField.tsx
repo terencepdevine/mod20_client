@@ -1,5 +1,5 @@
 import React from "react";
-import { AbilityType, PowerSystemType, PowerType, RoleColumn } from "@mod20/types";
+import { AbilityType, PowerSystemType, RoleColumn } from "@mod20/types";
 import { Button } from "@mds/ui";
 
 import Checkbox from "../Checkbox/Checkbox";
@@ -20,6 +20,7 @@ import {
   newPowerGrant,
   PowerGrantFormData,
 } from "../../types/powerGrantForm";
+import { PowerRow } from "../../utils/powerList";
 import "./PowerGrantsField.scss";
 
 interface PowerGrantsFieldProps {
@@ -32,7 +33,7 @@ interface PowerGrantsFieldProps {
   maxLevel: number; // The system's max level, for "from level"
 }
 
-const NO_POWERS: PowerType[] = [];
+const NO_POWERS: PowerRow[] = [];
 
 /**
  * Edits the powers a feature, race trait or lineage level grants: specific
@@ -51,7 +52,9 @@ export const PowerGrantsField: React.FC<PowerGrantsFieldProps> = ({
   maxLevel,
 }) => {
   const { data: powerSystems = [] } = usePowerSystems(systemSlug);
-  const { data: powers = NO_POWERS } = usePowers(systemSlug);
+  // Every power of the system: one fetch shared by every grant and picker
+  const { data } = usePowers(systemSlug);
+  const powers = data?.powers ?? NO_POWERS;
 
   // Nothing to grant from without a power system
   if (!powerSystems.length && !value.length) return null;
@@ -103,7 +106,7 @@ interface PowerGrantEntryProps {
   systemSlug: string;
   powerSystem: PowerSystemType;
   powerSystems: PowerSystemType[];
-  powers: PowerType[]; // The system's
+  powers: PowerRow[]; // The system's
   abilities: AbilityType[];
   columns: RoleColumn[];
   maxLevel: number;
@@ -239,7 +242,7 @@ const PowerGrantEntry: React.FC<PowerGrantEntryProps> = ({
               id={`${id}-subroles`}
               options={casters.subroles.map((subrole) => ({
                 value: subrole.id,
-                label: `${subrole.roleName}: ${subrole.name}`,
+                label: `${subrole.role.name}: ${subrole.name}`,
               }))}
               value={grant.subroles}
               onChange={(subroles) => onChange({ subroles })}

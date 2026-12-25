@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { SubroleInput } from "@mod20/types";
 import { createSubrole } from "../services/apiSubrole";
 import { subroleQueryKey } from "../loaders/subroleLoader";
+import { refreshSubroles } from "../query/refreshLists";
 import { useSubroleLabel } from "./useSubroleLabel";
 
 /**
@@ -18,9 +19,8 @@ export const useCreateSubrole = (systemSlug: string, roleSlug: string) => {
     mutationFn: (subrole: SubroleInput) => createSubrole(systemSlug, roleSlug, subrole),
     onSuccess: (created) => {
       queryClient.setQueryData(subroleQueryKey(systemSlug, roleSlug, created.slug), created);
-      // The role lists its subroles; the system's roles feed the sidebar
-      queryClient.invalidateQueries({ queryKey: ["role", systemSlug, roleSlug] });
-      queryClient.invalidateQueries({ queryKey: ["system", systemSlug] });
+      // The role lists its subroles; the navigation lists them too
+      refreshSubroles(queryClient, systemSlug, roleSlug);
 
       toast.success(`${subroleLabel()} "${created.name}" created`);
       navigate(`/admin/systems/${systemSlug}/roles/${roleSlug}/subroles/${created.slug}`);

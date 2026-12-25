@@ -6,7 +6,8 @@ import { Button } from "@mds/ui";
 import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
-import { RoleType } from "@mod20/types";
+import { useRoles } from "../../hooks/useRoles";
+import { formatRoleSummary } from "../../utils/listSummaryText";
 import { getRoleLabel } from "../../utils/systemLabels";
 
 const AdminRoles: React.FC = () => {
@@ -17,6 +18,7 @@ const AdminRoles: React.FC = () => {
     isError: systemError,
     error: systemErrorMessage,
   } = useSystem();
+  const { data: roles = [] } = useRoles(systemSlug as string);
 
   if (systemPending) {
     return <Loading className="content-wrap" />;
@@ -40,7 +42,6 @@ const AdminRoles: React.FC = () => {
     );
   }
 
-  const roles = system.character?.roles || [];
   const roleLabel = getRoleLabel(system);
   const rolesLabel = getRoleLabel(system, { plural: true });
 
@@ -78,7 +79,7 @@ const AdminRoles: React.FC = () => {
 
           {roles.length > 0 && (
             <div className="admin-list__items">
-              {roles.map((role: RoleType) => (
+              {roles.map((role) => (
                 <div key={role.id} className="admin-list__item">
                   <div className="admin-list__item-info">
                     <h4 className="admin-list__item-title">
@@ -88,12 +89,7 @@ const AdminRoles: React.FC = () => {
                         {role.name}
                       </Link>
                     </h4>
-                    {role.introduction && (
-                      <div
-                        className="admin-list__item-description"
-                        dangerouslySetInnerHTML={{ __html: role.introduction }}
-                      />
-                    )}
+                    <p className="admin-list__item-description">{formatRoleSummary(role)}</p>
                   </div>
                   <div className="admin-list__item-actions">
                     <Link

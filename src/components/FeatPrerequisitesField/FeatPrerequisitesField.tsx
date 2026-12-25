@@ -1,5 +1,5 @@
 import React from "react";
-import { AbilityType, FeatType, PrimaryAbilityMode, SystemListItemType } from "@mod20/types";
+import { AbilityType, FeatSummary, PrimaryAbilityMode, SystemListItemType } from "@mod20/types";
 
 import Checkbox from "../Checkbox/Checkbox";
 import { CheckboxGroup } from "../CheckboxGroup";
@@ -21,7 +21,7 @@ interface FeatPrerequisitesFieldProps {
   onChange: (value: FeatPrerequisitesFormData) => void;
   maxLevel: number;
   abilities: AbilityType[]; // The system's abilities
-  feats: FeatType[]; // The system's other feats
+  feats: FeatSummary[]; // The system's other feats
   // The weapon, armor and tool proficiency lists, by heading
   proficiencyLists: Array<{ label: string; items: SystemListItemType[] }>;
 }

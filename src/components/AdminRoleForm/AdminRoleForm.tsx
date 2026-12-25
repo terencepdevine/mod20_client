@@ -86,7 +86,8 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   // resource table.
   const { data: powerSystems = [] } = usePowerSystems(system.slug);
   // The role's power lists, shown read-only (edited on each power)
-  const { data: powers = [] } = usePowers(system.slug);
+  const { data: rolePowers } = usePowers(system.slug, { role: role?.id }, { enabled: !!role });
+  const powers = rolePowers?.powers ?? [];
   const { data: gearCategories = [] } = useSystemList(system.slug, "gear-categories");
   const watchedCasting = useWatch({ control, name: "casting" });
   const watchedColumns = useWatch({ control, name: "columns" });
@@ -303,9 +304,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                 key={entry.powerSystem.id}
                 title={`${role.name} ${plural} List`}
                 powerSystem={entry.powerSystem}
-                powers={powers.filter(
-                  (power) => power.powerSystem.id === entry.powerSystem.id && power.roles.some((listed) => listed.id === role.id),
-                )}
+                powers={powers.filter((power) => power.powerSystem.id === entry.powerSystem.id)}
                 linkTo={(power) => `${adminPowers}/${power.slug}`}
               >
                 <p className="text-s">

@@ -1,13 +1,14 @@
 import { LoaderFunctionArgs } from "react-router-dom";
-import { getBackground, getBackgrounds } from "../services/apiBackground";
+import { BackgroundListQuery, getBackground, getBackgrounds } from "../services/apiBackground";
 import { queryClient } from "../query/queryClient";
 
-// Every background of a system
-export const backgroundsQueryKey = (systemSlug: string) => ["backgrounds", systemSlug];
+// A system's backgrounds for a search and filters (every one with none). The key
+// includes the query, and invalidating the key with no query refreshes them all.
+export const backgroundsQueryKey = (systemSlug: string, query: BackgroundListQuery = {}) => ["backgrounds", systemSlug, query];
 
-export const backgroundsQuery = (systemSlug: string) => ({
-  queryKey: backgroundsQueryKey(systemSlug),
-  queryFn: async () => getBackgrounds(systemSlug),
+export const backgroundsQuery = (systemSlug: string, query: BackgroundListQuery = {}) => ({
+  queryKey: backgroundsQueryKey(systemSlug, query),
+  queryFn: async () => getBackgrounds(systemSlug, query),
 });
 
 export const backgroundQueryKey = (systemSlug: string, backgroundSlug: string) => ["background", systemSlug, backgroundSlug];

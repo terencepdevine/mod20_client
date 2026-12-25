@@ -1,4 +1,4 @@
-import { RoleType } from "@mod20/types";
+import { RolePrimaryAbilities, RoleType } from "@mod20/types";
 import { SelectOption } from "../components/Select/Select";
 import { joinNames } from "./joinNames";
 
@@ -34,7 +34,7 @@ export const mergeRoleWithLocalChanges = (
  * "Strength, Dexterity or Constitution". Empty when the role has none.
  */
 export const formatPrimaryAbilities = (
-  role: Pick<RoleType, "primaryAbilities">,
+  role: { primaryAbilities: RolePrimaryAbilities<{ name: string }> },
 ): string => {
   const names = role.primaryAbilities.abilities.map((ability) => ability.name);
   return joinNames(names, role.primaryAbilities.mode === "all" ? "and" : "or");

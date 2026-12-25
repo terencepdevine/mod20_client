@@ -7,6 +7,7 @@ import { updateRole } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { omitKeys } from "../utils/formUtils";
 import { useRoleLabel } from "./useRoleLabel";
+import { refreshRoles } from "../query/refreshLists";
 import { RoleInput, RoleType, SystemType } from "@mod20/types";
 
 /**
@@ -102,10 +103,7 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
       queryClient.invalidateQueries({
         queryKey: ["role", systemSlug, sectionSlug],
       });
-      // Also invalidate system query to update sidebar with role changes
-      queryClient.invalidateQueries({
-        queryKey: ["system", systemSlug],
-      });
+      refreshRoles(queryClient, systemSlug);
       setTimeout(() => {
         setLocalImageChanges({});
         setOptimisticData(null);

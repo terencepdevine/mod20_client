@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
 import { useEntityImages } from "../hooks/useImages";
+import { useRaces } from "../hooks/useRaces";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { RaceCard } from "../components/RaceCard";
@@ -26,8 +27,10 @@ const Races: React.FC = () => {
 
 const RacesContent: React.FC = () => {
   const navigation = useNavigation();
+  const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
+  const { data: races = [] } = useRaces(systemSlug as string);
 
   // Show loading during navigation
   if (navigation.state === "loading" || !system) {
@@ -57,7 +60,7 @@ const RacesContent: React.FC = () => {
   ];
 
   // Base races, each with its subraces under it
-  const groupedRaces = groupRacesWithSubraces(system.character?.races ?? []);
+  const groupedRaces = groupRacesWithSubraces(races);
 
   return (
     <motion.div
@@ -85,6 +88,7 @@ const RacesContent: React.FC = () => {
                   race={race}
                   subraces={subraces}
                   systemSlug={system.slug}
+                  systemId={system.id}
                 />
               ))}
             </div>

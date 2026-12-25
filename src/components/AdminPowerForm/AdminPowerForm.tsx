@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { PowerInput, PowerSystemType, PowerType, SystemListItemType, SystemType } from "@mod20/types";
+import { PowerInput, PowerSystemType, PowerType, SystemType } from "@mod20/types";
 import { Button } from "@mds/ui";
 
 import Card from "../Card/Card";
@@ -20,7 +20,7 @@ import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
 import { usePowerCasters } from "../../hooks/usePowerCasters";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useSystemLists } from "../../hooks/useSystemList";
 import {
   COMPONENT_DETAILS_MAX_LENGTH,
   createPowerFormData,
@@ -49,8 +49,8 @@ interface AdminPowerFormProps {
   isDeleting?: boolean;
 }
 
-// A stable empty list while the time units load, so effects don't re-run
-const NO_TIME_UNITS: SystemListItemType[] = [];
+// The system lists the form picks from, loaded together
+const POWER_FORM_LISTS = ["time-units", "area-shapes", "damage-types", "conditions"] as const;
 const NO_ROLES: string[] = [];
 
 interface PowerFieldsProps {
@@ -87,11 +87,8 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
   initialRoles,
 }) => {
   const words = useCastingLabels(powerSystem);
-  const { data: timeUnitsData, isPending: timeUnitsPending } = useSystemList(system.slug, "time-units");
-  const timeUnits = timeUnitsData ?? NO_TIME_UNITS;
-  const { data: shapes = [] } = useSystemList(system.slug, "area-shapes");
-  const { data: damageTypes = [] } = useSystemList(system.slug, "damage-types");
-  const { data: conditions = [] } = useSystemList(system.slug, "conditions");
+  const { lists, isPending: timeUnitsPending } = useSystemLists(system.slug, POWER_FORM_LISTS);
+  const { "time-units": timeUnits, "area-shapes": shapes, "damage-types": damageTypes, conditions } = lists;
   const casters = usePowerCasters(system.slug, powerSystem.id);
   const [problem, setProblem] = useState<string | null>(null);
   const { displayCurrency, currencies, units } = system.gameplay;
@@ -380,7 +377,7 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
               render={({ field }) => (
                 <CheckboxGroup
                   id="power-subroles"
-                  options={casters.subroles.map((subrole) => ({ value: subrole.id, label: `${subrole.roleName}: ${subrole.name}` }))}
+                  options={casters.subroles.map((subrole) => ({ value: subrole.id, label: `${subrole.role.name}: ${subrole.name}` }))}
                   value={field.value}
                   onChange={field.onChange}
                 />

@@ -1,17 +1,16 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { RoleType, SubroleType } from "@mod20/types";
+import { RoleListSummary, SubroleListSummary } from "@mod20/types";
 import { rolesQuery } from "../loaders/rolesLoader";
 import { getSubroles } from "../services/apiSubrole";
 
 export interface PowerCasters {
-  roles: RoleType[]; // Roles that cast with the power system
+  roles: RoleListSummary[]; // Roles that cast with the power system
   // Subroles that cast with it, or whose role does (a domain's spells)
-  subroles: Array<SubroleType & { roleName: string }>;
+  subroles: SubroleListSummary[];
   isPending: boolean;
 }
 
-const castsWith = (owner: { casting: Array<{ powerSystem: { id: string } }> }, powerSystemId: string) =>
-  owner.casting.some((entry) => entry.powerSystem.id === powerSystemId);
+const castsWith = (owner: { powerSystems: string[] }, powerSystemId: string) => owner.powerSystems.includes(powerSystemId);
 
 /**
  * The roles and subroles whose power lists can hold a power system's
@@ -29,9 +28,9 @@ export const usePowerCasters = (systemSlug: string, powerSystemId: string): Powe
 
   const casterRoles = roles.filter((role) => castsWith(role, powerSystemId));
   const subroles = roles.flatMap((role, index) =>
-    (subroleQueries[index]?.data ?? [])
-      .filter((subrole) => castsWith(subrole, powerSystemId) || castsWith(role, powerSystemId))
-      .map((subrole) => ({ ...subrole, roleName: role.name })),
+    (subroleQueries[index]?.data ?? []).filter(
+      (subrole) => castsWith(subrole, powerSystemId) || castsWith(role, powerSystemId),
+    ),
   );
 
   return {

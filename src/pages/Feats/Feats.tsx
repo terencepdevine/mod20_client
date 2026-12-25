@@ -13,15 +13,12 @@ import { useSystem } from "../../hooks/useProvider";
 import { useSystemList } from "../../hooks/useSystemList";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { formatFeatPrerequisites } from "../../utils/featUtils";
-import { htmlExcerpt } from "../../utils/htmlUtils";
 import { getFeatLabel } from "../../utils/systemLabels";
 import "./Feats.scss";
 
-const EXCERPT_LENGTH = 160;
-
 /**
  * Public index of a system's feats, grouped by category in the category
- * list's order: each feat's name, prerequisites and a short excerpt.
+ * list's order: each feat's name, prerequisites and whether it repeats.
  * Filtered by category (?category=<slug>) and searched by name. Interim
  * layout; redesigned from Figma later.
  * Route: /systems/:systemSlug/feats
@@ -124,7 +121,6 @@ const FeatsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
                 <ul className="feats__list">
                   {groupFeats.map((feat) => {
                     const prerequisites = formatFeatPrerequisites(feat.prerequisites);
-                    const excerpt = htmlExcerpt(feat.introduction, EXCERPT_LENGTH);
                     return (
                       <li key={feat.id} className="feats__entry">
                         <Link to={`/systems/${system.slug}/feats/${feat.slug}`} className="text-m--bold">
@@ -133,7 +129,7 @@ const FeatsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
                         {prerequisites && (
                           <span className="feats__prerequisites text-s">Prerequisite: {prerequisites}</span>
                         )}
-                        {excerpt && <p className="feats__excerpt text-s">{excerpt}</p>}
+                        {feat.repeatable && <span className="feats__repeatable text-s">Repeatable</span>}
                       </li>
                     );
                   })}

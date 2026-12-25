@@ -5,10 +5,10 @@ import { useSystem } from "../hooks/useProvider";
 import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
-import { RoleType } from "@mod20/types";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { getRoleLabel } from "../utils/systemLabels";
-import { hasText, htmlExcerpt } from "../utils/htmlUtils";
+import { formatRoleSummary } from "../utils/listSummaryText";
+import { useRoles } from "../hooks/useRoles";
 
 const Roles: React.FC = () => {
   const { systemSlug } = useParams();
@@ -26,8 +26,10 @@ const Roles: React.FC = () => {
 
 const RolesContent: React.FC = () => {
   const navigation = useNavigation();
+  const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
+  const { data: roles = [] } = useRoles(systemSlug as string);
 
   // Show loading during navigation
   if (navigation.state === "loading" || !system) {
@@ -70,20 +72,15 @@ const RolesContent: React.FC = () => {
           <Hero name={rolesLabel} backgroundImage={systemBackgroundUrl} />
           <div className="content__main wysiwyg">
             <div className="roles-grid">
-              {system.character?.roles?.map((role: RoleType) => (
+              {roles.map((role) => (
                 <div key={role.id} className="role-card">
                   <Link to={`/systems/${system.slug}/roles/${role.slug}`}>
                     <div className="role-card__hero">
                       <h3 className="role-card__title">{role.name}</h3>
                     </div>
-                    {hasText(role.introduction) && (
-                      <div className="role-card__content">
-                        {/* Plain text: cutting HTML could break its tags */}
-                        <p className="role-card__intro">
-                          {htmlExcerpt(role.introduction, 150)}
-                        </p>
-                      </div>
-                    )}
+                    <div className="role-card__content">
+                      <p className="role-card__intro">{formatRoleSummary(role)}</p>
+                    </div>
                   </Link>
                 </div>
               ))}
@@ -95,7 +92,7 @@ const RolesContent: React.FC = () => {
             <nav className="nav-page">
               <h4 className="nav-page__heading">Available {rolesLabel}</h4>
               <ul className="nav-page__list">
-                {system.character?.roles?.map((role: RoleType) => (
+                {roles.map((role) => (
                   <li key={role.id} className="nav-page__item">
                     <Link to={`/systems/${system.slug}/roles/${role.slug}`} className="nav-page__link">
                       {role.name}

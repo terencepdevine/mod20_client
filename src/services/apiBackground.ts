@@ -1,11 +1,13 @@
-import { BackgroundInput, BackgroundType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import { BackgroundInput, BackgroundListSummary, BackgroundSortField, BackgroundType } from "@mod20/types";
+import { deleteItem, getItem, getList, ListFilters, saveItem, withQuery } from "./apiClient";
 
 const backgrounds = (systemSlug: string) => `/systems/${systemSlug}/backgrounds`;
 
-/** A system's backgrounds, sorted by name */
-export const getBackgrounds = (systemSlug: string): Promise<BackgroundType[]> =>
-  getList(backgrounds(systemSlug), "Failed getting backgrounds");
+export type BackgroundListQuery = ListFilters<BackgroundSortField>;
+
+/** A system's backgrounds as summaries, sorted by name */
+export const getBackgrounds = (systemSlug: string, query: BackgroundListQuery = {}): Promise<BackgroundListSummary[]> =>
+  getList(withQuery(backgrounds(systemSlug), query), "Failed getting backgrounds");
 
 /** One background, with its features */
 export const getBackground = (systemSlug: string, backgroundSlug: string): Promise<BackgroundType> =>

@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { createRole } from "../services/apiSystem";
 import { useRoleLabel } from "./useRoleLabel";
 import { generateSlug } from "../utils/slugUtils";
+import { refreshRoles } from "../query/refreshLists";
 import { RoleInput } from "@mod20/types";
 
 export const useCreateRole = (systemSlug: string) => {
@@ -24,10 +25,7 @@ export const useCreateRole = (systemSlug: string) => {
           createdRole
         );
         
-        // Invalidate the system query to refresh sidebar navigation
-        queryClient.invalidateQueries({
-          queryKey: ["system", systemSlug],
-        });
+        refreshRoles(queryClient, systemSlug);
         
         toast.success(`${roleLabel()} "${createdRole.name}" created successfully!`);
         navigate(`/admin/systems/${systemSlug}/roles/${roleSlug}`);

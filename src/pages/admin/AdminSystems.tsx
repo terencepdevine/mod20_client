@@ -1,18 +1,12 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { TrashIcon } from "@heroicons/react/16/solid";
 import { Button } from "@mds/ui";
 import Loading from "../../components/Loading/Loading";
-import { getSystems } from "../../services/apiSystem";
+import { useSystems } from "../../hooks/useSystems";
 import { useDeleteSystem } from "../../hooks/useDeleteSystem";
 
 const AdminSystems: React.FC = () => {
-  const { data: systems, isPending, isError, error } = useQuery({
-    queryKey: ["systems"],
-    queryFn: getSystems,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: false, // Don't refetch on window focus to reduce flashing
-  });
+  const { data: systems, isPending, isError, error } = useSystems();
 
   const { mutate: deleteSystem, isPending: isDeleting } = useDeleteSystem();
 

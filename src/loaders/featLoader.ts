@@ -1,13 +1,14 @@
 import { LoaderFunctionArgs } from "react-router-dom";
-import { getFeat, getFeats } from "../services/apiFeat";
+import { FeatListQuery, getFeat, getFeats } from "../services/apiFeat";
 import { queryClient } from "../query/queryClient";
 
-// Every feat of a system (the lists filter it)
-export const featsQueryKey = (systemSlug: string) => ["feats", systemSlug];
+// A system's feats for a search and filters (every one with none). The key
+// includes the query, and invalidating the key with no query refreshes them all.
+export const featsQueryKey = (systemSlug: string, query: FeatListQuery = {}) => ["feats", systemSlug, query];
 
-export const featsQuery = (systemSlug: string) => ({
-  queryKey: featsQueryKey(systemSlug),
-  queryFn: async () => getFeats(systemSlug),
+export const featsQuery = (systemSlug: string, query: FeatListQuery = {}) => ({
+  queryKey: featsQueryKey(systemSlug, query),
+  queryFn: async () => getFeats(systemSlug, query),
 });
 
 export const featQueryKey = (systemSlug: string, featSlug: string) => ["feat", systemSlug, featSlug];

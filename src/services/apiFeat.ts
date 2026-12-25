@@ -1,10 +1,13 @@
-import { FeatInput, FeatType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import { FeatInput, FeatListFilters, FeatListSummary, FeatSortField, FeatType } from "@mod20/types";
+import { deleteItem, getItem, getList, ListFilters, saveItem, withQuery } from "./apiClient";
 
 const feats = (systemSlug: string) => `/systems/${systemSlug}/feats`;
 
-/** A system's feats, sorted by name */
-export const getFeats = (systemSlug: string): Promise<FeatType[]> => getList(feats(systemSlug), "Failed getting feats");
+export type FeatListQuery = ListFilters<FeatSortField, FeatListFilters>;
+
+/** A system's feats as summaries, sorted by name; one category's with `category` */
+export const getFeats = (systemSlug: string, query: FeatListQuery = {}): Promise<FeatListSummary[]> =>
+  getList(withQuery(feats(systemSlug), query), "Failed getting feats");
 
 /** One feat, with its features */
 export const getFeat = (systemSlug: string, featSlug: string): Promise<FeatType> =>
