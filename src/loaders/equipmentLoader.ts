@@ -1,13 +1,14 @@
 import { LoaderFunctionArgs } from "react-router-dom";
-import { getEquipment, getEquipmentList } from "../services/apiEquipment";
+import { EquipmentListQuery, getEquipment, getEquipmentList } from "../services/apiEquipment";
 import { queryClient } from "../query/queryClient";
 
-// Every item of a system (the admin list and the item pickers filter it)
-export const equipmentListQueryKey = (systemSlug: string) => ["equipment", systemSlug];
+// A system's items for a search and filters (every one with none). The key
+// includes the query, and invalidating the key with no query refreshes them all. Item pickers share the one with no query.
+export const equipmentListQueryKey = (systemSlug: string, query: EquipmentListQuery = {}) => ["equipment", systemSlug, query];
 
-export const equipmentListQuery = (systemSlug: string) => ({
-  queryKey: equipmentListQueryKey(systemSlug),
-  queryFn: async () => getEquipmentList(systemSlug),
+export const equipmentListQuery = (systemSlug: string, query: EquipmentListQuery = {}) => ({
+  queryKey: equipmentListQueryKey(systemSlug, query),
+  queryFn: async () => getEquipmentList(systemSlug, query),
 });
 
 export const equipmentQueryKey = (systemSlug: string, equipmentSlug: string) => [

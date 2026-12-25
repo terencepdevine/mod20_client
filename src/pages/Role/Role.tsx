@@ -45,10 +45,10 @@ const RoleContent: React.FC = () => {
   const { systemSlug } = useParams();
   // Each casting entry's full power system (tables, formulas)
   const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
-  // The role's power lists
-  const { data: powers = [] } = usePowers(systemSlug as string);
-
   const role = data as RoleType;
+  // The role's power lists
+  const { data: rolePowers } = usePowers(systemSlug as string, { role: role?.id }, { enabled: !!role });
+  const powers = rolePowers?.powers ?? [];
 
   const { galleryImageUrls, backgroundImageUrl: roleBackgroundUrl } =
     useEntityImages(role);
@@ -201,10 +201,7 @@ const RoleContent: React.FC = () => {
                 <PowerList
                   title={`${role.name} ${entry.powerSystem.labels.power.plural} List`}
                   powerSystem={entry.powerSystem}
-                  powers={powers.filter(
-                    (power) =>
-                      power.powerSystem.id === entry.powerSystem.id && power.roles.some((listed) => listed.id === role.id),
-                  )}
+                  powers={powers.filter((power) => power.powerSystem.id === entry.powerSystem.id)}
                   linkTo={(power) => `/systems/${systemData.slug}/powers/${entry.powerSystem.slug}/${power.slug}`}
                 />
               </Fragment>

@@ -1,45 +1,24 @@
 import { Link, useLoaderData } from "react-router-dom";
-import { SystemType } from "@mod20/types";
-import { SystemProvider } from "../provider/SystemProvider";
-import { useSystem } from "../hooks/useProvider";
+import { SystemListSummary } from "@mod20/types";
 
-const System: React.FC = () => {
-  const systems = useLoaderData() as SystemType[];
-
-  return (
-    <>
-      <div className="flex flex-col p-8">
-        <h1 className="text-3xl">Systems</h1>
-        {systems.map((system) => {
-          return (
-            <SystemProvider systemSlug={system.slug} key={system.id}>
-              <SystemBlock />
-            </SystemProvider>
-          );
-        })}
-      </div>
-    </>
-  );
-};
-
-export default System;
-
-const SystemBlock: React.FC = () => {
-  const { data: system, isPending, isError, error } = useSystem();
-
-  if (isPending) return <h1>Loading...</h1>;
-  if (isError && error !== null)
-    return <h1>Error: {error.message || "Something went wrong"}</h1>;
-
-  if (!system) {
-    return <div>Error: System data is missing</div>;
-  }
-
-  const { name } = system;
+/**
+ * Every system, by name: its name and excerpt, from the list of system
+ * summaries (one request for all of them)
+ */
+const Systems: React.FC = () => {
+  const systems = useLoaderData() as SystemListSummary[];
 
   return (
-    <div key={system.id}>
-      <Link to={`/systems/${system.slug}`}>{name}</Link>
+    <div className="flex flex-col p-8">
+      <h1 className="text-3xl">Systems</h1>
+      {systems.map((system) => (
+        <div key={system.id}>
+          <Link to={`/systems/${system.slug}`}>{system.name}</Link>
+          {system.excerpt && <p>{system.excerpt}</p>}
+        </div>
+      ))}
     </div>
   );
 };
+
+export default Systems;

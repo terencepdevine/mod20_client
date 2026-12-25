@@ -9,17 +9,13 @@ import { useBackgrounds } from "../../hooks/useBackgrounds";
 import { useEntityImages } from "../../hooks/useImages";
 import { useSystem } from "../../hooks/useProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
-import {
-  formatBackgroundAbilities,
-  formatBackgroundProficiencies,
-  formatFeatGrantBrief,
-} from "../../utils/backgroundUtils";
+import { formatBackgroundSummary } from "../../utils/backgroundUtils";
 import { getBackgroundLabel, getFeatLabel } from "../../utils/systemLabels";
 import "./Backgrounds.scss";
 
 /**
  * Public index of a system's backgrounds: a card per background with its
- * ability scores, feat and skills at a glance, searched by name. Interim
+ * ability scores and feats at a glance, searched by name. Interim
  * layout; redesigned from Figma later.
  * Route: /systems/:systemSlug/backgrounds
  */
@@ -56,10 +52,6 @@ const BackgroundsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) =>
   }
 
   const title = getBackgroundLabel(system, { plural: true });
-  const featLabels = {
-    singular: getFeatLabel(system, { lowercase: true }),
-    plural: getFeatLabel(system, { plural: true, lowercase: true }),
-  };
   const featLabel = getFeatLabel(system);
   const breadcrumbs: BreadcrumbItem[] = [{ label: system.name, href: `/systems/${system.slug}` }, { label: title }];
   const shown = backgrounds.filter((background) =>
@@ -96,18 +88,11 @@ const BackgroundsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) =>
 
             <ul className="backgrounds__grid">
               {shown.map((background) => {
-                const skills = formatBackgroundProficiencies(background, "skill");
+                const { abilities, feats } = formatBackgroundSummary(background);
                 // At a glance; empty rows are left out
                 const rows = [
-                  {
-                    label: "Ability Scores",
-                    value: background.abilityScoreIncrease && formatBackgroundAbilities(background.abilityScoreIncrease),
-                  },
-                  {
-                    label: featLabel,
-                    value: background.featGrants.map((grant) => formatFeatGrantBrief(grant, featLabels)).join("; "),
-                  },
-                  { label: "Skills", value: skills },
+                  { label: "Ability Scores", value: abilities },
+                  { label: featLabel, value: feats },
                 ].filter((row) => row.value);
                 return (
                   <li key={background.id} className="backgrounds__card">

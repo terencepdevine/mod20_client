@@ -1,4 +1,4 @@
-import { EquipmentKind, EquipmentType, WeaponKind } from "@mod20/types";
+import { EquipmentKind, EquipmentListSummary, EquipmentType, WeaponKind } from "@mod20/types";
 
 // The API's limits (mod20_api utils/equipmentInput.ts)
 export const EQUIPMENT_NAME_MIN_LENGTH = 2;
@@ -68,7 +68,7 @@ export const propertyDetails = (
 /**
  * An item's category, for weapons, armor and gear (tools and packs have none)
  */
-export const equipmentCategory = (item: EquipmentType): { id: string; name: string } | undefined => {
+export const equipmentCategory = (item: EquipmentType | EquipmentListSummary): { id: string; name: string } | undefined => {
   switch (item.type) {
     case "weapon":
       return item.weapon.category;
@@ -82,7 +82,7 @@ export const equipmentCategory = (item: EquipmentType): { id: string; name: stri
 };
 
 /** An item's category name (equipmentCategory) */
-export const equipmentCategoryName = (item: EquipmentType): string | undefined =>
+export const equipmentCategoryName = (item: EquipmentType | EquipmentListSummary): string | undefined =>
   equipmentCategory(item)?.name;
 
 /** "2 lb", "0.25 kg" */

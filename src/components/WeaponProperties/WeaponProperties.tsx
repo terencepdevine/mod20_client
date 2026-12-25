@@ -1,13 +1,16 @@
 import React from "react";
-import { EquipmentSummary, ProficiencyOptionType, WeaponPropertyEntry } from "@mod20/types";
+import { EquipmentSummary, ListItemRef, WeaponPropertyEntry } from "@mod20/types";
 import { RulesTerm } from "../RulesTerm";
 import { formatPropertyDetails } from "../../utils/equipmentUtils";
 
+// A property with its rules, when known (a list row has only the name)
+type Property = ListItemRef & { description?: string };
+
 interface WeaponPropertiesProps {
-  properties: WeaponPropertyEntry<ProficiencyOptionType, EquipmentSummary>[];
+  properties: WeaponPropertyEntry<Property, EquipmentSummary>[];
   distanceUnit: string;
   // Where each property's rules are on the page; tooltips without it
-  rulesHref?: (property: ProficiencyOptionType) => string | undefined;
+  rulesHref?: (property: Property) => string | undefined;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { SelectOption } from "../components/Select/Select";
-import { RaceType } from "@mod20/types";
+import { RaceListSummary } from "@mod20/types";
 
 // Creature type new races start with (slug in the system's creature-types list)
 export const DEFAULT_CREATURE_TYPE_SLUG = "humanoid";
@@ -9,9 +9,9 @@ export const DEFAULT_CREATURE_TYPE_SLUG = "humanoid";
  * (alphabetical within each level)
  */
 export const groupRacesWithSubraces = (
-  races: RaceType[],
-): Array<{ race: RaceType; subraces: RaceType[] }> => {
-  const byName = (a: RaceType, b: RaceType) => a.name.localeCompare(b.name);
+  races: RaceListSummary[],
+): Array<{ race: RaceListSummary; subraces: RaceListSummary[] }> => {
+  const byName = (a: RaceListSummary, b: RaceListSummary) => a.name.localeCompare(b.name);
   return races
     .filter((race) => !race.parentRace)
     .sort(byName)
@@ -26,8 +26,8 @@ export const groupRacesWithSubraces = (
 /**
  * Merges race data with local image changes for display
  */
-export const mergeRaceWithLocalChanges = (
-  race: any,
+export const mergeRaceWithLocalChanges = <TRace extends object>(
+  race: TRace | null | undefined,
   localImageChanges: {
     backgroundImageId?: string | null;
     images?: Array<{ imageId: string; orderby: number }>;
@@ -46,7 +46,7 @@ export const mergeRaceWithLocalChanges = (
  * Only includes base races (no parent) and excludes current race
  */
 export const createParentRaceOptions = (
-  races: RaceType[],
+  races: RaceListSummary[],
   currentRaceId?: string
 ): SelectOption[] => {
   const baseRaces = races.filter(

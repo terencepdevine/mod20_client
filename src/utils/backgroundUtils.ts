@@ -1,4 +1,4 @@
-import { AbilityScoreIncreaseType, BackgroundType, FeatGrantType, ProficiencyCategory } from "@mod20/types";
+import { AbilityScoreIncreaseType, BackgroundListSummary, BackgroundType, FeatGrantType, ProficiencyCategory } from "@mod20/types";
 import { formatAbilityScoreIncrease } from "./abilityScoreIncrease";
 import { joinNames } from "./joinNames";
 import { formatProficiencyGrant } from "./proficiencyUtils";
@@ -24,6 +24,19 @@ export const formatBackgroundAbilities = (increase: AbilityScoreIncreaseType): s
   increase.abilities.length
     ? increase.abilities.map((ability) => ability.name).join(", ")
     : formatAbilityScoreIncrease(increase);
+
+/**
+ * A background summary at a glance, for cards and table rows: its ability
+ * scores ("Intelligence, Wisdom, Charisma") and the feats it grants ("Magic
+ * Initiate"). Empty when it has none listed.
+ */
+export const formatBackgroundSummary = (background: BackgroundListSummary): { abilities: string; feats: string } => ({
+  abilities: background.abilities.map((ability) => ability.name).join(", "),
+  feats: joinNames(
+    background.feats.map((feat) => feat.name),
+    "and",
+  ),
+});
 
 /**
  * A background's grants of one category as text: "Insight, Religion",

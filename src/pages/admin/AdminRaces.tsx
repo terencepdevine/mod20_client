@@ -6,7 +6,8 @@ import { Button } from "@mds/ui";
 import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
-import { RaceType } from "@mod20/types";
+import { useRaces } from "../../hooks/useRaces";
+import { formatRaceSummary } from "../../utils/listSummaryText";
 import { getRaceLabel } from "../../utils/systemLabels";
 
 const AdminRaces: React.FC = () => {
@@ -17,6 +18,7 @@ const AdminRaces: React.FC = () => {
     isError: systemError,
     error: systemErrorMessage,
   } = useSystem();
+  const { data: races = [] } = useRaces(systemSlug as string);
 
   if (systemPending) {
     return <Loading className="content-wrap" />;
@@ -40,7 +42,6 @@ const AdminRaces: React.FC = () => {
     );
   }
 
-  const races = system.character?.races || [];
   // What this system calls races
   const raceLabel = getRaceLabel(system);
   const racesLabel = getRaceLabel(system, { plural: true });
@@ -79,7 +80,7 @@ const AdminRaces: React.FC = () => {
 
           {races.length > 0 && (
             <div className="admin-list__items">
-              {races.map((race: RaceType) => (
+              {races.map((race) => (
                 <div key={race.id} className="admin-list__item">
                   <div className="admin-list__item-info">
                     <h4 className="admin-list__item-title">
@@ -89,12 +90,10 @@ const AdminRaces: React.FC = () => {
                         {race.name}
                       </Link>
                     </h4>
-                    {race.introduction && (
-                      <div
-                        className="admin-list__item-description"
-                        dangerouslySetInnerHTML={{ __html: race.introduction }}
-                      />
-                    )}
+                    <p className="admin-list__item-description">
+                      {race.parentRace ? `${race.parentRace.name} ${getRaceLabel(system, { sub: true, lowercase: true })}. ` : ""}
+                      {formatRaceSummary(race)}
+                    </p>
                   </div>
                   <div className="admin-list__item-actions">
                     <Link

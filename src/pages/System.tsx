@@ -1,13 +1,16 @@
-import { useParams, useNavigation } from "react-router-dom";
+import { Link, useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
 import { useEntityImages } from "../hooks/useImages";
+import { useRaces } from "../hooks/useRaces";
+import { useRoles } from "../hooks/useRoles";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
 import { hasText } from "../utils/htmlUtils";
 import { getRaceLabel, getRoleLabel } from "../utils/systemLabels";
+import { formatRaceSummary, formatRoleSummary } from "../utils/listSummaryText";
 
 const System: React.FC = () => {
   const { systemSlug } = useParams();
@@ -25,8 +28,13 @@ const System: React.FC = () => {
 
 const SystemContent: React.FC = () => {
   const navigation = useNavigation();
+  const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
   const { backgroundImageUrl } = useEntityImages(system);
+  // Base races only; subraces are on their race's page
+  const { data: races = [] } = useRaces(systemSlug as string);
+  const { data: roles = [] } = useRoles(systemSlug as string);
+  const baseRaces = races.filter((race) => !race.parentRace);
 
   // Show loading during navigation
   if (navigation.state === "loading" || !system) {
@@ -112,39 +120,33 @@ const SystemContent: React.FC = () => {
           )}
 
           {/* Races Section */}
-          {system.character.races && system.character.races.length > 0 && (
+          {baseRaces.length > 0 && (
             <section className="system-section" id="races">
               <h2>{getRaceLabel(system, { plural: true })}</h2>
               <div className="races-grid">
-                {system.character.races.map((race, index) => (
-                <div key={race.id || `race-${index}`} className="race-card">
-                  <h3 className="race-name">{race.name}</h3>
-                  {race.introduction && (
-                    <div
-                      className="race-introduction"
-                      dangerouslySetInnerHTML={{ __html: race.introduction }}
-                    ></div>
-                  )}
-                </div>
+                {baseRaces.map((race) => (
+                  <div key={race.id} className="race-card">
+                    <h3 className="race-name">
+                      <Link to={`/systems/${system.slug}/races/${race.slug}`}>{race.name}</Link>
+                    </h3>
+                    <p className="race-introduction">{formatRaceSummary(race)}</p>
+                  </div>
                 ))}
               </div>
             </section>
           )}
 
           {/* Roles Section */}
-          {system.character.roles && system.character.roles.length > 0 && (
+          {roles.length > 0 && (
             <section className="system-section" id="roles">
               <h2>{getRoleLabel(system, { plural: true })}</h2>
               <div className="roles-grid">
-                {system.character.roles.map((role, index) => (
-                  <div key={role.id || `role-${index}`} className="role-card">
-                    <h3 className="role-name">{role.name}</h3>
-                    {role.introduction && (
-                      <div
-                        className="role-introduction"
-                        dangerouslySetInnerHTML={{ __html: role.introduction }}
-                      ></div>
-                    )}
+                {roles.map((role) => (
+                  <div key={role.id} className="role-card">
+                    <h3 className="role-name">
+                      <Link to={`/systems/${system.slug}/roles/${role.slug}`}>{role.name}</Link>
+                    </h3>
+                    <p className="role-introduction">{formatRoleSummary(role)}</p>
                   </div>
                 ))}
               </div>
@@ -167,14 +169,14 @@ const SystemContent: React.FC = () => {
                     <a href="#skills" className="nav-page__link">Skills</a>
                   </li>
                 )}
-                {system.character.races && system.character.races.length > 0 && (
+                {baseRaces.length > 0 && (
                   <li className="nav-page__item">
                     <a href="#races" className="nav-page__link">
                       {getRaceLabel(system, { plural: true })}
                     </a>
                   </li>
                 )}
-                {system.character.roles && system.character.roles.length > 0 && (
+                {roles.length > 0 && (
                   <li className="nav-page__item">
                     <a href="#roles" className="nav-page__link">
                       {getRoleLabel(system, { plural: true })}

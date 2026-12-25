@@ -1,10 +1,14 @@
-import { PowerInput, PowerType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import { PowerInput, PowerListFilters, PowerListResponse, PowerSortField, PowerType } from "@mod20/types";
+import { deleteItem, getItem, getListResponse, ListFilters, saveItem, withQuery } from "./apiClient";
+import { PowerList, resolvePowerList } from "../utils/powerList";
 
 const powers = (systemSlug: string) => `/systems/${systemSlug}/powers`;
 
-/** A game system's powers, by tier then name */
-export const getPowers = (systemSlug: string): Promise<PowerType[]> => getList(powers(systemSlug), "Failed getting powers");
+export type PowerListQuery = ListFilters<PowerSortField, PowerListFilters>;
+
+/** A game system's powers as rows, by tier then name, narrowed by the query */
+export const getPowers = async (systemSlug: string, query: PowerListQuery = {}): Promise<PowerList> =>
+  resolvePowerList(await getListResponse<PowerListResponse>(withQuery(powers(systemSlug), query), "Failed getting powers"));
 
 export const getPower = (systemSlug: string, powerSlug: string): Promise<PowerType> =>
   getItem(`${powers(systemSlug)}/${powerSlug}`, `Failed getting power ${powerSlug}`);

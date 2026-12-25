@@ -1,13 +1,14 @@
-import { AbilityType, FeatPrerequisites, FeatSummary, FeatType, ProficiencyOptionType } from "@mod20/types";
+import { FeatPrerequisites, FeatType } from "@mod20/types";
 import { joinNames } from "./joinNames";
 
-type FeatPrerequisitesType = FeatPrerequisites<AbilityType, FeatSummary, ProficiencyOptionType>;
+// Prerequisites of a whole feat or a feat summary: only names are read
+type Named = { name: string };
 
 /**
  * A feat's prerequisites as one line, in 5e's order: "Level 4+, Strength or
  * Dexterity 13+". "" when it has none.
  */
-export const formatFeatPrerequisites = (prerequisites: FeatPrerequisitesType): string =>
+export const formatFeatPrerequisites = (prerequisites: FeatPrerequisites<Named, Named, Named>): string =>
   [
     prerequisites.minLevel !== undefined && `Level ${prerequisites.minLevel}+`,
     prerequisites.abilityScores &&

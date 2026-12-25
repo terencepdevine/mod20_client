@@ -2,14 +2,16 @@ import React, { useState } from "react";
 import { Link, useNavigation, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { Breadcrumbs, Search, type BreadcrumbItem } from "@mds/ui";
-import { PowerSystemType, PowerType, SystemType } from "@mod20/types";
+import { PowerSystemType, SystemType } from "@mod20/types";
 
 import Checkbox from "../../components/Checkbox/Checkbox";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import Select from "../../components/Select/Select";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useEntityImages } from "../../hooks/useImages";
+import { usePowerCasters } from "../../hooks/usePowerCasters";
 import { usePowers } from "../../hooks/usePowers";
 import { usePowerSystem, useSystem } from "../../hooks/useProvider";
 import { PowerSystemProvider } from "../../provider/PowerSystemProvider";
@@ -20,8 +22,8 @@ import "./Powers.scss";
 /**
  * Public index of one power system's powers ("Spells", "Programs"): a
  * table searched by name and filtered by tier, category, list, ritual and
- * concentration, by tier then name. Interim layout; redesigned from Figma
- * later.
+ * concentration, by tier then name. The API searches and filters, so only
+ * the matching rows load. Interim layout; redesigned from Figma later.
  * Route: /systems/:systemSlug/powers/:powerSystemSlug
  */
 const Powers: React.FC = () => {
@@ -40,10 +42,9 @@ const PowersContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
   const navigation = useNavigation();
   const { data: system } = useSystem();
   const { data: powerSystem, isError, error } = usePowerSystem();
-  const { data: powers, isPending } = usePowers(systemSlug);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
-  if (navigation.state === "loading" || !system || !powerSystem || isPending || !powers) {
+  if (navigation.state === "loading" || !system || !powerSystem) {
     return (
       <div className="content-wrap">
         <div className="content">
@@ -53,22 +54,16 @@ const PowersContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
     );
   }
 
-  return (
-    <PowersIndex
-      system={system}
-      powerSystem={powerSystem}
-      powers={powers.filter((power) => power.powerSystem.id === powerSystem.id)}
-    />
-  );
+  return <PowersIndex systemSlug={systemSlug} system={system} powerSystem={powerSystem} />;
 };
 
 interface PowersIndexProps {
+  systemSlug: string;
   system: SystemType;
   powerSystem: PowerSystemType;
-  powers: PowerType[]; // The power system's, by tier then name
 }
 
-const PowersIndex: React.FC<PowersIndexProps> = ({ system, powerSystem, powers }) => {
+const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSystem }) => {
   const words = useCastingLabels(powerSystem);
   const { backgroundImageUrl } = useEntityImages(system);
   const [search, setSearch] = useState("");
@@ -78,28 +73,38 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ system, powerSystem, powers }
   const [ritualOnly, setRitualOnly] = useState(false);
   const [concentrationOnly, setConcentrationOnly] = useState(false);
 
-  // Roles and subroles with these powers on their lists, for the list filter
+  // Roles and subroles whose lists can hold these powers, for the list filter
+  const casters = usePowerCasters(systemSlug, powerSystem.id);
   const lists = [
-    ...new Map(
-      powers.flatMap((power) => [
-        ...power.roles.map((role) => [`role:${role.id}`, role.name] as const),
-        ...power.subroles.map((subrole) => [`subrole:${subrole.id}`, `${subrole.role.name}: ${subrole.name}`] as const),
-      ]),
-    ),
+    ...casters.roles.map((role) => [`role:${role.id}`, role.name] as const),
+    ...casters.subroles.map((subrole) => [`subrole:${subrole.id}`, `${subrole.role.name}: ${subrole.name}`] as const),
   ].sort((a, b) => a[1].localeCompare(b[1]));
 
-  const shown = powers.filter((power) => {
-    const [listKind, listId] = list.split(":");
-    return (
-      power.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (!tier || power.tier === Number(tier)) &&
-      (!category || power.category?.id === category) &&
-      (!list ||
-        (listKind === "role" ? power.roles.some((role) => role.id === listId) : power.subroles.some((subrole) => subrole.id === listId))) &&
-      (!ritualOnly || power.ritual) &&
-      (!concentrationOnly || power.duration.concentration)
-    );
+  // The API searches once typing pauses
+  const searched = useDebouncedValue(search.trim());
+  const [listKind, listId] = list.split(":");
+  const narrowed = !!(searched || tier || category || list || ritualOnly || concentrationOnly);
+  const { data, isPending } = usePowers(systemSlug, {
+    powerSystem: powerSystem.id,
+    search: searched || undefined,
+    tier: tier === "" ? undefined : Number(tier),
+    category: category || undefined,
+    role: listKind === "role" ? listId : undefined,
+    subrole: listKind === "subrole" ? listId : undefined,
+    ritual: ritualOnly || undefined,
+    concentration: concentrationOnly || undefined,
   });
+  const shown = data?.powers ?? [];
+
+  if (isPending) {
+    return (
+      <div className="content-wrap">
+        <div className="content">
+          <Loading />
+        </div>
+      </div>
+    );
+  }
 
   const title = words.powers;
   const breadcrumbs: BreadcrumbItem[] = [{ label: system.name, href: `/systems/${system.slug}` }, { label: title }];
@@ -177,8 +182,11 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ system, powerSystem, powers }
               )}
             </div>
 
-            {powers.length === 0 && <p className="powers-index__empty">This system has no {words.lower(words.powers)} yet.</p>}
-            {powers.length > 0 && shown.length === 0 && <p className="powers-index__empty">Nothing matches.</p>}
+            {shown.length === 0 && (
+              <p className="powers-index__empty">
+                {narrowed ? "Nothing matches." : `This system has no ${words.lower(words.powers)} yet.`}
+              </p>
+            )}
             {shown.length > 0 && (
               <div className="powers-index__scroll">
                 <table className="powers-index__table">
@@ -217,7 +225,7 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ system, powerSystem, powers }
                           </td>
                           <td>{texts.range}</td>
                           {powerSystem.components.length > 0 && (
-                            <td>{power.components.map((use) => use.component.abbreviation).join(", ") || "—"}</td>
+                            <td>{power.components.join(", ") || "—"}</td>
                           )}
                         </tr>
                       );

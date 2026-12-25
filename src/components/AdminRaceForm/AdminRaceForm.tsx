@@ -13,7 +13,7 @@ import {
   createParentRaceOptions,
 } from "../../utils/raceUtils";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useSystemLists } from "../../hooks/useSystemList";
 import { useProficiencySources } from "../../hooks/useProficiencySources";
 import { useQuery } from "@tanstack/react-query";
 import { raceQuery } from "../../loaders/raceLoader";
@@ -44,7 +44,11 @@ import { LineagesSection } from "../LineagesSection";
 import { MovementSection } from "../MovementSection";
 import { createTrait } from "../../services/apiTrait";
 import { DownloadableFiles } from "../DownloadableFiles/DownloadableFiles";
+import { useRaces } from "../../hooks/useRaces";
 import "./AdminRaceForm.scss";
+
+// The system lists the form's fields pick from, loaded together
+const RACE_FORM_LISTS = ["creature-types", "sizes", "sense-types", "movement-types", "damage-types", "conditions"] as const;
 
 export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   race,
@@ -68,11 +72,11 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
     formState: { dirtyFields },
   } = useForm<RaceFormData>({ defaultValues: createRaceFormData(race) });
 
-  // The chosen parent race, loaded in full for its traits and creature type
+  // The system's races (parent choices), and the chosen parent loaded in
+  // full for its traits and creature type
+  const { data: races = [] } = useRaces(system.slug);
   const parentRaceId = watch("parentRace");
-  const parentSlug = system.character?.races?.find(
-    (systemRace) => systemRace.id === parentRaceId,
-  )?.slug;
+  const parentSlug = races.find((systemRace) => systemRace.id === parentRaceId)?.slug;
   const { data: parentRace } = useQuery({
     ...raceQuery(system.slug, parentSlug ?? ""),
     enabled: !!parentSlug,
@@ -94,14 +98,17 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   // Watch character sheets value
   const characterSheets = watch("characterSheets") || [];
 
-  // Creature types come from the system's list; new races start as Humanoid
-  const { data: creatureTypes = [], isSuccess: creatureTypesLoaded } =
-    useSystemList(system.slug, "creature-types");
-  const { data: sizes = [] } = useSystemList(system.slug, "sizes");
-  const { data: senseTypes = [] } = useSystemList(system.slug, "sense-types");
-  const { data: movementTypes = [] } = useSystemList(system.slug, "movement-types");
-  const { data: damageTypes = [] } = useSystemList(system.slug, "damage-types");
-  const { data: conditions = [] } = useSystemList(system.slug, "conditions");
+  // The system's lists the form picks from, in one request. Creature types:
+  // new races start as Humanoid.
+  const { lists, isSuccess: creatureTypesLoaded } = useSystemLists(system.slug, RACE_FORM_LISTS);
+  const {
+    "creature-types": creatureTypes,
+    sizes,
+    "sense-types": senseTypes,
+    "movement-types": movementTypes,
+    "damage-types": damageTypes,
+    conditions,
+  } = lists;
 
   // What trait proficiency grants can offer: the system's skills, lists and tool groups
   const proficiencySources = useProficiencySources(system);
@@ -169,10 +176,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
       : `Update ${raceLabel}`;
 
   // Parent race options (only base races, excluding current race)
-  const parentRaceOptions = createParentRaceOptions(
-    system?.character?.races || [],
-    race?.id,
-  );
+  const parentRaceOptions = createParentRaceOptions(races, race?.id);
 
   return (
     <div className="content-wrap">

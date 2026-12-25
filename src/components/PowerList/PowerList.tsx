@@ -1,15 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { PowerSystemSummary, PowerType } from "@mod20/types";
+import { PowerSystemSummary } from "@mod20/types";
 
 import { useCastingLabels } from "../../hooks/useCastingLabels";
+import { PowerRow } from "../../utils/powerList";
 import "./PowerList.scss";
 
 interface PowerListProps {
   title: string; // "Wizard Spells List"
   powerSystem: PowerSystemSummary;
-  powers: PowerType[]; // The list's, by tier then name
-  linkTo: (power: PowerType) => string; // The public page, or the admin editor
+  powers: PowerRow[]; // The list's, by tier then name
+  linkTo: (power: PowerRow) => string; // The public page, or the admin editor
   emptyText?: string;
   children?: React.ReactNode; // Extra actions (admin: add powers)
 }

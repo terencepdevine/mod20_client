@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { deleteRace } from "../services/apiSystem";
+import { refreshRaces } from "../query/refreshLists";
 import { useRaceLabel } from "./useRaceLabel";
 
 export const useDeleteRace = (systemSlug: string) => {
@@ -13,11 +14,7 @@ export const useDeleteRace = (systemSlug: string) => {
     mutationFn: ({ sectionSlug }: { sectionSlug: string }) =>
       deleteRace(systemSlug, sectionSlug),
     onSuccess: () => {
-      
-      // Invalidate system query to update sidebar navigation
-      queryClient.invalidateQueries({
-        queryKey: ["system", systemSlug],
-      });
+      refreshRaces(queryClient, systemSlug);
       
       toast.success(`${raceLabel()} deleted successfully!`);
       navigate(`/admin/systems/${systemSlug}`);

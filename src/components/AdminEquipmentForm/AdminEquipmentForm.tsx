@@ -18,7 +18,7 @@ import { MediaLibraryImageField } from "../MediaLibrary";
 import Select from "../Select/Select";
 import TextEditor from "../TextEditor/TextEditor";
 import { useEquipmentList } from "../../hooks/useEquipmentList";
-import { useSystemList } from "../../hooks/useSystemList";
+import { useSystemLists } from "../../hooks/useSystemList";
 import {
   createEquipmentFormData,
   EquipmentFormData,
@@ -37,6 +37,17 @@ import { PackSection } from "./PackSection";
 import { ToolSection } from "./ToolSection";
 import { WeaponSection } from "./WeaponSection";
 import "./AdminEquipmentForm.scss";
+
+// Every system list an item's details pick from, loaded together (small lists)
+const EQUIPMENT_FORM_LISTS = [
+  "weapon-categories",
+  "weapon-properties",
+  "mastery-properties",
+  "damage-types",
+  "armor-categories",
+  "tool-proficiencies",
+  "gear-categories",
+] as const;
 
 interface AdminEquipmentFormProps {
   item?: EquipmentType; // None for a new item
@@ -81,39 +92,30 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
     if (item && !optimisticData) reset(createEquipmentFormData(item, displayCurrency));
   }, [item, optimisticData, displayCurrency, reset]);
 
-  // The lists the chosen type picks from (fetched only for that type)
-  const kindFor = <K extends string>(forType: EquipmentFormData["type"], kind: K) =>
-    type === forType ? kind : undefined;
-  const weaponCategories = useSystemList(system.slug, kindFor("weapon", "weapon-categories"));
-  const weaponProperties = useSystemList(system.slug, kindFor("weapon", "weapon-properties"));
-  const masteries = useSystemList(system.slug, kindFor("weapon", "mastery-properties"));
-  const damageTypes = useSystemList(system.slug, kindFor("weapon", "damage-types"));
-  const armorCategories = useSystemList(system.slug, kindFor("armor", "armor-categories"));
-  const toolProficiencies = useSystemList(system.slug, kindFor("tool", "tool-proficiencies"));
-  const gearCategories = useSystemList(system.slug, kindFor("gear", "gear-categories"));
+  // The lists every type picks from, in one request
+  const { lists, isPending: listsPending } = useSystemLists(system.slug, EQUIPMENT_FORM_LISTS);
+  const {
+    "weapon-categories": weaponCategories,
+    "weapon-properties": weaponProperties,
+    "mastery-properties": masteries,
+    "damage-types": damageTypes,
+    "armor-categories": armorCategories,
+    "tool-proficiencies": toolProficiencies,
+    "gear-categories": gearCategories,
+  } = lists;
   // The system's other items, for ammunition, crafts and pack contents
   const { data: allItems = [], isPending: itemsPending } = useEquipmentList(system.slug);
   const otherItems = allItems.filter((other) => other.id !== item?.id);
 
   // Sections render once their options are loaded, so selects show the
   // stored values
-  const sectionLoading =
-    (type === "weapon" &&
-      (weaponCategories.isPending ||
-        weaponProperties.isPending ||
-        masteries.isPending ||
-        damageTypes.isPending ||
-        itemsPending)) ||
-    (type === "armor" && armorCategories.isPending) ||
-    (type === "tool" && (toolProficiencies.isPending || itemsPending)) ||
-    (type === "gear" && gearCategories.isPending) ||
-    (type === "pack" && itemsPending);
+  const sectionLoading = listsPending || (["weapon", "tool", "pack"].includes(type) && itemsPending);
 
   const submit = handleSubmit((data) =>
     onSubmit(
       equipmentFormToInput(data, {
         isNew: !item,
-        propertySlug: (id) => weaponProperties.data?.find((property) => property.id === id)?.slug,
+        propertySlug: (id) => weaponProperties.find((property) => property.id === id)?.slug,
       }),
     ),
   );
@@ -227,21 +229,21 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
             <WeaponSection
               form={form}
               items={otherItems}
-              categories={weaponCategories.data ?? []}
-              properties={weaponProperties.data ?? []}
-              masteries={masteries.data ?? []}
-              damageTypes={damageTypes.data ?? []}
+              categories={weaponCategories}
+              properties={weaponProperties}
+              masteries={masteries}
+              damageTypes={damageTypes}
               distanceUnit={system.gameplay.units.distance.abbreviation}
             />
           )}
           {!sectionLoading && type === "armor" && (
-            <ArmorSection form={form} categories={armorCategories.data ?? []} />
+            <ArmorSection form={form} categories={armorCategories} />
           )}
           {!sectionLoading && type === "tool" && (
             <ToolSection
               form={form}
               items={otherItems}
-              proficiencies={toolProficiencies.data ?? []}
+              proficiencies={toolProficiencies}
               abilities={system.gameplay.abilities ?? []}
             />
           )}
@@ -252,7 +254,7 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
                 id="gear-category"
                 label="Category"
                 placeholder="Choose a category"
-                options={listOptions(gearCategories.data ?? [])}
+                options={listOptions(gearCategories)}
                 {...register("gear.category", { required: "Choose a category" })}
               />
               {errors.gear?.category && (

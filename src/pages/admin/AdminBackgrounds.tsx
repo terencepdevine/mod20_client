@@ -7,17 +7,13 @@ import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
 import { useBackgrounds } from "../../hooks/useBackgrounds";
 import { useSystem } from "../../hooks/useProvider";
-import {
-  formatBackgroundAbilities,
-  formatBackgroundProficiencies,
-  formatFeatGrantBrief,
-} from "../../utils/backgroundUtils";
+import { formatBackgroundSummary } from "../../utils/backgroundUtils";
 import { getBackgroundLabel, getFeatLabel } from "../../utils/systemLabels";
 import "./AdminBackgrounds.scss";
 
 /**
  * Admin list of a system's backgrounds: a table with each background's
- * ability scores, feat and skills, sorted by name and searched by name
+ * ability scores and feats, sorted by name and searched by name
  * Route: /admin/systems/:systemSlug/backgrounds
  */
 const AdminBackgrounds: React.FC = () => {
@@ -36,10 +32,6 @@ const AdminBackgrounds: React.FC = () => {
   }
 
   const label = getBackgroundLabel(system);
-  const featLabels = {
-    singular: getFeatLabel(system, { lowercase: true }),
-    plural: getFeatLabel(system, { plural: true, lowercase: true }),
-  };
   const shown = backgrounds.filter((background) =>
     background.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
@@ -76,26 +68,21 @@ const AdminBackgrounds: React.FC = () => {
                 <th>Name</th>
                 <th>Ability Scores</th>
                 <th>{getFeatLabel(system)}</th>
-                <th>Skills</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((background) => (
-                <tr key={background.id}>
-                  <td>
-                    <Link to={`/admin/systems/${systemSlug}/backgrounds/${background.slug}`}>{background.name}</Link>
-                  </td>
-                  <td>
-                    {background.abilityScoreIncrease
-                      ? formatBackgroundAbilities(background.abilityScoreIncrease)
-                      : "—"}
-                  </td>
-                  <td>
-                    {background.featGrants.map((grant) => formatFeatGrantBrief(grant, featLabels)).join("; ") || "—"}
-                  </td>
-                  <td>{formatBackgroundProficiencies(background, "skill") || "—"}</td>
-                </tr>
-              ))}
+              {shown.map((background) => {
+                const { abilities, feats } = formatBackgroundSummary(background);
+                return (
+                  <tr key={background.id}>
+                    <td>
+                      <Link to={`/admin/systems/${systemSlug}/backgrounds/${background.slug}`}>{background.name}</Link>
+                    </td>
+                    <td>{abilities || "—"}</td>
+                    <td>{feats || "—"}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}

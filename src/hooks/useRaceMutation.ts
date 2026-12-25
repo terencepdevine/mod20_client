@@ -7,6 +7,7 @@ import { updateRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { omitKeys } from "../utils/formUtils";
 import { useRaceLabel } from "./useRaceLabel";
+import { refreshRaces } from "../query/refreshLists";
 import { RaceInput, RaceType } from "@mod20/types";
 
 /**
@@ -88,10 +89,7 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
       queryClient.invalidateQueries({
         queryKey: ["race", systemSlug, sectionSlug],
       });
-      // Also invalidate system query to update sidebar with race changes
-      queryClient.invalidateQueries({
-        queryKey: ["system", systemSlug],
-      });
+      refreshRaces(queryClient, systemSlug);
       setTimeout(() => {
         setLocalImageChanges({});
         setOptimisticData(null);
@@ -100,7 +98,7 @@ export const useRaceMutation = (systemSlug: string, sectionSlug: string) => {
   });
 
   // Update function for local-only changes
-  const updateRaceField = async (fieldKey: string, value: any) => {
+  const updateRaceField = async (fieldKey: string, value: unknown) => {
     setLocalImageChanges((prev) => ({
       ...prev,
       [fieldKey]: value,

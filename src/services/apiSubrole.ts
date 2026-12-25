@@ -1,11 +1,13 @@
-import { SubroleInput, SubroleType } from "@mod20/types";
-import { deleteItem, getItem, getList, saveItem } from "./apiClient";
+import { SubroleInput, SubroleListSummary, SubroleSortField, SubroleType } from "@mod20/types";
+import { deleteItem, getItem, getList, ListFilters, saveItem, withQuery } from "./apiClient";
 
 const subroles = (systemSlug: string, roleSlug: string) => `/systems/${systemSlug}/roles/${roleSlug}/subroles`;
 
-/** A role's subroles, by name, with their casting */
-export const getSubroles = (systemSlug: string, roleSlug: string): Promise<SubroleType[]> =>
-  getList(subroles(systemSlug, roleSlug), `Failed getting the subroles of ${roleSlug}`);
+export type SubroleListQuery = ListFilters<SubroleSortField>;
+
+/** A role's subroles as summaries, by name, with the power systems they add */
+export const getSubroles = (systemSlug: string, roleSlug: string, query: SubroleListQuery = {}): Promise<SubroleListSummary[]> =>
+  getList(withQuery(subroles(systemSlug, roleSlug), query), `Failed getting the subroles of ${roleSlug}`);
 
 /** One subrole, with its features and its role's summary (columns, subrole level) */
 export const getSubrole = (systemSlug: string, roleSlug: string, subroleSlug: string): Promise<SubroleType> =>

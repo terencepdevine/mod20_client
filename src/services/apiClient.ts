@@ -1,4 +1,4 @@
-import { ApiItemResponse, ApiListResponse } from "@mod20/types";
+import { ApiAnyListResponse, ApiItemResponse, ApiListResponse, ListQuery } from "@mod20/types";
 
 /**
  * The one way the client talks to the API: its address (VITE_API_URL), the
@@ -56,6 +56,32 @@ export const getItem = async <T>(path: string, fallback: string): Promise<T> =>
 /** GET a list */
 export const getList = async <T>(path: string, fallback: string): Promise<T[]> =>
   ((await (await request("GET", path, undefined, fallback)).json()) as ApiListResponse<T>).data;
+
+/** GET a whole list response: the records, page fields and anything included */
+export const getListResponse = async <TResponse extends ApiAnyListResponse<unknown>>(path: string, fallback: string): Promise<TResponse> =>
+  (await (await request("GET", path, undefined, fallback)).json()) as TResponse;
+
+/**
+ * What the client asks a list for: a search, a sort and the list's own
+ * filters. Every record comes back (no limit), as pickers need; React Query
+ * keys include it, so each search has its own cache entry.
+ */
+export type ListFilters<TSortField extends string, TFilters = object> = Omit<ListQuery<TSortField>, "limit" | "page"> & TFilters;
+
+/**
+ * A list path with its query (ListQuery and the list's own filters):
+ * withQuery("/powers", { search: "fire", sort: ["-tier"], tier: 3 }) is
+ * "/powers?search=fire&sort=-tier&tier=3". Empty values are left out.
+ */
+export const withQuery = (path: string, query: ListFilters<string> = {}): string => {
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(query as Record<string, string | number | boolean | string[] | undefined>)) {
+    const text = Array.isArray(value) ? value.join(",") : value === undefined ? "" : String(value).trim();
+    if (text) params.set(name, text);
+  }
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
+};
 
 /** POST, PATCH or PUT, answered with one record */
 export const saveItem = async <T>(method: "POST" | "PATCH" | "PUT", path: string, body: unknown, fallback: string): Promise<T> =>

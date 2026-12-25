@@ -1,5 +1,8 @@
 import { ProficiencyCategory, ProficiencyOptionType, SystemType } from "@mod20/types";
-import { useSystemList } from "./useSystemList";
+import { useSystemLists } from "./useSystemList";
+
+// The lists proficiency grants offer, loaded together
+const PROFICIENCY_LISTS = ["weapon-proficiencies", "armor-proficiencies", "tool-proficiencies", "tool-groups", "language-categories"] as const;
 
 /**
  * What proficiency grants can offer in a system: each category's options
@@ -13,11 +16,14 @@ export interface ProficiencySources {
 }
 
 export function useProficiencySources(system: SystemType): ProficiencySources {
-  const { data: weapon = [] } = useSystemList(system.slug, "weapon-proficiencies");
-  const { data: armor = [] } = useSystemList(system.slug, "armor-proficiencies");
-  const { data: tool = [] } = useSystemList(system.slug, "tool-proficiencies");
-  const { data: toolGroups = [] } = useSystemList(system.slug, "tool-groups");
-  const { data: languageCategories = [] } = useSystemList(system.slug, "language-categories");
+  const { lists } = useSystemLists(system.slug, PROFICIENCY_LISTS);
+  const {
+    "weapon-proficiencies": weapon,
+    "armor-proficiencies": armor,
+    "tool-proficiencies": tool,
+    "tool-groups": toolGroups,
+    "language-categories": languageCategories,
+  } = lists;
 
   return {
     optionsByCategory: {

@@ -1,10 +1,14 @@
 import { LoaderFunctionArgs } from "react-router-dom";
-import { getRoles } from "../services/apiSystem";
+import { getRoles, RoleListQuery } from "../services/apiSystem";
 import { queryClient } from "../query/queryClient";
 
-export const rolesQuery = (systemSlug: string) => ({
-  queryKey: ["roles", systemSlug],
-  queryFn: async () => getRoles(systemSlug),
+// A system's roles for a search and filters (every one with none). The key
+// includes the query, and invalidating the key with no query refreshes them all.
+export const rolesQueryKey = (systemSlug: string, query: RoleListQuery = {}) => ["roles", systemSlug, query];
+
+export const rolesQuery = (systemSlug: string, query: RoleListQuery = {}) => ({
+  queryKey: rolesQueryKey(systemSlug, query),
+  queryFn: async () => getRoles(systemSlug, query),
 });
 
 export const rolesLoader = async ({ params }: LoaderFunctionArgs) => {

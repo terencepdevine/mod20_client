@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { createRace } from "../services/apiSystem";
 import { generateSlug } from "../utils/slugUtils";
 import { RaceInput } from "@mod20/types";
+import { refreshRaces } from "../query/refreshLists";
 import { useRaceLabel } from "./useRaceLabel";
 
 export const useCreateRace = (systemSlug: string) => {
@@ -24,10 +25,7 @@ export const useCreateRace = (systemSlug: string) => {
           createdRace
         );
         
-        // Invalidate system query to update sidebar with new race
-        queryClient.invalidateQueries({
-          queryKey: ["system", systemSlug],
-        });
+        refreshRaces(queryClient, systemSlug);
         
         toast.success(`${raceLabel()} "${createdRace.name}" created successfully!`);
         navigate(`/admin/systems/${systemSlug}/races/${raceSlug}`);

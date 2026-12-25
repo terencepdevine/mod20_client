@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { RaceTraitType, RaceType } from "@mod20/types";
+import { RaceTraitType } from "@mod20/types";
 import { useRace, useSystem } from "../../hooks/useProvider";
 import { useEntityImages } from "../../hooks/useImages";
 import { formatTraitBadges, resolveRaceWithParent } from "../../utils/raceDisplay";
@@ -19,6 +19,7 @@ import { Heading } from "../../components/Heading";
 import Loading from "../../components/Loading/Loading";
 import { LineageTable } from "../../components/LineageTable";
 import { RaceCard } from "../../components/RaceCard";
+import { useRaces } from "../../hooks/useRaces";
 import { RaceStatBlock } from "../../components/RaceStatBlock";
 import { FeatGrantText } from "../../components/FeatGrantText";
 import { PowerGrantText } from "../../components/PowerGrantText";
@@ -80,6 +81,8 @@ const RaceContent: React.FC = () => {
   const { systemSlug } = useParams();
   const { data, isError, error } = useRace();
   const { data: systemData } = useSystem();
+  // Subrace cards come from the system's race summaries (one shared fetch)
+  const { data: races = [] } = useRaces(systemSlug as string);
   const featLabels = {
     singular: getFeatLabel(systemData, { lowercase: true }),
     plural: getFeatLabel(systemData, { plural: true, lowercase: true }),
@@ -146,12 +149,7 @@ const RaceContent: React.FC = () => {
     race.traits.length > 0 ||
     hasText(race.features_description);
 
-  // Subrace cards use the full races from the system (images, introduction)
-  const subraces = race.subraces
-    .map((summary) =>
-      systemData?.character?.races?.find((systemRace) => systemRace.id === summary.id),
-    )
-    .filter((subrace): subrace is RaceType => !!subrace);
+  const subraces = races.filter((entry) => entry.parentRace?.id === race.id);
 
   const breadcrumbs: BreadcrumbItem[] = [
     { label: systemData?.name ?? "System", href: `/systems/${systemSlug}` },
@@ -253,7 +251,7 @@ const RaceContent: React.FC = () => {
                 </Heading>
                 <div className="race-card-grid">
                   {subraces.map((subrace) => (
-                    <RaceCard key={subrace.id} race={subrace} systemSlug={systemSlug as string} />
+                    <RaceCard key={subrace.id} race={subrace} systemSlug={systemSlug as string} systemId={race.system} />
                   ))}
                 </div>
               </section>

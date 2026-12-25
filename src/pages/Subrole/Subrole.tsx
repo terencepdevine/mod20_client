@@ -47,7 +47,7 @@ const SubroleContent: React.FC = () => {
   // Each casting entry's full power system (tables, formulas)
   const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
   // The subrole's power lists
-  const { data: powers = [] } = usePowers(systemSlug as string);
+  const { data: subrolePowers } = usePowers(systemSlug as string, { subrole: subrole?.id }, { enabled: !!subrole });
 
   const { galleryImageUrls, backgroundImageUrl: subroleBackgroundUrl } = useEntityImages(subrole);
   const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(systemData);
@@ -84,7 +84,7 @@ const SubroleContent: React.FC = () => {
 
   // A list per power system the subrole casts with, or has powers listed in
   // through its role's casting (a domain's spells)
-  const listed = powers.filter((power) => power.subroles.some((entry) => entry.id === subrole.id));
+  const listed = subrolePowers?.powers ?? [];
   const listSystems = [
     ...subrole.casting.map((entry) => entry.powerSystem),
     ...listed.map((power) => power.powerSystem),

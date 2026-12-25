@@ -7,6 +7,7 @@ import { queryClient } from "../query/queryClient";
 import { updateSubrole } from "../services/apiSubrole";
 import { subroleQueryKey } from "../loaders/subroleLoader";
 import { omitKeys } from "../utils/formUtils";
+import { refreshSubroles } from "../query/refreshLists";
 import { useSubroleLabel } from "./useSubroleLabel";
 
 type SubroleImageFields = Pick<SubroleInput, "backgroundImageId" | "images">;
@@ -52,9 +53,8 @@ export const useSubroleMutation = (systemSlug: string, roleSlug: string, subrole
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey });
-      // The role lists its subroles; the system's roles feed the sidebar
-      queryClient.invalidateQueries({ queryKey: ["role", systemSlug, roleSlug] });
-      queryClient.invalidateQueries({ queryKey: ["system", systemSlug] });
+      // The role lists its subroles; the navigation lists them too
+      refreshSubroles(queryClient, systemSlug, roleSlug);
       setLocalImageChanges({});
       setOptimisticData(null);
     },

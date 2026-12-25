@@ -1,13 +1,14 @@
 import { LoaderFunctionArgs } from "react-router-dom";
-import { getPower, getPowers } from "../services/apiPower";
+import { getPower, getPowers, PowerListQuery } from "../services/apiPower";
 import { queryClient } from "../query/queryClient";
 
-// Every power of a game system (pages filter them by power system, role, ...)
-export const powersQueryKey = (systemSlug: string) => ["powers", systemSlug];
+// A system's powers for a search and filters (every one with none). The key
+// includes the query, and invalidating the key with no query refreshes them all. Power pickers share the one with no query.
+export const powersQueryKey = (systemSlug: string, query: PowerListQuery = {}) => ["powers", systemSlug, query];
 
-export const powersQuery = (systemSlug: string) => ({
-  queryKey: powersQueryKey(systemSlug),
-  queryFn: async () => getPowers(systemSlug),
+export const powersQuery = (systemSlug: string, query: PowerListQuery = {}) => ({
+  queryKey: powersQueryKey(systemSlug, query),
+  queryFn: async () => getPowers(systemSlug, query),
 });
 
 export const powerQueryKey = (systemSlug: string, powerSlug: string) => ["power", systemSlug, powerSlug];

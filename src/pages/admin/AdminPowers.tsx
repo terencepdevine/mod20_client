@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button, Search } from "@mds/ui";
-import { PowerSystemType, PowerType, SystemType } from "@mod20/types";
+import { PowerSystemType, SystemType } from "@mod20/types";
 
 import Card from "../../components/Card/Card";
 import ContentTitle from "../../components/ContentTitle/ContentTitle";
 import Loading from "../../components/Loading/Loading";
 import Select from "../../components/Select/Select";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePowers } from "../../hooks/usePowers";
 import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { useSystem } from "../../hooks/useProvider";
@@ -18,14 +19,16 @@ interface PowerTableProps {
   systemSlug: string;
   system: SystemType;
   powerSystem: PowerSystemType;
-  powers: PowerType[]; // Already this power system's, by tier then name
 }
 
-// One power system's powers, worded by its labels
-const PowerTable: React.FC<PowerTableProps> = ({ systemSlug, system, powerSystem, powers }) => {
+// One power system's powers, by tier then name, worded by its labels. The
+// API searches once typing pauses.
+const PowerTable: React.FC<PowerTableProps> = ({ systemSlug, system, powerSystem }) => {
   const words = useCastingLabels(powerSystem);
   const [search, setSearch] = useState("");
-  const shown = powers.filter((power) => power.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const searched = useDebouncedValue(search.trim());
+  const { data, isPending, isError, error } = usePowers(systemSlug, { powerSystem: powerSystem.id, search: searched || undefined });
+  const shown = data?.powers ?? [];
 
   return (
     <Card>
@@ -41,10 +44,12 @@ const PowerTable: React.FC<PowerTableProps> = ({ systemSlug, system, powerSystem
         </Button>
       </div>
 
-      {powers.length === 0 ? (
-        <p className="admin-powers__empty text-m">No {words.lower(words.powers)} yet.</p>
+      {isError ? (
+        <div className="error-message">Error: {error.message || "Something went wrong"}</div>
+      ) : isPending ? (
+        <Loading />
       ) : shown.length === 0 ? (
-        <p className="admin-powers__empty text-m">Nothing matches.</p>
+        <p className="admin-powers__empty text-m">{searched ? "Nothing matches." : `No ${words.lower(words.powers)} yet.`}</p>
       ) : (
         <table className="admin-powers__table text-s">
           <thead>
@@ -65,7 +70,7 @@ const PowerTable: React.FC<PowerTableProps> = ({ systemSlug, system, powerSystem
                   </td>
                   <td>{texts.tierCategory}</td>
                   <td>{texts.castingTime}</td>
-                  <td>{[...power.roles.map((role) => role.name), ...power.subroles.map((subrole) => subrole.name)].join(", ") || "—"}</td>
+                  <td>{[...power.roles, ...power.subroles].join(", ") || "—"}</td>
                 </tr>
               );
             })}
@@ -86,17 +91,9 @@ const AdminPowers: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const { data: system, isPending: systemPending } = useSystem();
   const { data: powerSystems, isPending: powerSystemsPending } = usePowerSystems(systemSlug as string);
-  const { data: powers, isPending, isError, error } = usePowers(systemSlug as string);
 
-  if (systemPending || powerSystemsPending || isPending || !system || !powerSystems) {
+  if (systemPending || powerSystemsPending || !system || !powerSystems) {
     return <Loading className="content-wrap" />;
-  }
-  if (isError) {
-    return (
-      <div className="content-wrap">
-        <div className="error-message">Error: {error.message || "Something went wrong"}</div>
-      </div>
-    );
   }
 
   const powerSystem = powerSystems.find((entry) => entry.slug === params.get("powerSystem")) ?? powerSystems[0];
@@ -127,7 +124,6 @@ const AdminPowers: React.FC = () => {
             systemSlug={systemSlug as string}
             system={system}
             powerSystem={powerSystem}
-            powers={powers.filter((power) => power.powerSystem.id === powerSystem.id)}
           />
         </>
       )}

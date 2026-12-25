@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { deleteRole } from "../services/apiSystem";
+import { refreshRoles } from "../query/refreshLists";
 import { useRoleLabel } from "./useRoleLabel";
 
 export const useDeleteRole = (systemSlug: string) => {
@@ -13,10 +14,7 @@ export const useDeleteRole = (systemSlug: string) => {
     mutationFn: ({ sectionSlug }: { sectionSlug: string }) =>
       deleteRole(systemSlug, sectionSlug),
     onSuccess: () => {
-      // Invalidate system query to update sidebar navigation
-      queryClient.invalidateQueries({
-        queryKey: ["system", systemSlug],
-      });
+      refreshRoles(queryClient, systemSlug);
       
       toast.success(`${roleLabel()} deleted successfully!`);
       navigate(`/admin/systems/${systemSlug}`);
