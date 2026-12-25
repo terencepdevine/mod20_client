@@ -1,5 +1,5 @@
 import React from "react";
-import { AbilityType } from "@mod20/types";
+import { AbilityType, SystemListItemType } from "@mod20/types";
 import {
   Control,
   Controller,
@@ -13,6 +13,9 @@ import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Label from "../Label/Label";
 import { PowerGrantsField } from "../PowerGrantsField";
+import { CheckboxGroup } from "../CheckboxGroup/CheckboxGroup";
+import { LineageOptionEffects } from "../LineageOptionEffects";
+import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import Textarea from "../Textarea/Textarea";
 import TextEditor from "../TextEditor/TextEditor";
 import { useRaceLabel } from "../../hooks/useRaceLabel";
@@ -34,6 +37,11 @@ interface FormProps {
   systemSlug: string; // Power grants come from the system's powers
   abilities: AbilityType[];
   maxLevel: number; // The system's highest character level
+  // What option mechanics pick from
+  damageTypes: SystemListItemType[];
+  senseTypes: SystemListItemType[];
+  movementTypes: SystemListItemType[];
+  proficiencySources: ProficiencySources;
 }
 
 // Shows the first message among errors, if any
@@ -179,6 +187,15 @@ const LineageOptions: React.FC<LineageOptionsProps> = ({ lineageIndex, ...form }
             {...register(`${name}.${optionIndex}.description`)}
           />
           <OptionLevels {...form} lineageIndex={lineageIndex} optionIndex={optionIndex} />
+          <LineageOptionEffects
+            control={control}
+            lineageIndex={lineageIndex}
+            optionIndex={optionIndex}
+            damageTypes={form.damageTypes}
+            senseTypes={form.senseTypes}
+            movementTypes={form.movementTypes}
+            proficiencySources={form.proficiencySources}
+          />
         </div>
       ))}
       <FieldErrors messages={[optionErrors?.root?.message]} />
@@ -239,6 +256,23 @@ export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
             defaultValue={field.description}
             label="Description (Optional)"
             placeholder="Shown above the table, e.g. how the choice is made..."
+          />
+          <Controller
+            control={control}
+            name={`lineages.${lineageIndex}.castingAbilities`}
+            render={({ field: abilitiesField }) => (
+              <div className="lineages-section__casting-abilities">
+                <Label description={'The abilities the player picks the spellcasting ability from. Power grants below can then use "the player\'s choice", limited to these.'}>
+                  Spellcasting Ability (Optional)
+                </Label>
+                <CheckboxGroup
+                  id={`lineage-${lineageIndex}-casting-abilities`}
+                  options={form.abilities.map((ability) => ({ value: ability.id, label: ability.name }))}
+                  value={abilitiesField.value ?? []}
+                  onChange={abilitiesField.onChange}
+                />
+              </div>
+            )}
           />
           <LineageOptions {...form} lineageIndex={lineageIndex} />
         </div>

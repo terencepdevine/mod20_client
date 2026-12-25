@@ -7,13 +7,12 @@ import {
 } from "@mod20/types";
 
 import { FeatGrantText } from "../FeatGrantText";
+import { ChoiceList } from "../ChoiceList";
 import { Heading } from "../Heading";
 import { PowerGrantText } from "../PowerGrantText";
 import { useSystem } from "../../hooks/useProvider";
 import { getFeatLabel } from "../../utils/systemLabels";
 import {
-  formatChoiceHeading,
-  formatChoiceOptionDetails,
   formatFeatureUses,
   formatWeaponMasteryCount,
   formatWeaponMasteryWeapons,
@@ -109,32 +108,7 @@ export const FeatureEntry: React.FC<FeatureEntryProps> = ({
       {feature.description && (
         <div dangerouslySetInnerHTML={{ __html: feature.description }} />
       )}
-      {feature.choices.map((choice) => (
-        <div key={choice.id} className="feature-entry__choice">
-          <p className="text-m--bold">{formatChoiceHeading(choice, columns)}</p>
-          <ul className="feature-entry__options">
-            {choice.options.map((option) => {
-              const details = formatChoiceOptionDetails(option);
-              return (
-                <li key={option.id}>
-                  <strong>{option.name}</strong>
-                  {details.length > 0 && (
-                    <span className="feature-entry__option-details text-s">
-                      {" "}
-                      ({details.join(". ")})
-                    </span>
-                  )}
-                  {option.description && (
-                    <div
-                      dangerouslySetInnerHTML={{ __html: option.description }}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      <ChoiceList choices={feature.choices} systemSlug={systemSlug} columns={columns} featLabels={featLabels} />
     </section>
   );
 };

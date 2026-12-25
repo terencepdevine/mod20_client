@@ -381,14 +381,12 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             remove={removeTrait}
             append={appendTrait}
             move={moveTrait}
-            setValue={setValue}
             systemSlug={system.slug}
             maxLevel={system.gameplay.maxLevel}
             inheritedTraitIds={shownParentTraitIds}
             proficiencySources={proficiencySources}
             abilities={system.gameplay.abilities ?? []}
             control={control}
-            getValues={getValues}
             onCreateTrait={(traitData) => createTrait(system.slug, traitData)}
           />
 
@@ -399,6 +397,10 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
             systemSlug={system.slug}
             abilities={system.gameplay.abilities ?? []}
             maxLevel={system.gameplay.maxLevel}
+            damageTypes={damageTypes}
+            senseTypes={senseTypes}
+            movementTypes={movementTypes}
+            proficiencySources={proficiencySources}
           />
 
           {/* Lore: titled rich-text sections (flavour, not mechanics) */}

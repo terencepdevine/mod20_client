@@ -1,0 +1,15 @@
+.option-grants-fields {
+  width: 100%;
+
+  &__summary {
+    cursor: pointer;
+    color: var(--content-secondary);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding-top: var(--spacing-3);
+  }
+}

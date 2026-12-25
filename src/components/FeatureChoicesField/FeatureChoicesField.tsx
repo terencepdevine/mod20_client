@@ -29,6 +29,8 @@ import {
   newFeatureChoice,
 } from "../../types/adminTypes";
 import { MAX_CHOICE_OPTIONS, MAX_FEATURE_CHOICES } from "../../utils/featureUtils";
+import type { ProficiencySources } from "../../hooks/useProficiencySources";
+import { OptionGrantsFields } from "../OptionGrantsFields";
 import "./FeatureChoicesField.scss";
 
 interface FeatureChoicesFieldProps {
@@ -39,14 +41,16 @@ interface FeatureChoicesFieldProps {
   maxLevel: number;
   abilities: AbilityType[]; // Ability modifier counts
   columns: RoleColumn[]; // Column counts
+  // What options can grant: proficiencies, and the system's feats and powers
+  proficiencySources: ProficiencySources;
+  systemSlug: string;
 }
 
-interface ChoiceOptionsProps {
+interface ChoiceOptionsProps
+  extends Pick<FeatureChoicesFieldProps, "featureLevel" | "maxLevel" | "abilities" | "columns" | "proficiencySources" | "systemSlug"> {
   id: string;
   options: FeatureChoiceOptionFormData[];
   onChange: (options: FeatureChoiceOptionFormData[]) => void;
-  featureLevel: number;
-  maxLevel: number;
 }
 
 // The options of one choice, reordered by dragging
@@ -56,6 +60,7 @@ const ChoiceOptions: React.FC<ChoiceOptionsProps> = ({
   onChange,
   featureLevel,
   maxLevel,
+  ...grantSources
 }) => {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -120,6 +125,13 @@ const ChoiceOptions: React.FC<ChoiceOptionsProps> = ({
                   onUpdate={(description) => update(index, { description })}
                   placeholder="What the option does..."
                 />
+                <OptionGrantsFields
+                  id={`${rowId}-grants`}
+                  value={option}
+                  onChange={(grants) => update(index, grants)}
+                  maxLevel={maxLevel}
+                  {...grantSources}
+                />
               </SortableListRow>
             );
           })}
@@ -141,7 +153,8 @@ const ChoiceOptions: React.FC<ChoiceOptionsProps> = ({
 /**
  * Edits the choices a feature offers (Fighting Style, Metamagic, Eldritch
  * Invocations): each has a name, how many to choose (a scaling amount) and
- * options with an optional minimum level, prerequisite and description.
+ * options with an optional minimum level, prerequisite and description, and
+ * what picking them grants (Divine Order: Protector's armor training).
  */
 export const FeatureChoicesField: React.FC<FeatureChoicesFieldProps> = ({
   id,
@@ -151,6 +164,8 @@ export const FeatureChoicesField: React.FC<FeatureChoicesFieldProps> = ({
   maxLevel,
   abilities,
   columns,
+  proficiencySources,
+  systemSlug,
 }) => {
   const update = (index: number, changes: Partial<FeatureChoiceFormData>) =>
     onChange(value.map((choice, i) => (i === index ? { ...choice, ...changes } : choice)));
@@ -198,6 +213,10 @@ export const FeatureChoicesField: React.FC<FeatureChoicesFieldProps> = ({
               onChange={(options) => update(index, { options })}
               featureLevel={featureLevel}
               maxLevel={maxLevel}
+              abilities={abilities}
+              columns={columns}
+              proficiencySources={proficiencySources}
+              systemSlug={systemSlug}
             />
           </div>
         );

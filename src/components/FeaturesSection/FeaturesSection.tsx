@@ -493,6 +493,8 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
         maxLevel={maxLevel}
         abilities={abilities}
         columns={columns}
+        proficiencySources={proficiencySources}
+        systemSlug={owner.systemSlug}
       />
 
       <FeatureWeaponMasteryField

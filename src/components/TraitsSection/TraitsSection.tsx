@@ -2,8 +2,6 @@ import { toast } from "react-toastify";
 import React, { useEffect, useRef, useState } from "react";
 import {
   UseFormRegister,
-  UseFormSetValue,
-  UseFormGetValues,
   Control,
   Controller,
   FieldError,
@@ -31,32 +29,25 @@ import { AbilityType, TraitType } from "@mod20/types";
 import { useTraits } from "../../hooks/useTraits";
 import type { ProficiencySources } from "../../hooks/useProficiencySources";
 import { useRaceLabel } from "../../hooks/useRaceLabel";
-import { EMPTY_RACE_TRAIT, RaceTraitFormData } from "../../types/adminTypes";
+import { EMPTY_RACE_TRAIT, RaceFormData, RaceTraitFormData } from "../../types/adminTypes";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
 import { FeatGrantsField } from "../FeatGrantsField";
 import { validateFeatGrants } from "../../utils/featGrants";
 import { PowerGrantsField } from "../PowerGrantsField";
+import { FeatureUsesField } from "../FeatureUsesField";
+import { FeatureChoicesField } from "../FeatureChoicesField";
+import { validateFeatureChoices, validateFeatureUses } from "../../utils/featureUtils";
 import { validatePowerGrants } from "../../types/powerGrantForm";
 import { Button } from "@mds/ui";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
-import TextEditor from "../TextEditor/TextEditor";
+import { TiptapEditor } from "../TextEditor/TextEditor";
+import Label from "../Label/Label";
 import "./TraitsSection.scss";
 
 // A useFieldArray row: the form's trait link plus the row key
 type TraitField = RaceTraitFormData & { id: string };
-
-const USES_OPTIONS = [
-  { value: "", label: "No limit" },
-  { value: "fixed", label: "Fixed number" },
-  { value: "proficiencyBonus", label: "Proficiency Bonus" },
-];
-
-const RECHARGE_OPTIONS = [
-  { value: "shortRest", label: "Short Rest" },
-  { value: "longRest", label: "Long Rest" },
-];
 
 interface CreateTraitData {
   name: string;
@@ -65,27 +56,25 @@ interface CreateTraitData {
 
 interface TraitsSectionProps {
   fields: TraitField[];
-  register: UseFormRegister<any>;
+  register: UseFormRegister<RaceFormData>;
   remove: (index: number) => void;
   append: (value: RaceTraitFormData) => void;
   move: (fromIndex: number, toIndex: number) => void;
-  setValue?: UseFormSetValue<any>;
   systemSlug: string;
   maxLevel: number; // Highest level a trait can be gained at
   inheritedTraitIds?: string[]; // Traits the race already gets from its parent
   // What proficiency grants can offer: the system's skills, languages, lists and groups
   proficiencySources: ProficiencySources;
   abilities: AbilityType[]; // The system's abilities (feat grant counts)
-  control: Control<any>;
-  getValues?: UseFormGetValues<any>;
+  control: Control<RaceFormData>;
   onCreateTrait?: (traitData: CreateTraitData) => Promise<TraitType>;
 }
 
 interface SortableTraitItemProps {
   field: TraitField;
   index: number;
-  register: UseFormRegister<any>;
-  control: Control<any>;
+  register: UseFormRegister<RaceFormData>;
+  control: Control<RaceFormData>;
   maxLevel: number;
   remove: (index: number) => void;
   availableTraits: TraitType[];
@@ -108,10 +97,8 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
   systemSlug,
   abilities,
 }) => {
-  const usesType: RaceTraitFormData["usesType"] = useWatch({
-    control,
-    name: `traits.${index}.usesType`,
-  });
+  // Choice options can't be picked before the trait is gained
+  const traitLevel: string = useWatch({ control, name: `traits.${index}.level` });
   const { errors } = useFormState({ control, name: `traits.${index}` });
   const rowErrors = (
     errors.traits as
@@ -194,34 +181,22 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
                 `Level must be 1 to ${maxLevel}`,
             })}
           />
-          <Select
-            label="Uses"
-            options={USES_OPTIONS}
-            {...register(`traits.${index}.usesType` as const)}
-          />
-          {usesType === "fixed" && (
-            <Input
-              type="number"
-              label="Number of Uses"
-              min={1}
-              {...register(`traits.${index}.usesAmount` as const, {
-                validate: (amount: string) =>
-                  (Number.isInteger(Number(amount)) && Number(amount) >= 1) ||
-                  "Uses must be at least 1",
-              })}
-            />
-          )}
-          {usesType && (
-            <Select
-              label="Recharges On"
-              placeholder="Select a rest..."
-              options={RECHARGE_OPTIONS}
-              {...register(`traits.${index}.usesRecharge` as const, {
-                required: "Pick when the uses recharge",
-              })}
-            />
-          )}
         </div>
+        {/* A feature's uses: a race has no class table, so no column amounts */}
+        <Controller
+          control={control}
+          name={`traits.${index}.uses`}
+          rules={{ validate: (uses) => !uses || validateFeatureUses(uses) }}
+          render={({ field: usesField }) => (
+            <FeatureUsesField
+              id={`trait-${field.id}-uses`}
+              value={usesField.value ?? null}
+              onChange={usesField.onChange}
+              abilities={abilities}
+              columns={[]}
+            />
+          )}
+        />
         <Controller
           control={control}
           name={`traits.${index}.proficiencies`}
@@ -266,6 +241,25 @@ const SortableTraitItem: React.FC<SortableTraitItemProps> = ({
             />
           )}
         />
+        {/* Choices with a feature's shape (Breath Weapon's damage type) */}
+        <Controller
+          control={control}
+          name={`traits.${index}.choices`}
+          rules={{ validate: (choices) => validateFeatureChoices(choices ?? [], Number(traitLevel) || 1, maxLevel) }}
+          render={({ field: choicesField }) => (
+            <FeatureChoicesField
+              id={`trait-${field.id}`}
+              value={choicesField.value ?? []}
+              onChange={choicesField.onChange}
+              featureLevel={Number(traitLevel) || 1}
+              maxLevel={maxLevel}
+              abilities={abilities}
+              columns={[]}
+              proficiencySources={proficiencySources}
+              systemSlug={systemSlug}
+            />
+          )}
+        />
         {errorMessages.map((message) => (
           <span key={message} className="traits-section__item-error">
             {message}
@@ -292,14 +286,12 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   remove,
   append,
   move,
-  setValue,
   systemSlug,
   maxLevel,
   inheritedTraitIds = [],
   proficiencySources,
   abilities,
   control,
-  getValues,
   onCreateTrait,
 }) => {
   const { data: traits = [], isPending, isError, refetch } = useTraits(systemSlug);
@@ -337,9 +329,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   const handleCreateNewTrait = async (): Promise<void> => {
     if (!onCreateTrait || !newTraitName.trim()) return;
     
-    const description = control && getValues 
-      ? getValues('newTraitDescription') || ''
-      : newTraitDescription.trim();
+    const description = newTraitDescription;
     
     setIsSubmittingNewTrait(true);
     
@@ -366,9 +356,6 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   const resetCreateTraitForm = (): void => {
     setNewTraitName("");
     setNewTraitDescription("");
-    if (setValue) {
-      setValue('newTraitDescription', '');
-    }
     setIsCreatingTrait(false);
   };
 
@@ -439,27 +426,14 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                     disabled={isFormDisabled}
                   />
 
-                  {control ? (
-                    <TextEditor
-                      control={control}
-                      name="newTraitDescription"
-                      label="Trait Description"
+                  <div>
+                    <Label>Trait Description</Label>
+                    <TiptapEditor
+                      content={newTraitDescription}
+                      onUpdate={setNewTraitDescription}
                       placeholder="Enter trait description..."
-                      defaultValue=""
                     />
-                  ) : (
-                    <div>
-                      <label htmlFor="newTraitDescription">Trait Description</label>
-                      <textarea
-                        id="newTraitDescription"
-                        placeholder="Enter trait description..."
-                        value={newTraitDescription}
-                        onChange={(e) => setNewTraitDescription(e.target.value)}
-                        disabled={isFormDisabled}
-                        rows={4}
-                      />
-                    </div>
-                  )}
+                  </div>
                 </div>
 
                 <div className="traits-section__create-actions">
@@ -575,27 +549,14 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   disabled={isFormDisabled}
                 />
                 
-                {control ? (
-                  <TextEditor
-                    control={control}
-                    name="newTraitDescription"
-                    label="Trait Description"
+                <div>
+                  <Label>Trait Description</Label>
+                  <TiptapEditor
+                    content={newTraitDescription}
+                    onUpdate={setNewTraitDescription}
                     placeholder="Enter trait description..."
-                    defaultValue=""
                   />
-                ) : (
-                  <div>
-                    <label htmlFor="newTraitDescription">Trait Description</label>
-                    <textarea
-                      id="newTraitDescription"
-                      placeholder="Enter trait description..."
-                      value={newTraitDescription}
-                      onChange={(e) => setNewTraitDescription(e.target.value)}
-                      disabled={isFormDisabled}
-                      rows={4}
-                    />
-                  </div>
-                )}
+                </div>
               </div>
               
               <div className="traits-section__create-actions">

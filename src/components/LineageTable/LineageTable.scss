@@ -30,6 +30,12 @@
     font-size: var(--font-size-xs);
   }
 
+  // The spellcasting ability choice, under the table
+  &__casting {
+    margin: var(--spacing-3) 0 0;
+    color: var(--content-secondary);
+  }
+
   &__option-description {
     display: block;
     margin-top: var(--spacing-2);

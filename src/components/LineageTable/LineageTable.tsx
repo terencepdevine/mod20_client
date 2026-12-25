@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { RaceLineageLevel, RaceLineageType } from "@mod20/types";
 import { PowerGrantText } from "../PowerGrantText";
+import { formatLineageCastingAbilities, lineageEffectColumns } from "../../utils/raceDisplay";
 import "./LineageTable.scss";
 
 interface LineageTableProps {
@@ -36,13 +37,18 @@ const LevelCell: React.FC<{ entry: RaceLineageLevel; systemSlug: string }> = ({ 
 );
 
 /**
- * A lineage choice as a table: a row per option and a column per level any
- * option gains something at (e.g. Elven Lineage: Level 1, Level 3, Level 5).
+ * A lineage choice as a table: a row per option, a column per mechanic some
+ * option has (Resistance, Senses, Speed, Proficiencies, generated from the
+ * data), and a column per level any option gains something at (e.g. Elven
+ * Lineage: Level 1, Level 3, Level 5). The spellcasting ability choice, when
+ * set, follows the table.
  */
 export const LineageTable: React.FC<LineageTableProps> = ({ lineage, systemSlug }) => {
   const levels = [
     ...new Set(lineage.options.flatMap((option) => option.levels.map(({ level }) => level))),
   ].sort((a, b) => a - b);
+  const effects = lineageEffectColumns(lineage);
+  const castingAbilities = formatLineageCastingAbilities(lineage);
 
   return (
     <div className="lineage-table">
@@ -50,6 +56,11 @@ export const LineageTable: React.FC<LineageTableProps> = ({ lineage, systemSlug 
         <thead>
           <tr>
             <th scope="col">{lineage.name}</th>
+            {effects.map(({ label }) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
             {levels.map((level) => (
               <th key={level} scope="col">
                 Level {level}
@@ -68,6 +79,9 @@ export const LineageTable: React.FC<LineageTableProps> = ({ lineage, systemSlug 
                   </span>
                 )}
               </th>
+              {effects.map(({ label, cell }) => (
+                <td key={label}>{cell(option) || "—"}</td>
+              ))}
               {levels.map((level) => {
                 const entry = option.levels.find((other) => other.level === level);
                 return <td key={level}>{entry ? <LevelCell entry={entry} systemSlug={systemSlug} /> : "—"}</td>;
@@ -76,6 +90,11 @@ export const LineageTable: React.FC<LineageTableProps> = ({ lineage, systemSlug 
           ))}
         </tbody>
       </table>
+      {castingAbilities && (
+        <p className="lineage-table__casting text-s">
+          Spellcasting ability: {castingAbilities}, chosen when you pick the option.
+        </p>
+      )}
     </div>
   );
 };
