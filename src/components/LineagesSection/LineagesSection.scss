@@ -58,3 +58,9 @@
     font-size: var(--font-size-xs);
   }
 }
+
+.lineages-section__casting-abilities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}

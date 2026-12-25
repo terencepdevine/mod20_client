@@ -19,6 +19,7 @@ import { Heading } from "../../components/Heading";
 import Loading from "../../components/Loading/Loading";
 import { LineageTable } from "../../components/LineageTable";
 import { RaceCard } from "../../components/RaceCard";
+import { ChoiceList } from "../../components/ChoiceList";
 import { useRaces } from "../../hooks/useRaces";
 import { RaceStatBlock } from "../../components/RaceStatBlock";
 import { FeatGrantText } from "../../components/FeatGrantText";
@@ -46,7 +47,8 @@ interface TraitCardProps {
   featLabels: { singular: string; plural: string }; // What the system calls feats
 }
 
-// One trait, with its level and uses as badges and the feats and powers it grants
+// One trait, with its level and uses as badges, the feats and powers it
+// grants, and its choices
 const TraitCard: React.FC<TraitCardProps> = ({ link, systemSlug, featLabels }) => (
   <article className="race-page__trait">
     <header className="race-page__trait-header">
@@ -73,6 +75,8 @@ const TraitCard: React.FC<TraitCardProps> = ({ link, systemSlug, featLabels }) =
         <PowerGrantText grant={grant} systemSlug={systemSlug} columns={[]} />
       </div>
     ))}
+    {/* A race has no class table: no counts name a column */}
+    <ChoiceList choices={link.choices} systemSlug={systemSlug} columns={[]} featLabels={featLabels} />
   </article>
 );
 

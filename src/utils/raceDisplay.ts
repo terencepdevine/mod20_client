@@ -1,7 +1,8 @@
 import {
+  RaceLineageOptionType,
+  RaceLineageType,
   RaceMovementType,
   RaceSizeType,
-  RaceTraitLink,
   RaceTraitType,
   RaceType,
   SystemListItemType,
@@ -9,7 +10,7 @@ import {
 import { hasText } from "./htmlUtils";
 import { formatProficiencyGrant } from "./proficiencyUtils";
 import { joinNames } from "./joinNames";
-import { RECHARGE_LABELS } from "./featureUtils";
+import { formatFeatureUses } from "./featureUtils";
 
 /**
  * A race as the race page shows it. For a subrace, fields it leaves empty
@@ -136,14 +137,47 @@ export const formatProficiencies = (traits: RaceTraitType[]): string[] =>
   traits.flatMap((link) => link.proficiencies.map(formatProficiencyGrant));
 
 /**
- * Badges for a trait card: "Level 3", "Uses: 2 / Short Rest",
- * "Uses: Proficiency Bonus / Long Rest"
+ * Badges for a trait card: "Level 3", and its uses as a feature words them
+ * ("Uses: Proficiency Bonus. Regain all on a Long Rest."). A race has no
+ * class table, so no amount names a column.
  */
-export const formatTraitBadges = ({ level, uses }: RaceTraitLink): string[] => [
+export const formatTraitBadges = ({ level, uses }: Pick<RaceTraitType, "level" | "uses">): string[] => [
   ...(level ? [`Level ${level}`] : []),
-  ...(uses
-    ? [
-        `Uses: ${uses.amount === "proficiencyBonus" ? "Proficiency Bonus" : uses.amount} / ${RECHARGE_LABELS[uses.recharge]}`,
-      ]
-    : []),
+  ...(uses ? [formatFeatureUses(uses, [])] : []),
 ];
+
+/**
+ * The columns a lineage table adds for its options' mechanics, only for the
+ * kinds some option has: "Resistance" (Acid), "Senses" (Darkvision 120 ft),
+ * "Speed" (35 ft) and "Proficiencies". An option's sense or speed replaces
+ * the race's own of the same type. Empty cells are "".
+ */
+export const lineageEffectColumns = (
+  lineage: RaceLineageType,
+): Array<{ label: string; cell: (option: RaceLineageOptionType) => string }> =>
+  [
+    {
+      label: "Resistance",
+      cell: (option: RaceLineageOptionType) => joinNames(option.resistances.map((entry) => entry.damageType.name), "and"),
+    },
+    {
+      label: "Senses",
+      cell: (option: RaceLineageOptionType) =>
+        option.senses.map(({ sense, range, note }) => `${sense.name} ${range} ft${note ? ` (${note})` : ""}`).join(", "),
+    },
+    { label: "Speed", cell: (option: RaceLineageOptionType) => formatSpeed(option.movement) },
+    {
+      label: "Proficiencies",
+      cell: (option: RaceLineageOptionType) => option.proficiencies.map(formatProficiencyGrant).join("; "),
+    },
+  ].filter(({ cell }) => lineage.options.some((option) => cell(option)));
+
+/**
+ * The abilities a lineage's spellcasting ability is picked from:
+ * "Intelligence, Wisdom or Charisma"; "" when it lists none
+ */
+export const formatLineageCastingAbilities = (lineage: RaceLineageType): string =>
+  joinNames(
+    lineage.castingAbilities.map((ability) => ability.name),
+    "or",
+  );

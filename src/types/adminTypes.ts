@@ -280,6 +280,7 @@ export interface RaceLineageFormData {
   lineageId: string;
   name: string;
   description: string; // Rich text HTML
+  castingAbilities: string[]; // Ability ids the casting ability is picked from
   options: RaceLineageOptionFormData[];
 }
 
@@ -288,6 +289,17 @@ export interface RaceLineageOptionFormData {
   name: string;
   description: string; // Plain text
   levels: RaceLineageLevelFormData[];
+  // The option's mechanics; its senses and movement replace the race's own
+  resistances: string[]; // Damage type ids
+  senses: RaceSenseFormData[];
+  movement: LineageMovementFormData[];
+  proficiencies: ProficiencyGrantFormData[];
+}
+
+/** A lineage option's movement: a type and its speed (Wood Elf: Walk 35) */
+export interface LineageMovementFormData {
+  movementType: string; // Movement type item id
+  speed: string; // Number input text
 }
 
 /** A lineage option's level in the race form: its text and the powers it grants */
@@ -298,12 +310,17 @@ export const EMPTY_LINEAGE_OPTION: RaceLineageOptionFormData = {
   name: "",
   description: "",
   levels: [{ level: 1, text: "", powerGrants: [] }],
+  resistances: [],
+  senses: [],
+  movement: [],
+  proficiencies: [],
 };
 
 export const EMPTY_LINEAGE: RaceLineageFormData = {
   lineageId: "",
   name: "",
   description: "",
+  castingAbilities: [],
   // A lineage is a choice, so it starts with two options
   options: [EMPTY_LINEAGE_OPTION, EMPTY_LINEAGE_OPTION],
 };
@@ -312,6 +329,7 @@ const raceLineageToFormData = (lineage: RaceLineageType): RaceLineageFormData =>
   lineageId: lineage.id,
   name: lineage.name,
   description: lineage.description ?? "",
+  castingAbilities: lineage.castingAbilities.map((ability) => ability.id),
   options: lineage.options.map((option) => ({
     optionId: option.id,
     name: option.name,
@@ -321,6 +339,10 @@ const raceLineageToFormData = (lineage: RaceLineageType): RaceLineageFormData =>
       text: level.text,
       powerGrants: level.powerGrants.map(powerGrantToFormData),
     })),
+    resistances: option.resistances.map((entry) => entry.damageType.id),
+    senses: option.senses.map(raceSenseToFormData),
+    movement: option.movement.map((entry) => ({ movementType: entry.movementType.id, speed: String(entry.speed ?? "") })),
+    proficiencies: option.proficiencies.map(proficiencyGrantToFormData),
   })),
 });
 
@@ -328,6 +350,7 @@ const raceLineageToInput = (lineage: RaceLineageFormData): RaceLineageInput => (
   ...(lineage.lineageId && { id: lineage.lineageId }),
   name: lineage.name.trim(),
   description: lineage.description,
+  castingAbilities: lineage.castingAbilities,
   options: lineage.options.map((option) => ({
     ...(option.optionId && { id: option.optionId }),
     name: option.name.trim(),
@@ -337,6 +360,10 @@ const raceLineageToInput = (lineage: RaceLineageFormData): RaceLineageInput => (
       text: text.trim(),
       powerGrants: powerGrants.map(powerGrantToInput),
     })),
+    resistances: option.resistances.map((damageType) => ({ damageType })),
+    senses: option.senses.map(raceSenseToInput),
+    movement: option.movement.map(({ movementType, speed }, order) => ({ movementType, speed: Number(speed), order })),
+    proficiencies: option.proficiencies.map(proficiencyGrantToInput),
   })),
 });
 
@@ -378,9 +405,8 @@ const toConditionDefenses = (rows: RaceDefenseFormData[], list: RaceConditionDef
 export interface RaceTraitFormData {
   trait: string; // Trait id
   level: string; // "" = from level 1
-  usesType: "" | "fixed" | "proficiencyBonus"; // "" = no limit on uses
-  usesAmount: string; // Number of uses when usesType is "fixed"
-  usesRecharge: "" | TraitRecharge;
+  uses: FeatureUsesFormData | null; // A feature's uses; null = no limit
+  choices: FeatureChoiceFormData[]; // A feature's choices
   proficiencies: ProficiencyGrantFormData[]; // What the trait grants on this race
   featGrants: FeatGrantFormData[]; // Feats it grants on this race (Human: Versatile)
   powerGrants: PowerGrantFormData[]; // Powers it grants on this race
@@ -610,13 +636,20 @@ export const featureWeaponMasteryToInput = (
  * One option of a feature choice in a form. key is the row's React and drag
  * key: the id for saved options, a draft key for new ones.
  */
-export interface FeatureChoiceOptionFormData {
+export interface FeatureChoiceOptionFormData extends OptionGrantsFormData {
   key: string;
   id?: string;
   name: string;
   description: string; // Rich text HTML
   minLevel: string; // Input text, "" for none
   prerequisite: string;
+}
+
+/** What picking an option grants: proficiencies, feats and powers */
+export interface OptionGrantsFormData {
+  proficiencies: ProficiencyGrantFormData[];
+  featGrants: FeatGrantFormData[];
+  powerGrants: PowerGrantFormData[];
 }
 
 export interface FeatureChoiceFormData {
@@ -633,6 +666,9 @@ export const newChoiceOption = (): FeatureChoiceOptionFormData => ({
   description: "",
   minLevel: "",
   prerequisite: "",
+  proficiencies: [],
+  featGrants: [],
+  powerGrants: [],
 });
 
 export const newFeatureChoice = (): FeatureChoiceFormData => ({
@@ -656,6 +692,9 @@ export const featureChoiceToFormData = (
     description: option.description ?? "",
     minLevel: option.minLevel ? String(option.minLevel) : "",
     prerequisite: option.prerequisite ?? "",
+    proficiencies: option.proficiencies.map(proficiencyGrantToFormData),
+    featGrants: option.featGrants.map(featGrantToFormData),
+    powerGrants: option.powerGrants.map(powerGrantToFormData),
   })),
 });
 
@@ -671,6 +710,9 @@ export const featureChoiceToInput = (
     ...(hasText(option.description) && { description: option.description }),
     ...(option.minLevel && { minLevel: Number(option.minLevel) }),
     ...(option.prerequisite.trim() && { prerequisite: option.prerequisite.trim() }),
+    proficiencies: option.proficiencies.map(proficiencyGrantToInput),
+    featGrants: option.featGrants.map(featGrantToInput),
+    powerGrants: option.powerGrants.map(powerGrantToInput),
   })),
 });
 
@@ -704,9 +746,8 @@ const raceSenseToInput = (row: RaceSenseFormData): RaceSenseInput => ({
 export const EMPTY_RACE_TRAIT: RaceTraitFormData = {
   trait: "",
   level: "",
-  usesType: "",
-  usesAmount: "",
-  usesRecharge: "",
+  uses: null,
+  choices: [],
   proficiencies: [],
   featGrants: [],
   powerGrants: [],
@@ -715,14 +756,8 @@ export const EMPTY_RACE_TRAIT: RaceTraitFormData = {
 const raceTraitToFormData = (link: RaceTraitType): RaceTraitFormData => ({
   trait: link.trait.id,
   level: link.level?.toString() ?? "",
-  usesType: !link.uses
-    ? ""
-    : link.uses.amount === "proficiencyBonus"
-      ? "proficiencyBonus"
-      : "fixed",
-  usesAmount:
-    typeof link.uses?.amount === "number" ? link.uses.amount.toString() : "",
-  usesRecharge: link.uses?.recharge ?? "",
+  uses: link.uses ? featureUsesToFormData(link.uses) : null,
+  choices: link.choices.map(featureChoiceToFormData),
   proficiencies: link.proficiencies.map(proficiencyGrantToFormData),
   featGrants: link.featGrants.map(featGrantToFormData),
   powerGrants: link.powerGrants.map(powerGrantToFormData),
@@ -734,15 +769,8 @@ const raceTraitToInput = (row: RaceTraitFormData): RaceTraitInput => ({
   featGrants: row.featGrants.map(featGrantToInput),
   powerGrants: row.powerGrants.map(powerGrantToInput),
   level: row.level ? Number(row.level) : undefined,
-  uses: row.usesType
-    ? {
-        amount:
-          row.usesType === "proficiencyBonus"
-            ? "proficiencyBonus"
-            : Number(row.usesAmount),
-        recharge: row.usesRecharge as TraitRecharge,
-      }
-    : undefined,
+  uses: row.uses ? featureUsesToInput(row.uses) : undefined,
+  choices: row.choices.map(featureChoiceToInput),
 });
 
 // =============================================================================
