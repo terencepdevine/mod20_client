@@ -33,7 +33,19 @@ import { MediaLibraryImageField } from "../MediaLibrary/MediaLibraryImageField";
 import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
+import { useApiErrors } from "../../utils/formErrors";
 import "./AdminSystemForm.scss";
+
+// Fields that show a save's problems beside them; the rest show at the top
+const SYSTEM_ERROR_FIELDS = [
+  "gameplay.maxLevel",
+  "gameplay.multiclassing.minimumScore",
+  "gameplay.units.distance.name",
+  "gameplay.units.distance.abbreviation",
+  "gameplay.units.weight.name",
+  "gameplay.units.weight.abbreviation",
+  "gameplay.startingLanguages",
+] as const;
 import { MULTICLASS_SCORE_MAX, MULTICLASS_SCORE_MIN } from "../../utils/multiclassing";
 import { ABBREVIATION_MAX_LENGTH, UNIT_NAME_MAX_LENGTH } from "../../utils/currency";
 import { CurrenciesField } from "../CurrenciesField";
@@ -72,8 +84,10 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     reset,
     setValue,
     getValues,
+    setError,
     formState: { errors },
   } = useForm<SystemFormData>();
+  const saveProblems = useApiErrors(saveError, setError, SYSTEM_ERROR_FIELDS);
   const {
     fields: languageFields,
     append: appendLanguage,
@@ -87,7 +101,19 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   // Language categories for the language list; saved languages and the
   // categories for the starting languages
   const { data: languageCategories = [] } = useSystemList(system.slug, "language-categories");
-  const proficiencySources = useProficiencySources(system);
+  // Starting languages grant languages from the list above, new ones
+  // included (by their draft key, until the save gives them ids)
+  const systemSources = useProficiencySources(system);
+  const formLanguages = useWatch({ control, name: "gameplay.languages" });
+  const proficiencySources = {
+    ...systemSources,
+    optionsByCategory: {
+      ...systemSources.optionsByCategory,
+      language: (formLanguages ?? [])
+        .filter((language) => language.name.trim())
+        .map((language) => ({ id: language.id ?? language.key, name: language.name.trim() })),
+    },
+  };
 
   // Prevent form field flashing during save operations
   const { createProtectedSubmitHandler } = useFormSubmissionProtection(
@@ -181,9 +207,17 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
         }}
       >
         <div className="content__main">
-          {saveError && (
+          {saveProblems.length > 0 && (
             <Alert status="error" heading="The system wasn't saved">
-              {saveError}
+              {saveProblems.length === 1 ? (
+                saveProblems[0]
+              ) : (
+                <ul className="admin-system-form__problems">
+                  {saveProblems.map((problem) => (
+                    <li key={problem}>{problem}</li>
+                  ))}
+                </ul>
+              )}
             </Alert>
           )}
           {/* Basic Information */}
@@ -396,7 +430,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                     sources={proficiencySources}
                     categories={["language"]}
                     label="Starting Languages"
-                    description="The languages every character knows. Save new languages before choosing them here."
+                    description="The languages every character knows, from the list above."
                     addLabel="+ Add Starting Languages"
                   />
                   {error && <span className="admin-system-form__error">{error.message}</span>}

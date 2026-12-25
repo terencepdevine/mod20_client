@@ -16,31 +16,36 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import { Control, FieldArrayWithId, UseFormRegister } from "react-hook-form";
 import { SystemListItemType } from "@mod20/types";
+import { LanguageFormData, SystemFormData } from "../../types/adminTypes";
 import Input from "../Input/Input";
 import Select, { SelectOption } from "../Select/Select";
 import { Button } from "@mds/ui";
 import TextEditor from "../TextEditor/TextEditor";
+import { newDraftKey } from "../../utils/draftKey";
 import "./LanguagesFieldArray.scss";
 
+// The system form's language rows (useFieldArray of gameplay.languages)
+type LanguageField = FieldArrayWithId<SystemFormData, "gameplay.languages">;
+
 interface LanguagesFieldArrayProps {
-  fields: any[];
-  register: any;
+  fields: LanguageField[];
+  register: UseFormRegister<SystemFormData>;
   remove: (index: number) => void;
-  append: (value: { name: string; description?: string; order?: number; category?: string }) => void;
+  append: (value: LanguageFormData) => void;
   move: (fromIndex: number, toIndex: number) => void;
-  setValue?: (name: string, value: any) => void;
-  control: any;
+  control: Control<SystemFormData>;
   // The system's language categories (2024: Standard, Rare)
   categories: SystemListItemType[];
 }
 
 interface SortableLanguageItemProps {
-  field: any;
+  field: LanguageField;
   index: number;
-  register: any;
+  register: UseFormRegister<SystemFormData>;
   remove: (index: number) => void;
-  control: any;
+  control: Control<SystemFormData>;
   categoryOptions: SelectOption[];
 }
 
@@ -195,7 +200,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
       <Button
         type="button"
         variant="secondary"
-        onClick={() => append({ name: "", description: "", order: fields.length, category: "" })}
+        onClick={() => append({ key: newDraftKey(), name: "", description: "", order: fields.length, category: "" })}
       >
         + Add Language
       </Button>

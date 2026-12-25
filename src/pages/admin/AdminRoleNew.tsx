@@ -20,7 +20,7 @@ const AdminRoleNew: React.FC = () => {
     isError,
     error,
   } = useSystem();
-  const { mutate: createRole, isPending: isCreating } = useCreateRole(
+  const { mutate: createRole, isPending: isCreating, error: saveError } = useCreateRole(
     systemSlug as string,
   );
   const [imageFields, setImageFields] = useState<RoleImageFields>({
@@ -63,6 +63,7 @@ const AdminRoleNew: React.FC = () => {
         isUpdating={isCreating}
         optimisticData={null}
         onSubmit={handleFormSubmit}
+        saveError={saveError}
       />
     </MediaLibraryProvider>
   );

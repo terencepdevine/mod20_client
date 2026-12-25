@@ -24,6 +24,7 @@ export const formatLanguagesForForm = (
 ): LanguageFormData[] =>
   languages.map((language, index) => ({
     id: language.id, // Preserve the ID for existing languages
+    key: language.id,
     name: language.name || "",
     description: language.description || "",
     order: language.order !== undefined ? language.order : index,
@@ -87,6 +88,6 @@ export const mergeLocalChanges = <T extends object>(
  * Converts flat keys with dot notation to nested object structure
  * Example: { "introduction.thumbnailImageId": "123" } => { introduction: { thumbnailImageId: "123" } }
  */
-export const expandNestedKeys = (flatObject: NestedRecord): Record<string, any> =>
+export const expandNestedKeys = (flatObject: NestedRecord): NestedRecord =>
   Object.entries(flatObject).reduce<NestedRecord>((result, [key, value]) => withNestedValue(result, key, value), {});
 

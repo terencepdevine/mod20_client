@@ -1,4 +1,5 @@
 import {
+  SystemGameplayInput,
   SystemType,
   RoleType,
   RoleInput,
@@ -59,10 +60,13 @@ import { PowerGrantFormData, powerGrantToFormData, powerGrantToInput } from "./p
  * Form representation of a Language
  * Differs from LanguageType because:
  * - id is optional (new languages don't have IDs until saved)
+ * - key is its id once saved, a draft key until then: starting languages
+ *   in the same save can grant a new language by it
  * - system is omitted (inherited from parent System)
  */
 export type LanguageFormData = Omit<LanguageType, 'id' | 'system' | 'slug' | 'createdAt' | 'updatedAt'> & {
   id?: string;
+  key: string;
 };
 
 /**
@@ -90,7 +94,7 @@ export interface SystemGameplayFormData {
  * Uses form-specific types for nested arrays that differ from API representation
  */
 // The system's character data (roles, races) is edited on its own pages, not here
-export type SystemFormData = Omit<Partial<SystemType>, 'gameplay' | 'character'> & {
+export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
   gameplay?: SystemGameplayFormData;
 };
 
@@ -99,18 +103,24 @@ export type SystemFormData = Omit<Partial<SystemType>, 'gameplay' | 'character'>
  * languages as ProficiencyGrantInput
  */
 export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
-  gameplay?: Omit<SystemGameplayFormData, "startingLanguages"> & {
+  gameplay?: Omit<SystemGameplayFormData, "startingLanguages" | "languages"> & {
+    languages?: SystemGameplayInput["languages"];
     startingLanguages?: ProficiencyGrantInput[];
   };
 };
 
 export const systemFormToSaveData = ({ gameplay, ...data }: SystemFormData): SystemSaveData => {
   if (!gameplay) return data;
-  const { startingLanguages, ...rest } = gameplay;
+  const { startingLanguages, languages, ...rest } = gameplay;
   return {
     ...data,
     gameplay: {
       ...rest,
+      // Saved languages by id; new ones by their draft key, which starting
+      // languages may grant (the API gives them ids in the same save)
+      ...(languages && {
+        languages: languages.map(({ id, key, ...language }) => ({ ...language, ...(id ? { id } : { key }) })),
+      }),
       ...(startingLanguages && { startingLanguages: startingLanguages.map(proficiencyGrantToInput) }),
     },
   };
@@ -794,8 +804,10 @@ export const roleFormToInput = ({
     prerequisites: multiclass.sameAsPrimary ? null : multiclass.prerequisites,
     proficiencies: multiclass.proficiencies.map(proficiencyGrantToInput),
   },
-  columns: columns.map(({ id, name, format, values }) => ({
-    ...(id && { id }),
+  // New columns go by their draft key, which casting amounts may use: the
+  // API gives them ids in the same save
+  columns: columns.map(({ id, key, name, format, values }) => ({
+    ...(id ? { id } : { key }),
     name: name.trim(),
     format,
     values: values.map((value) => value.trim()),
@@ -913,7 +925,7 @@ export const createTraitFormData = (trait?: TraitType): TraitFormData => ({
  */
 export const createSystemFormData = (
   system: SystemType,
-  formatLanguagesForForm?: (languages: LanguageType[]) => LanguageFormData[]
+  formatLanguagesForForm: (languages: LanguageType[]) => LanguageFormData[]
 ): SystemFormData => ({
   name: system.name || "",
   // Empty means the default name ("Race" / "Races", "Role" / "Roles", ...)
@@ -946,9 +958,7 @@ export const createSystemFormData = (
     thumbnailImageId: system.introduction?.thumbnailImageId,
   },
   gameplay: {
-    languages: formatLanguagesForForm
-      ? formatLanguagesForForm(system.gameplay?.languages || [])
-      : system.gameplay?.languages || [],
+    languages: formatLanguagesForForm(system.gameplay?.languages || []),
     maxLevel: system.gameplay?.maxLevel,
     proficiencyBonus: system.gameplay?.proficiencyBonus ?? [],
     hitPointAbility: system.gameplay?.hitPointAbility?.id ?? "",
@@ -1004,7 +1014,8 @@ export interface AdminSystemFormProps {
   onDelete?: () => void;
   isDeleting?: boolean;
   // The API's message when the last save failed (e.g. what blocks a lower max level)
-  saveError?: string;
+  // The last save's error (an ApiError): shown on its fields, the rest at the top
+  saveError?: Error | null;
 }
 
 /**
@@ -1014,6 +1025,8 @@ export interface AdminRoleFormProps extends BaseAdminFormProps<RoleFormData> {
   role?: RoleType; // undefined = create a new role
   system: SystemType;
   onRefetch?: () => void;
+  // The last save's error (an ApiError): shown on its fields, the rest at the top
+  saveError?: Error | null;
 }
 
 /**

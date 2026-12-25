@@ -5,6 +5,12 @@
     font-size: var(--font-size-xs);
   }
 
+  // A refused save's problems that aren't about one field
+  &__problems {
+    margin: 0;
+    padding-left: var(--spacing-5);
+  }
+
   &__subroles {
     display: flex;
     flex-direction: column;
