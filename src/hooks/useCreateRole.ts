@@ -33,8 +33,9 @@ export const useCreateRole = (systemSlug: string) => {
         toast.error(`${roleLabel()} created but response format is invalid`);
       }
     },
-    onError: (error: Error) => {
-      toast.error(error.message || `Failed to create ${roleLabel({ lowercase: true })}`);
+    // The form shows what was wrong, beside each field
+    onError: () => {
+      toast.error(`The ${roleLabel({ lowercase: true })} wasn't created. The form shows what to fix.`);
     },
   });
 };

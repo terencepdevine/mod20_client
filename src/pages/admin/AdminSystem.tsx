@@ -57,7 +57,7 @@ const AdminSystemContent: React.FC = () => {
       // Merge introduction fields specifically to preserve both form data and image changes
       introduction: {
         ...data.introduction,
-        ...expandedImageChanges.introduction,
+        ...(expandedImageChanges.introduction as SystemSaveData["introduction"]),
       }
     };
 
@@ -86,7 +86,7 @@ const AdminSystemContent: React.FC = () => {
         systemSlug={systemSlug}
         onDelete={handleDelete}
         isDeleting={isDeleting}
-        saveError={saveError?.message}
+        saveError={saveError}
       />
     </MediaLibraryProvider>
   );

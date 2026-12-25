@@ -41,6 +41,7 @@ const AdminRoleContent: React.FC = () => {
   const {
     mutate,
     isUpdating,
+    saveError,
     optimisticData,
     localImageChanges,
     updateRoleField,
@@ -100,6 +101,7 @@ const AdminRoleContent: React.FC = () => {
         isUpdating={isUpdating}
         optimisticData={optimisticData}
         onSubmit={handleFormSubmit}
+        saveError={saveError}
         systemSlug={systemSlug}
         sectionSlug={sectionSlug}
         onDelete={handleDelete}

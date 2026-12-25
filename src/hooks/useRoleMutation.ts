@@ -22,7 +22,7 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
     images?: Array<{ imageId: string; orderby: number }>;
   }>({});
 
-  const { mutate, isPending: isUpdating } = useMutation({
+  const { mutate, isPending: isUpdating, error: saveError } = useMutation({
     mutationFn: (roleData: RoleInput) =>
       updateRole(systemSlug, sectionSlug, roleData),
     onMutate: async (variables) => {
@@ -90,14 +90,15 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
         }
       }
     },
-    onError: (err: Error, _variables, context) => {
+    onError: (_error: Error, _variables, context) => {
       if (context?.previousRole) {
         queryClient.setQueryData(
           ["role", systemSlug, sectionSlug],
           context.previousRole,
         );
       }
-      toast.error(err.message);
+      // The form shows what was wrong, beside each field
+      toast.error("Not saved. The form shows what to fix.");
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -123,6 +124,7 @@ export const useRoleMutation = (systemSlug: string, sectionSlug: string) => {
   return {
     mutate,
     isUpdating,
+    saveError,
     optimisticData,
     localImageChanges,
     updateRoleField,

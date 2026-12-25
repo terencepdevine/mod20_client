@@ -1,4 +1,4 @@
-import { ApiAnyListResponse, ApiItemResponse, ApiListResponse, ListQuery } from "@mod20/types";
+import { ApiAnyListResponse, ApiErrorResponse, ApiFieldError, ApiItemResponse, ApiListResponse, ListQuery } from "@mod20/types";
 
 /**
  * The one way the client talks to the API: its address (VITE_API_URL), the
@@ -26,17 +26,34 @@ const authHeader = (): Record<string, string> => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-/** The API's error message from a failed response, or the fallback with the status */
-export const errorMessage = async (res: Response, fallback: string): Promise<string> => {
-  const body = await res.json().catch(() => ({}));
-  return body.message || `${fallback} (${res.status})`;
+/**
+ * A refused or failed request: the API's message (or the fallback with the
+ * status), its status code, and each problem at its request field (errors)
+ * for a form to show beside its inputs (showApiErrors)
+ */
+export class ApiError extends Error {
+  status: number;
+  errors: ApiFieldError[];
+
+  constructor(message: string, status: number, errors: ApiFieldError[] = []) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+/** The ApiError of a failed response */
+const toApiError = async (res: Response, fallback: string): Promise<ApiError> => {
+  const body: Partial<ApiErrorResponse> = await res.json().catch(() => ({}));
+  return new ApiError(body.message || `${fallback} (${res.status})`, res.status, body.errors ?? []);
 };
 
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
 /**
  * Sends a request (JSON, or FormData for uploads) with the login token, and
- * throws the API's message when it fails
+ * throws an ApiError when it fails
  */
 const request = async (method: Method, path: string, body: unknown, fallback: string): Promise<Response> => {
   const isForm = body instanceof FormData;
@@ -45,7 +62,7 @@ const request = async (method: Method, path: string, body: unknown, fallback: st
     headers: { ...authHeader(), ...(body !== undefined && !isForm && { "Content-Type": "application/json" }) },
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, fallback));
+  if (!res.ok) throw await toApiError(res, fallback);
   return res;
 };
 

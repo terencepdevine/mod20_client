@@ -14,7 +14,7 @@ import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
 import { useProficiencySources } from "../../hooks/useProficiencySources";
 import { validateProficiencyGrants } from "../../utils/proficiencyUtils";
 
-import { Button } from "@mds/ui";
+import { Alert, Button } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -44,7 +44,11 @@ import { useEquipmentList } from "../../hooks/useEquipmentList";
 import { validateStartingEquipment } from "../../types/startingEquipmentForm";
 import { validateRoleColumns } from "../../utils/roleColumns";
 import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
+import { useApiErrors } from "../../utils/formErrors";
 import "./AdminRoleForm.scss";
+
+// Fields that show a save's problems beside them; the rest show at the top
+const ROLE_ERROR_FIELDS = ["name", "hitDie", "subroleLevel", "proficiencies", "columns", "casting", "startingEquipment"] as const;
 
 export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   role,
@@ -57,6 +61,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   onDelete,
   isDeleting = false,
   onRefetch,
+  saveError,
 }) => {
   const {
     register,
@@ -66,8 +71,10 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     watch,
     setValue,
     getValues,
+    setError,
     formState: { errors },
   } = useForm<RoleFormData>({ defaultValues: createRoleFormData(role, system.gameplay) });
+  const saveProblems = useApiErrors(saveError, setError, ROLE_ERROR_FIELDS);
 
   // What proficiency grants can offer: the system's skills, languages, lists and groups
   const proficiencySources = useProficiencySources(system);
@@ -91,9 +98,14 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
   const { data: gearCategories = [] } = useSystemList(system.slug, "gear-categories");
   const watchedCasting = useWatch({ control, name: "casting" });
   const watchedColumns = useWatch({ control, name: "columns" });
-  const savedColumns = (watchedColumns ?? [])
-    .filter((column) => column.id)
-    .map((column) => ({ id: column.id as string, name: column.name, format: column.format, values: column.values }));
+  // Columns casting amounts can count: saved ones by id, new ones by their
+  // draft key, which the API swaps for the id in the same save
+  const amountColumns = (watchedColumns ?? []).map((column) => ({
+    id: column.id ?? column.key,
+    name: column.name,
+    format: column.format,
+    values: column.values,
+  }));
   const castingTables = castingTableViews(
     (watchedCasting ?? []).map((entry) => ({ ...entry, startLevel: Number(entry.startLevel) || 1 })),
     powerSystems,
@@ -164,13 +176,28 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
         }}
       >
         <div className="content__main">
+          {saveProblems.length > 0 && (
+            <Alert status="error" heading={`The ${roleLower} wasn't saved`}>
+              {saveProblems.length === 1 ? (
+                saveProblems[0]
+              ) : (
+                <ul className="admin-role-form__problems">
+                  {saveProblems.map((problem) => (
+                    <li key={problem}>{problem}</li>
+                  ))}
+                </ul>
+              )}
+            </Alert>
+          )}
           <Input
             type="text"
             placeholder={`Enter ${roleLower} name...`}
             label={`${roleLabel} Name`}
             variant="lg"
+            error={!!errors.name}
             {...register("name", { required: `${roleLabel} name is required` })}
           />
+          {errors.name && <span className="admin-role-form__error">{errors.name.message}</span>}
 
           <TextEditor
             control={control}
@@ -189,6 +216,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               placeholder="Select hit die"
               label="Hit Die"
               options={HIT_DIE_OPTIONS}
+              aria-invalid={!!errors.hitDie}
               {...register("hitDie", { required: "Hit die is required" })}
             />
             <Input
@@ -207,6 +235,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               })}
             />
           </FormRow>
+          {errors.hitDie && <span className="admin-role-form__error">{errors.hitDie.message}</span>}
           {errors.subroleLevel && (
             <span className="admin-role-form__error">{errors.subroleLevel.message}</span>
           )}
@@ -284,7 +313,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
                   onChange={field.onChange}
                   powerSystems={powerSystems}
                   abilities={system.gameplay.abilities ?? []}
-                  columns={savedColumns}
+                  columns={amountColumns}
                   gearCategories={gearCategories}
                   minLevel={1}
                   maxLevel={system.gameplay.maxLevel}
