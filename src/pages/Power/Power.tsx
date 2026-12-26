@@ -13,7 +13,7 @@ import { usePower, useSystem } from "../../hooks/useProvider";
 import { PowerProvider } from "../../provider/PowerProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { hasText } from "../../utils/htmlUtils";
-import { powerText } from "../../utils/powerText";
+import { effectText, powerText, saveText } from "../../utils/powerText";
 import "./Power.scss";
 
 /**
@@ -64,6 +64,9 @@ const PowerView: React.FC<{ power: PowerType; system: SystemType }> = ({ power, 
     { label: "Range", value: texts.range },
     { label: "Components", value: texts.components },
     { label: "Duration", value: texts.duration },
+    // Generated from the effects: "8d6 Fire, +1d6 for each Level above 3"
+    ...power.effects.map((effect) => ({ label: effect.kind === "damage" ? "Damage" : "Healing", value: effectText(effect, power) })),
+    { label: "Saving Throw", value: saveText(power.savingThrow, power.saveEffect) },
   ].filter((row) => row.value);
   const tierText = power.tier > 0 ? power.higherTiers : power.tierZeroUpgrade;
   const tierTitle = power.tier > 0 ? texts.higherTiersTitle : texts.tierZeroUpgradeTitle;
@@ -89,8 +92,8 @@ const PowerView: React.FC<{ power: PowerType; system: SystemType }> = ({ power, 
           <div className="content__main wysiwyg power-page">
             <p className="power-page__tier-line">{texts.tierLine}</p>
             <dl className="power-page__stats">
-              {rows.map((row) => (
-                <div key={row.label} className="power-page__stat">
+              {rows.map((row, index) => (
+                <div key={`${row.label}-${index}`} className="power-page__stat">
                   <dt className="power-page__label">{row.label}:</dt>
                   <dd className="power-page__value">{row.value}</dd>
                 </div>

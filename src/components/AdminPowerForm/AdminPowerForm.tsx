@@ -21,16 +21,19 @@ import TextEditor from "../TextEditor/TextEditor";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
 import { usePowerCasters } from "../../hooks/usePowerCasters";
 import { useSystemLists } from "../../hooks/useSystemList";
+import { PowerEffectsField } from "../PowerEffectsField";
 import {
   COMPONENT_DETAILS_MAX_LENGTH,
   createPowerFormData,
   DURATION_TYPE_OPTIONS,
   hasResourceCosts,
+  MEASUREMENT_LABELS,
   POWER_NAME_MAX_LENGTH,
   PowerFormData,
   powerFormToInput,
   RANGE_TYPE_OPTIONS,
-  REACTION_TRIGGER_MAX_LENGTH,
+  SAVE_EFFECT_OPTIONS,
+  TRIGGER_MAX_LENGTH,
   validatePowerForm,
 } from "../../types/powerForm";
 import "./AdminPowerForm.scss";
@@ -108,14 +111,22 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
   const castingUnit = useWatch({ control, name: "castingUnit" });
   const rangeType = useWatch({ control, name: "rangeType" });
   const hasArea = useWatch({ control, name: "hasArea" });
+  const areaShape = useWatch({ control, name: "areaShape" });
   const durationType = useWatch({ control, name: "durationType" });
   const componentForms = useWatch({ control, name: "components" });
-  const isReaction = timeUnits.find((unit) => unit.id === castingUnit)?.timeKind === "reaction";
+  const effects = useWatch({ control, name: "effects" });
+  const savingThrow = useWatch({ control, name: "savingThrow" });
+  const unitKind = timeUnits.find((unit) => unit.id === castingUnit)?.timeKind;
+  const shape = shapes.find((entry) => entry.id === areaShape);
+  // With effects, the filter's damage types come from them
+  const effectTypes = [...new Set((effects ?? []).flatMap((effect) => (effect.kind === "damage" ? effect.damageTypes : [])))]
+    .map((id) => damageTypes.find((item) => item.id === id)?.name)
+    .filter(Boolean);
 
   const submit = handleSubmit((data) => {
-    const check = validatePowerForm(data, powerSystem, timeUnits);
+    const check = validatePowerForm(data, powerSystem, timeUnits, shapes, system.gameplay.maxLevel);
     setProblem(check === true ? null : check);
-    if (check === true) onSubmit(powerFormToInput(data, powerSystem, timeUnits));
+    if (check === true) onSubmit(powerFormToInput(data, powerSystem, timeUnits, shapes));
   });
 
   const isNew = !power;
@@ -193,13 +204,17 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
                 {...register("castingUnit")}
               />
             </div>
-            {isReaction && (
+            {unitKind && unitKind !== "length" && (
               <Input
                 type="text"
-                label="Trigger"
-                placeholder="which you take when you are hit by an attack roll"
-                maxLength={REACTION_TRIGGER_MAX_LENGTH}
-                {...register("reactionTrigger")}
+                label={unitKind === "reaction" ? "Trigger" : "Trigger (optional)"}
+                placeholder={
+                  unitKind === "reaction"
+                    ? "which you take when you are hit by an attack roll"
+                    : "which you take immediately after hitting a target with a Melee weapon"
+                }
+                maxLength={TRIGGER_MAX_LENGTH}
+                {...register("trigger")}
               />
             )}
           </FormGroup>
@@ -209,7 +224,18 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
             <div className="admin-power-form__row">
               <Select id="power-range" label="Range" options={RANGE_TYPE_OPTIONS} {...register("rangeType")} />
               {rangeType === "distance" && (
-                <Input type="number" label={`Distance (${units.distance.abbreviation})`} min={1} {...register("rangeDistance")} />
+                <>
+                  <Input type="number" label="Distance" min={1} {...register("rangeDistance")} />
+                  <Select
+                    id="power-range-unit"
+                    label="Unit"
+                    options={[
+                      { value: "distance", label: units.distance.plural },
+                      ...(units.longDistance ? [{ value: "longDistance", label: units.longDistance.plural }] : []),
+                    ]}
+                    {...register("rangeUnit")}
+                  />
+                </>
               )}
               <Checkbox id="power-has-area" label="Has an area" {...register("hasArea")} />
               {hasArea && (
@@ -218,10 +244,18 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
                     id="power-area-shape"
                     label="Shape"
                     placeholder="Choose a shape"
-                    options={shapes.map((shape) => ({ value: shape.id, label: shape.name }))}
+                    options={shapes.map((entry) => ({ value: entry.id, label: entry.name }))}
                     {...register("areaShape")}
                   />
-                  <Input type="number" label={`Size (${units.distance.abbreviation})`} min={1} {...register("areaSize")} />
+                  {shape?.measurements?.map((measurement) => (
+                    <Input
+                      key={measurement}
+                      type="number"
+                      label={`${MEASUREMENT_LABELS[measurement]} (${units.distance.abbreviation})`}
+                      min={1}
+                      {...register(`areaMeasurements.${measurement}`)}
+                    />
+                  ))}
                 </>
               )}
             </div>
@@ -303,7 +337,18 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
           )}
 
           <FormGroup>
-            <Label description="For filtering: what the power deals, the save it calls for, its attack and the conditions it causes.">
+            <PowerEffectsField
+              control={control}
+              register={register}
+              tier={tier}
+              tierLabel={powerSystem.labels.tier}
+              castingAbility={words.castingAbility}
+              damageTypes={damageTypes}
+            />
+          </FormGroup>
+
+          <FormGroup>
+            <Label description="The save it calls for and what a success does, its attack, and for filtering, the damage it deals and the conditions it causes.">
               Mechanics
             </Label>
             <div className="admin-power-form__row">
@@ -313,6 +358,9 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
                 options={[{ value: "", label: "None" }, ...(system.gameplay.abilities ?? []).map((ability) => ({ value: ability.id, label: ability.name }))]}
                 {...register("savingThrow")}
               />
+              {savingThrow && (
+                <Select id="power-save-effect" label="On a Success" options={SAVE_EFFECT_OPTIONS} {...register("saveEffect")} />
+              )}
               <Select
                 id="power-attack"
                 label="Attack"
@@ -325,18 +373,24 @@ const PowerFields: React.FC<PowerFieldsProps> = ({
               />
             </div>
             <Label>Damage Types</Label>
-            <Controller
-              control={control}
-              name="damageTypes"
-              render={({ field }) => (
-                <CheckboxGroup
-                  id="power-damage-types"
-                  options={damageTypes.map((item) => ({ value: item.id, label: item.name }))}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
+            {effects?.length ? (
+              <p className="admin-power-form__hint text-s">
+                From the damage above: {effectTypes.length ? effectTypes.join(", ") : "none"}.
+              </p>
+            ) : (
+              <Controller
+                control={control}
+                name="damageTypes"
+                render={({ field }) => (
+                  <CheckboxGroup
+                    id="power-damage-types"
+                    options={damageTypes.map((item) => ({ value: item.id, label: item.name }))}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
             <Label>Conditions</Label>
             <Controller
               control={control}

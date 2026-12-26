@@ -25,3 +25,6 @@ export const CURRENCY_NAME_MAX_LENGTH = 30;
 // Currency and unit abbreviations
 export const ABBREVIATION_MAX_LENGTH = 5;
 export const UNIT_NAME_MAX_LENGTH = 20;
+// How many distance units one long distance unit is (mod20_api utils/currencyUnits.ts)
+export const PER_DISTANCE_MIN = 2;
+export const PER_DISTANCE_MAX = 999999;

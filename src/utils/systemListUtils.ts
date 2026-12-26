@@ -20,6 +20,9 @@ interface SystemListMeta {
   // Lists whose items say what they measure (the API's
   // SYSTEM_LIST_KINDS_WITH_TIME_KIND): time units
   hasTimeKind?: boolean;
+  // Lists whose items list the measurements an area of them has (the API's
+  // SYSTEM_LIST_KINDS_WITH_MEASUREMENTS): area shapes
+  hasMeasurements?: boolean;
 }
 
 /**
@@ -152,7 +155,9 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
   "area-shapes": {
     label: "Area Shapes",
     singular: "area shape",
-    description: "The shapes of a power's area of effect, such as Cone, Line or Sphere.",
+    description:
+      "The shapes of a power's area of effect, such as Cone, Line or Sphere, and what each measures (a Cylinder's radius and height). A measurement a power uses can't be removed.",
+    hasMeasurements: true,
   },
 };
 

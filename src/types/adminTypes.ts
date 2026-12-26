@@ -34,7 +34,9 @@ import {
   SubroleInput,
   SubroleRoleSummary,
   SystemCurrencyInput,
+  SystemUnit,
   SystemUnits,
+  SystemUnitsInput,
   SubroleType,
   FeatureWeaponMasteryInput,
   FeatureWeaponMasteryType,
@@ -84,10 +86,37 @@ export interface SystemGameplayFormData {
   multiclassing?: SystemGameplay["multiclassing"];
   // Sent as they are: ids keep currencies, one row is the display currency
   currencies?: SystemCurrencyInput[];
-  units?: SystemUnits;
+  units?: SystemUnitsFormData;
   // Language grants only; systemFormToSaveData converts them
   startingLanguages?: ProficiencyGrantFormData[];
 }
+
+/**
+ * The units in the system form. The long distance unit can be turned off
+ * (sent as null); its perDistance is a text field.
+ */
+export interface SystemUnitsFormData {
+  distance: SystemUnit;
+  weight: SystemUnit;
+  hasLongDistance: boolean;
+  longDistance: SystemUnit & { perDistance: string };
+}
+
+// The 5e long distance unit, offered when a system has none
+const MILE = { name: "mile", plural: "miles", abbreviation: "mi", perDistance: "5280" };
+
+export const unitsToFormData = (units: SystemUnits): SystemUnitsFormData => ({
+  distance: units.distance,
+  weight: units.weight,
+  hasLongDistance: !!units.longDistance,
+  longDistance: units.longDistance ? { ...units.longDistance, perDistance: String(units.longDistance.perDistance) } : MILE,
+});
+
+export const unitsFormToInput = ({ distance, weight, hasLongDistance, longDistance }: SystemUnitsFormData): SystemUnitsInput => ({
+  distance,
+  weight,
+  longDistance: hasLongDistance ? { ...longDistance, perDistance: Number(longDistance.perDistance) } : null,
+});
 
 /**
  * Form data for System admin components
@@ -103,7 +132,8 @@ export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
  * languages as ProficiencyGrantInput
  */
 export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
-  gameplay?: Omit<SystemGameplayFormData, "startingLanguages" | "languages"> & {
+  gameplay?: Omit<SystemGameplayFormData, "startingLanguages" | "languages" | "units"> & {
+    units?: SystemUnitsInput;
     languages?: SystemGameplayInput["languages"];
     startingLanguages?: ProficiencyGrantInput[];
   };
@@ -111,11 +141,12 @@ export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
 
 export const systemFormToSaveData = ({ gameplay, ...data }: SystemFormData): SystemSaveData => {
   if (!gameplay) return data;
-  const { startingLanguages, languages, ...rest } = gameplay;
+  const { startingLanguages, languages, units, ...rest } = gameplay;
   return {
     ...data,
     gameplay: {
       ...rest,
+      ...(units && { units: unitsFormToInput(units) }),
       // Saved languages by id; new ones by their draft key, which starting
       // languages may grant (the API gives them ids in the same save)
       ...(languages && {
@@ -998,7 +1029,7 @@ export const createSystemFormData = (
       value: currency.value,
       display: currency.id === system.gameplay.displayCurrency,
     })),
-    units: system.gameplay?.units,
+    units: system.gameplay?.units && unitsToFormData(system.gameplay.units),
     startingLanguages: (system.gameplay?.startingLanguages ?? []).map(proficiencyGrantToFormData),
   },
   guide: system.guide || {},
