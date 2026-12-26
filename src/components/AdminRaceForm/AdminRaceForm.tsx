@@ -8,16 +8,14 @@ import {
   DAMAGE_DEFENSE_LABELS,
   createRaceFormData,
 } from "../../types/adminTypes";
-import {
-  DEFAULT_CREATURE_TYPE_SLUG,
-  createParentRaceOptions,
-} from "../../utils/raceUtils";
+import { createParentRaceOptions } from "../../utils/raceUtils";
 import { useFormSubmissionProtection } from "../../hooks/useFormSubmissionProtection";
 import { useSystemLists } from "../../hooks/useSystemList";
 import { useProficiencySources } from "../../hooks/useProficiencySources";
 import { useQuery } from "@tanstack/react-query";
 import { raceQuery } from "../../loaders/raceLoader";
 import { htmlToText } from "../../utils/htmlUtils";
+import { sizeDetailText } from "../../utils/sizeText";
 import { getRaceLabel } from "../../utils/systemLabels";
 
 import { Button } from "@mds/ui";
@@ -99,7 +97,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   const characterSheets = watch("characterSheets") || [];
 
   // The system's lists the form picks from, in one request. Creature types:
-  // new races start as Humanoid.
+  // new races start with the list's default (Humanoid in 5e).
   const { lists, isSuccess: creatureTypesLoaded } = useSystemLists(system.slug, RACE_FORM_LISTS);
   const {
     "creature-types": creatureTypes,
@@ -118,10 +116,8 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   }));
   useEffect(() => {
     if (race || getValues("creatureType")) return;
-    const humanoid = creatureTypes.find(
-      (item) => item.slug === DEFAULT_CREATURE_TYPE_SLUG,
-    );
-    if (humanoid) setValue("creatureType", humanoid.id);
+    const defaultType = creatureTypes.find((item) => item.isDefault);
+    if (defaultType) setValue("creatureType", defaultType.id);
   }, [race, creatureTypes, getValues, setValue]);
 
   // Traits field array for drag and drop ordering
@@ -317,7 +313,12 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
                       key={item.id}
                       id={`size-option-${item.id}`}
                       label={item.name}
-                      description={htmlToText(item.description)}
+                      description={[
+                        sizeDetailText(item, system.gameplay.units.distance),
+                        htmlToText(item.description),
+                      ]
+                        .filter(Boolean)
+                        .join(". ")}
                       checked={field.value?.includes(item.id) ?? false}
                       onChange={(event) => {
                         const selected = new Set(field.value ?? []);

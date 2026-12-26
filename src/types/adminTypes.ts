@@ -247,8 +247,11 @@ export type RaceFormData = Omit<
   | "movement"
   | "images"
   | "backgroundImageId"
+  | "size"
 > & {
   parentRace?: string; // Parent race ID ("" = base race)
+  // Size item ids and the description ("" for none); sent as null when both are empty
+  size: { options: string[]; description: string };
   traits: RaceTraitFormData[];
   senses: RaceSenseFormData[];
   damageDefenses: RaceDefenseFormData[];
@@ -834,12 +837,13 @@ export const raceFormToInput = ({
   conditionAdvantages: toConditionDefenses(conditionDefenses, "conditionAdvantages"),
   conditionImmunities: toConditionDefenses(conditionDefenses, "conditionImmunities"),
   parentRace: data.parentRace || null,
-  // "" until a creature type is picked; the API then defaults to Humanoid
+  // "" until a creature type is picked; the API then uses the list's default
   creatureType: data.creatureType || undefined,
-  size: data.size && {
-    options: data.size.options,
-    description: data.size.description?.trim() || undefined,
-  },
+  // The description can stand alone; with neither, the size is cleared
+  size:
+    data.size.options.length || data.size.description?.trim()
+      ? { options: data.size.options, description: data.size.description?.trim() || undefined }
+      : null,
   traits: data.traits.map(raceTraitToInput),
   senses: data.senses.map(raceSenseToInput),
 });

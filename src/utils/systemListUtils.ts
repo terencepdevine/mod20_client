@@ -23,6 +23,9 @@ interface SystemListMeta {
   // Lists whose items list the measurements an area of them has (the API's
   // SYSTEM_LIST_KINDS_WITH_MEASUREMENTS): area shapes
   hasMeasurements?: boolean;
+  // Lists whose items can give a space and a carrying capacity multiplier
+  // (the API's SYSTEM_LIST_KINDS_WITH_SPACE): sizes
+  hasSpace?: boolean;
 }
 
 /**
@@ -33,12 +36,16 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
   "creature-types": {
     label: "Creature Types",
     singular: "creature type",
-    description: "The broad categories creatures in this system belong to.",
+    description:
+      "The broad categories creatures in this system belong to. The default is the creature type new races get; with no default, each race must pick one.",
+    defaultLabel: "Default: new races get this creature type (Humanoid in 5e)",
   },
   sizes: {
     label: "Sizes",
     singular: "size",
-    description: "Size categories, from smallest to largest.",
+    description:
+      "Size categories, from smallest to largest, with the space each occupies and its carrying capacity multiplier. Both are optional.",
+    hasSpace: true,
   },
   "movement-types": {
     label: "Movement Types",

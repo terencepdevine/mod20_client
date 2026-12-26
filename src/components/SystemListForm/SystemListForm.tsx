@@ -13,6 +13,7 @@ import {
   SystemListItemType,
   SystemListKind,
   SystemListLinkField,
+  SystemUnit,
   TimeUnitKind,
 } from "@mod20/types";
 
@@ -41,8 +42,23 @@ interface SystemListFormValues {
     timeKind: TimeUnitKind; // Time units: what the item measures
     // Area shapes: up to 3 measurements in order, "" for an unused slot
     measurements: Array<AreaMeasurement | "">;
+    // Sizes: as typed, "" for none
+    space: string;
+    carryMultiplier: string;
   }>;
 }
+
+// The API's SIZE_SPACE_MAX and CARRY_MULTIPLIER_MAX
+const SIZE_SPACE_MAX = 1000;
+const CARRY_MULTIPLIER_MAX = 100;
+
+// An optional number above 0, decimals allowed
+const validatePositive = (max: number) => (value: string) => {
+  if (!value.trim()) return true;
+  const number = Number(value);
+  return (Number.isFinite(number) && number > 0 && number <= max) || `Enter a number above 0, at most ${max}`;
+};
+const optionalNumber = (value: string): number | undefined => (value.trim() ? Number(value) : undefined);
 
 const MEASUREMENT_SLOTS = 3;
 const MEASUREMENT_OPTIONS: SelectOption[] = (Object.keys(MEASUREMENT_LABELS) as AreaMeasurement[]).map((measurement) => ({
@@ -73,6 +89,7 @@ interface SystemListFormProps {
   items: SystemListItemType[];
   // Lists with a link: the items of the linked list (a tool's groups)
   linkItems: SystemListItemType[];
+  distanceUnit: SystemUnit; // The system's, for a size's space
   isSaving: boolean;
   onSave: (list: SystemListInput) => void;
 }
@@ -90,6 +107,8 @@ const toFormValues = (
     link: (linkField && item[linkField]) ?? "",
     timeKind: item.timeKind ?? "action",
     measurements: slots(item.measurements),
+    space: item.space === undefined ? "" : String(item.space),
+    carryMultiplier: item.carryMultiplier === undefined ? "" : String(item.carryMultiplier),
   })),
 });
 
@@ -98,8 +117,9 @@ const toInput = (
   linkField?: SystemListLinkField,
   hasTimeKind?: boolean,
   hasMeasurements?: boolean,
+  hasSpace?: boolean,
 ): SystemListInput => ({
-  items: items.map(({ itemId, name, description, isDefault, link, timeKind, measurements }) => ({
+  items: items.map(({ itemId, name, description, isDefault, link, timeKind, measurements, space, carryMultiplier }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
@@ -107,6 +127,7 @@ const toInput = (
     ...(linkField && link && { [linkField]: link }),
     ...(hasTimeKind && { timeKind }),
     ...(hasMeasurements && { measurements: measurements.filter((measurement): measurement is AreaMeasurement => !!measurement) }),
+    ...(hasSpace && { space: optionalNumber(space), carryMultiplier: optionalNumber(carryMultiplier) }),
   })),
 });
 
@@ -124,6 +145,8 @@ interface SystemListRowProps {
   hasTimeKind?: boolean; // Set for time units: a select of what it measures
   hasMeasurements?: boolean; // Set for area shapes: selects of what an area measures
   measurementsError?: string;
+  // Set for sizes: the space input's unit, and the two fields' errors
+  space?: { unit: SystemUnit; spaceError?: FieldError; carryError?: FieldError };
   onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
@@ -141,6 +164,7 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
   hasTimeKind,
   hasMeasurements,
   measurementsError,
+  space,
   onDefaultChange,
   onRemove,
 }) => (
@@ -196,6 +220,28 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
         {measurementsError && <span className="sortable-list-form__error">{measurementsError}</span>}
       </>
     )}
+    {space && (
+      <>
+        <Input
+          type="text"
+          inputMode="decimal"
+          label={`Space (${space.unit.abbreviation}, Optional)`}
+          placeholder="For example: 10"
+          error={!!space.spaceError}
+          {...register(`items.${index}.space`, { validate: validatePositive(SIZE_SPACE_MAX) })}
+        />
+        {space.spaceError && <span className="sortable-list-form__error">{space.spaceError.message}</span>}
+        <Input
+          type="text"
+          inputMode="decimal"
+          label="Carrying Capacity Multiplier (Optional)"
+          placeholder="For example: 2"
+          error={!!space.carryError}
+          {...register(`items.${index}.carryMultiplier`, { validate: validatePositive(CARRY_MULTIPLIER_MAX) })}
+        />
+        {space.carryError && <span className="sortable-list-form__error">{space.carryError.message}</span>}
+      </>
+    )}
     {defaultLabel && (
       // At most one default: checking this row unchecks the others
       <Controller
@@ -219,6 +265,7 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
   systemSlug,
   items,
   linkItems,
+  distanceUnit,
   isSaving,
   onSave,
 }) => {
@@ -282,11 +329,20 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
       onMove={move}
       addLabel={`+ Add ${meta.singular}`}
       onAdd={() =>
-        append({ name: "", description: "", isDefault: false, link: "", timeKind: "action", measurements: slots(["size"]) })
+        append({
+          name: "",
+          description: "",
+          isDefault: false,
+          link: "",
+          timeKind: "action",
+          measurements: slots(["size"]),
+          space: "",
+          carryMultiplier: "",
+        })
       }
       isSaving={isSaving}
       isDirty={isDirty}
-      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField, meta.hasTimeKind, meta.hasMeasurements)))}
+      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField, meta.hasTimeKind, meta.hasMeasurements, meta.hasSpace)))}
     >
       {fields.map((field, index) => (
         <SystemListRow
@@ -303,6 +359,15 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           hasTimeKind={meta.hasTimeKind}
           hasMeasurements={meta.hasMeasurements}
           measurementsError={errors.items?.[index]?.measurements?.[0]?.message}
+          space={
+            meta.hasSpace
+              ? {
+                  unit: distanceUnit,
+                  spaceError: errors.items?.[index]?.space,
+                  carryError: errors.items?.[index]?.carryMultiplier,
+                }
+              : undefined
+          }
           onDefaultChange={handleDefaultChange}
           onRemove={() => remove(index)}
         />

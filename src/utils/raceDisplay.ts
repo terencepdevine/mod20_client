@@ -6,8 +6,10 @@ import {
   RaceTraitType,
   RaceType,
   SystemListItemType,
+  SystemUnit,
 } from "@mod20/types";
 import { hasText } from "./htmlUtils";
+import { spaceText } from "./sizeText";
 import { formatProficiencyGrant } from "./proficiencyUtils";
 import { joinNames } from "./joinNames";
 import { formatFeatureUses } from "./featureUtils";
@@ -65,14 +67,27 @@ export const resolveRaceWithParent = (
 };
 
 /**
- * Size choices: "Medium or Small", plus the size's description, if any
+ * Size choices: "Medium or Small", the space they occupy ("5 by 5 feet",
+ * each different space once, in the sizes' order), and the size's
+ * description, if any
  */
 export const formatSize = (
   size: RaceSizeType,
-): { options: string; description?: string } => ({
-  options: joinNames(size.options.map((option) => option.name), "or"),
-  description: size.description || undefined,
-});
+  distanceUnit: Pick<SystemUnit, "name" | "plural">,
+): { options: string; space?: string; description?: string } => {
+  const spaces = [
+    ...new Set(
+      size.options
+        .filter((option) => option.space !== undefined)
+        .map((option) => spaceText(option.space as number, distanceUnit)),
+    ),
+  ];
+  return {
+    options: joinNames(size.options.map((option) => option.name), "or"),
+    space: spaces.length ? joinNames(spaces, "or") : undefined,
+    description: size.description || undefined,
+  };
+};
 
 // How a movement type reads as a speed: the default type (Walk in 5e) is
 // "Speed", others "Climb Speed"
