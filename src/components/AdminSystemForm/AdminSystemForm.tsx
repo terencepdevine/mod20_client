@@ -41,13 +41,20 @@ const SYSTEM_ERROR_FIELDS = [
   "gameplay.maxLevel",
   "gameplay.multiclassing.minimumScore",
   "gameplay.units.distance.name",
+  "gameplay.units.distance.plural",
   "gameplay.units.distance.abbreviation",
+  "gameplay.units.longDistance",
+  "gameplay.units.longDistance.name",
+  "gameplay.units.longDistance.plural",
+  "gameplay.units.longDistance.abbreviation",
+  "gameplay.units.longDistance.perDistance",
   "gameplay.units.weight.name",
+  "gameplay.units.weight.plural",
   "gameplay.units.weight.abbreviation",
   "gameplay.startingLanguages",
 ] as const;
 import { MULTICLASS_SCORE_MAX, MULTICLASS_SCORE_MIN } from "../../utils/multiclassing";
-import { ABBREVIATION_MAX_LENGTH, UNIT_NAME_MAX_LENGTH } from "../../utils/currency";
+import { ABBREVIATION_MAX_LENGTH, PER_DISTANCE_MAX, PER_DISTANCE_MIN, UNIT_NAME_MAX_LENGTH } from "../../utils/currency";
 import { CurrenciesField } from "../CurrenciesField";
 import {
   fitProficiencyBonus,
@@ -55,6 +62,13 @@ import {
   MAX_LEVEL_MAX,
   MAX_LEVEL_MIN,
 } from "../../utils/proficiencyBonus";
+
+// The units the form edits, with placeholders for name, plural and abbreviation
+const UNIT_KINDS = [
+  { kind: "distance", label: "Distance Unit", placeholders: ["foot", "feet", "ft"] },
+  { kind: "longDistance", label: "Long Distance Unit", placeholders: ["mile", "miles", "mi"] },
+  { kind: "weight", label: "Weight Unit", placeholders: ["pound", "pounds", "lb"] },
+] as const;
 
 // Entities a system can rename, with their default names
 const LABEL_FIELDS = [
@@ -76,7 +90,9 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   isDeleting = false,
   saveError,
 }) => {
-  // Form setup
+  // Form setup. It starts from the system, so watched fields (multiclassing,
+  // the long distance unit) show their saved values on the first render;
+  // useFormSubmissionProtection resets it when the saved system changes.
   const {
     register,
     handleSubmit,
@@ -86,7 +102,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
     getValues,
     setError,
     formState: { errors },
-  } = useForm<SystemFormData>();
+  } = useForm<SystemFormData>({ defaultValues: createSystemFormData(system, formatLanguagesForForm) });
   const saveProblems = useApiErrors(saveError, setError, SYSTEM_ERROR_FIELDS);
   const {
     fields: languageFields,
@@ -128,6 +144,9 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   // level, padded with the last value or trimmed (as the API does)
   const formMaxLevel = useWatch({ control, name: "gameplay.maxLevel" });
   const multiclassingEnabled = useWatch({ control, name: "gameplay.multiclassing.enabled" });
+  const hasLongDistance = useWatch({ control, name: "gameplay.units.hasLongDistance" });
+  const longDistanceName = useWatch({ control, name: "gameplay.units.longDistance.name" });
+  const distancePlural = useWatch({ control, name: "gameplay.units.distance.plural" });
   const gridMaxLevel = isMaxLevel(formMaxLevel)
     ? formMaxLevel
     : (system.gameplay?.maxLevel ?? MAX_LEVEL_MIN);
@@ -363,16 +382,16 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
               />
 
               <FormGroup>
-                <Label description="Distances (speeds, ranges, class table distances) and weights (equipment).">
+                <Label description="Distances (speeds, ranges, areas, class table distances), long distances (ranges such as 500 miles) and weights (equipment). Text uses the name in compounds (a 20-foot-radius Sphere) and the plural for amounts (100 feet long).">
                   Units
                 </Label>
-                <FormRow columns={2}>
-                  {(["distance", "weight"] as const).map((kind) => (
+                <FormRow columns={3}>
+                  {UNIT_KINDS.filter(({ kind }) => kind !== "longDistance" || hasLongDistance).map(({ kind, label, placeholders }) => (
                     <React.Fragment key={kind}>
                       <Input
                         type="text"
-                        label={kind === "distance" ? "Distance Unit" : "Weight Unit"}
-                        placeholder={kind === "distance" ? "foot" : "pound"}
+                        label={label}
+                        placeholder={placeholders[0]}
                         maxLength={UNIT_NAME_MAX_LENGTH}
                         {...register(`gameplay.units.${kind}.name`, {
                           validate: (name) => name.trim().length > 0 || "A unit needs a name",
@@ -380,8 +399,17 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                       />
                       <Input
                         type="text"
+                        label="Plural"
+                        placeholder={placeholders[1]}
+                        maxLength={UNIT_NAME_MAX_LENGTH}
+                        {...register(`gameplay.units.${kind}.plural`, {
+                          validate: (plural) => plural.trim().length > 0 || "A unit needs a plural",
+                        })}
+                      />
+                      <Input
+                        type="text"
                         label="Abbreviation"
-                        placeholder={kind === "distance" ? "ft" : "lb"}
+                        placeholder={placeholders[2]}
                         maxLength={ABBREVIATION_MAX_LENGTH}
                         {...register(`gameplay.units.${kind}.abbreviation`, {
                           validate: (abbreviation) =>
@@ -391,9 +419,35 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                     </React.Fragment>
                   ))}
                 </FormRow>
-                {(["distance", "weight"] as const).map((kind) => {
+                <Checkbox
+                  id="system-long-distance"
+                  label="Has a long distance unit"
+                  {...register("gameplay.units.hasLongDistance")}
+                />
+                {hasLongDistance && (
+                  <Input
+                    type="number"
+                    label={`One ${longDistanceName || "long distance unit"} in ${distancePlural || "distance units"}`}
+                    min={PER_DISTANCE_MIN}
+                    max={PER_DISTANCE_MAX}
+                    {...register("gameplay.units.longDistance.perDistance", {
+                      validate: (value) => {
+                        const number = Number(value);
+                        return (
+                          (Number.isInteger(number) && number >= PER_DISTANCE_MIN && number <= PER_DISTANCE_MAX) ||
+                          `A whole number from ${PER_DISTANCE_MIN} to ${PER_DISTANCE_MAX}`
+                        );
+                      },
+                    })}
+                  />
+                )}
+                {UNIT_KINDS.map(({ kind }) => {
                   const error = errors.gameplay?.units?.[kind];
-                  const message = error?.name?.message ?? error?.abbreviation?.message;
+                  const message =
+                    error?.name?.message ??
+                    error?.plural?.message ??
+                    error?.abbreviation?.message ??
+                    (kind === "longDistance" ? errors.gameplay?.units?.longDistance?.perDistance?.message : undefined);
                   return message ? (
                     <span key={kind} className="admin-system-form__error">
                       {message}

@@ -14,6 +14,7 @@ import { useEntityImages } from "../../hooks/useImages";
 import { usePowerCasters } from "../../hooks/usePowerCasters";
 import { usePowers } from "../../hooks/usePowers";
 import { usePowerSystem, useSystem } from "../../hooks/useProvider";
+import { useSystemList } from "../../hooks/useSystemList";
 import { PowerSystemProvider } from "../../provider/PowerSystemProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { powerText } from "../../utils/powerText";
@@ -21,8 +22,8 @@ import "./Powers.scss";
 
 /**
  * Public index of one power system's powers ("Spells", "Programs"): a
- * table searched by name and filtered by tier, category, list, ritual and
- * concentration, by tier then name. The API searches and filters, so only
+ * table searched by name and filtered by tier, category, list, damage type,
+ * ritual and concentration, by tier then name. The API searches and filters, so only
  * the matching rows load. Interim layout; redesigned from Figma later.
  * Route: /systems/:systemSlug/powers/:powerSystemSlug
  */
@@ -72,6 +73,8 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSyst
   const [list, setList] = useState("");
   const [ritualOnly, setRitualOnly] = useState(false);
   const [concentrationOnly, setConcentrationOnly] = useState(false);
+  const [damageType, setDamageType] = useState("");
+  const { data: damageTypes = [] } = useSystemList(systemSlug, "damage-types");
 
   // Roles and subroles whose lists can hold these powers, for the list filter
   const casters = usePowerCasters(systemSlug, powerSystem.id);
@@ -83,7 +86,7 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSyst
   // The API searches once typing pauses
   const searched = useDebouncedValue(search.trim());
   const [listKind, listId] = list.split(":");
-  const narrowed = !!(searched || tier || category || list || ritualOnly || concentrationOnly);
+  const narrowed = !!(searched || tier || category || list || ritualOnly || concentrationOnly || damageType);
   const { data, isPending } = usePowers(systemSlug, {
     powerSystem: powerSystem.id,
     search: searched || undefined,
@@ -93,6 +96,7 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSyst
     subrole: listKind === "subrole" ? listId : undefined,
     ritual: ritualOnly || undefined,
     concentration: concentrationOnly || undefined,
+    damageType: damageType || undefined,
   });
   const shown = data?.powers ?? [];
 
@@ -162,6 +166,18 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSyst
                   options={[{ value: "", label: "Any list" }, ...lists.map(([value, label]) => ({ value, label }))]}
                   value={list}
                   onChange={(event) => setList(event.target.value)}
+                />
+              )}
+              {damageTypes.length > 0 && (
+                <Select
+                  id="powers-damage-type"
+                  aria-label="Damage type"
+                  options={[
+                    { value: "", label: "Any damage" },
+                    ...damageTypes.map((entry) => ({ value: entry.id, label: entry.name })),
+                  ]}
+                  value={damageType}
+                  onChange={(event) => setDamageType(event.target.value)}
                 />
               )}
               {words.ritual && (

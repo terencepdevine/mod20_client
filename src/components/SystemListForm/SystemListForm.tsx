@@ -8,6 +8,7 @@ import {
   Controller,
 } from "react-hook-form";
 import {
+  AreaMeasurement,
   SystemListInput,
   SystemListItemType,
   SystemListKind,
@@ -22,6 +23,7 @@ import { SortableListForm } from "../SortableListForm";
 import { SortableListRow } from "../SortableListRow";
 import TextEditor from "../TextEditor/TextEditor";
 import { hasText } from "../../utils/htmlUtils";
+import { MEASUREMENT_LABELS } from "../../types/powerForm";
 import {
   LIST_NAME_MAX_LENGTH,
   validateListName,
@@ -37,8 +39,26 @@ interface SystemListFormValues {
     isDefault: boolean;
     link: string; // The linked item's id (the list's link field), or "" for none
     timeKind: TimeUnitKind; // Time units: what the item measures
+    // Area shapes: up to 3 measurements in order, "" for an unused slot
+    measurements: Array<AreaMeasurement | "">;
   }>;
 }
+
+const MEASUREMENT_SLOTS = 3;
+const MEASUREMENT_OPTIONS: SelectOption[] = (Object.keys(MEASUREMENT_LABELS) as AreaMeasurement[]).map((measurement) => ({
+  value: measurement,
+  label: MEASUREMENT_LABELS[measurement],
+}));
+const slots = (measurements: AreaMeasurement[] = []): Array<AreaMeasurement | ""> =>
+  Array.from({ length: MEASUREMENT_SLOTS }, (_, index) => measurements[index] ?? "");
+
+// The measurements picked, in order: the first is needed, none twice
+const validateMeasurements = (measurements: Array<AreaMeasurement | "">) => {
+  const picked = measurements.filter(Boolean);
+  if (!picked.length) return "A shape needs at least one measurement";
+  if (new Set(picked).size !== picked.length) return "Pick each measurement once";
+  return true;
+};
 
 // What a time unit can measure, for its select
 const TIME_KIND_OPTIONS: SelectOption[] = [
@@ -69,6 +89,7 @@ const toFormValues = (
     isDefault: item.isDefault === true,
     link: (linkField && item[linkField]) ?? "",
     timeKind: item.timeKind ?? "action",
+    measurements: slots(item.measurements),
   })),
 });
 
@@ -76,14 +97,16 @@ const toInput = (
   { items }: SystemListFormValues,
   linkField?: SystemListLinkField,
   hasTimeKind?: boolean,
+  hasMeasurements?: boolean,
 ): SystemListInput => ({
-  items: items.map(({ itemId, name, description, isDefault, link, timeKind }) => ({
+  items: items.map(({ itemId, name, description, isDefault, link, timeKind, measurements }) => ({
     id: itemId,
     name: name.trim(),
     description: hasText(description) ? description : undefined,
     ...(isDefault && { isDefault }),
     ...(linkField && link && { [linkField]: link }),
     ...(hasTimeKind && { timeKind }),
+    ...(hasMeasurements && { measurements: measurements.filter((measurement): measurement is AreaMeasurement => !!measurement) }),
   })),
 });
 
@@ -99,6 +122,8 @@ interface SystemListRowProps {
   // Set for lists with a link: its select's label and options
   link?: { label: string; options: SelectOption[] };
   hasTimeKind?: boolean; // Set for time units: a select of what it measures
+  hasMeasurements?: boolean; // Set for area shapes: selects of what an area measures
+  measurementsError?: string;
   onDefaultChange: (index: number, isDefault: boolean) => void;
   onRemove: () => void;
 }
@@ -114,6 +139,8 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
   defaultLabel,
   link,
   hasTimeKind,
+  hasMeasurements,
+  measurementsError,
   onDefaultChange,
   onRemove,
 }) => (
@@ -152,6 +179,22 @@ const SystemListRow: React.FC<SystemListRowProps> = ({
         options={TIME_KIND_OPTIONS}
         {...register(`items.${index}.timeKind`)}
       />
+    )}
+    {hasMeasurements && (
+      <>
+        {Array.from({ length: MEASUREMENT_SLOTS }, (_, slot) => (
+          <Select
+            key={slot}
+            id={`system-list-measurement-${rowKey}-${slot}`}
+            label={slot === 0 ? "Measures" : `Then (Optional)`}
+            options={slot === 0 ? MEASUREMENT_OPTIONS : [{ value: "", label: "Nothing else" }, ...MEASUREMENT_OPTIONS]}
+            {...register(`items.${index}.measurements.${slot}`, {
+              validate: slot === 0 ? (_value, values) => validateMeasurements(values.items[index].measurements) : undefined,
+            })}
+          />
+        ))}
+        {measurementsError && <span className="sortable-list-form__error">{measurementsError}</span>}
+      </>
     )}
     {defaultLabel && (
       // At most one default: checking this row unchecks the others
@@ -238,10 +281,12 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
       addLabel={`+ Add ${meta.singular}`}
-      onAdd={() => append({ name: "", description: "", isDefault: false, link: "", timeKind: "action" })}
+      onAdd={() =>
+        append({ name: "", description: "", isDefault: false, link: "", timeKind: "action", measurements: slots(["size"]) })
+      }
       isSaving={isSaving}
       isDirty={isDirty}
-      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField, meta.hasTimeKind)))}
+      onSubmit={handleSubmit((values) => onSave(toInput(values, linkField, meta.hasTimeKind, meta.hasMeasurements)))}
     >
       {fields.map((field, index) => (
         <SystemListRow
@@ -256,6 +301,8 @@ export const SystemListForm: React.FC<SystemListFormProps> = ({
           defaultLabel={meta.defaultLabel}
           link={link}
           hasTimeKind={meta.hasTimeKind}
+          hasMeasurements={meta.hasMeasurements}
+          measurementsError={errors.items?.[index]?.measurements?.[0]?.message}
           onDefaultChange={handleDefaultChange}
           onRemove={() => remove(index)}
         />
