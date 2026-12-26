@@ -2,14 +2,9 @@ import { RolePrimaryAbilities, RoleType } from "@mod20/types";
 import { SelectOption } from "../components/Select/Select";
 import { joinNames } from "./joinNames";
 
-// Hit die options for role selection (d4 to d12)
-export const HIT_DIE_OPTIONS: SelectOption[] = [
-  { value: "4", label: "D4" },
-  { value: "6", label: "D6" },
-  { value: "8", label: "D8" },
-  { value: "10", label: "D10" },
-  { value: "12", label: "D12" },
-];
+/** Hit die options for a role: the system's dice (gameplay.hitDice) */
+export const hitDieOptions = (hitDice: number[]): SelectOption[] =>
+  hitDice.map((die) => ({ value: String(die), label: `D${die}` }));
 
 /**
  * Merges role data with local image changes for display

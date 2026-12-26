@@ -34,11 +34,16 @@ import TextEditor from "../TextEditor/TextEditor";
 import FormDetails from "../FormDetails/FormDetails";
 import FormRow from "../FormRow/FormRow";
 import { useApiErrors } from "../../utils/formErrors";
+import { LABEL_DEFAULTS, LABELLED_ENTITIES } from "@mod20/types/src/SystemLabels";
+import { parseHitDiceText } from "../../types/adminTypes";
+import { getLabel } from "../../utils/systemLabels";
 import "./AdminSystemForm.scss";
 
 // Fields that show a save's problems beside them; the rest show at the top
 const SYSTEM_ERROR_FIELDS = [
   "gameplay.maxLevel",
+  "gameplay.hitDice",
+  "gameplay.hitPoints.perLevelFixed",
   "gameplay.multiclassing.minimumScore",
   "gameplay.units.distance.name",
   "gameplay.units.distance.plural",
@@ -71,13 +76,26 @@ const UNIT_KINDS = [
 ] as const;
 
 // Entities a system can rename, with their default names
-const LABEL_FIELDS = [
-  { entity: "race", singular: "Race", plural: "Races" },
-  { entity: "role", singular: "Role", plural: "Roles" },
-  { entity: "subrole", singular: "Subrole", plural: "Subroles" },
-  { entity: "equipment", singular: "Equipment", plural: "Equipment" },
-  { entity: "feat", singular: "Feat", plural: "Feats" },
-] as const;
+// Every word a system can rename, with its default (the shared LABEL_DEFAULTS)
+const LABEL_FIELDS = LABELLED_ENTITIES.map((entity) => ({ entity, ...LABEL_DEFAULTS[entity] }));
+
+// The API's limits (mod20_api utils/systemGameplay.ts)
+const HIT_DIE_MIN = 2;
+const HIT_DIE_MAX = 100;
+const MAX_HIT_DICE = 10;
+const HIT_POINTS_FIXED_MAX = 999;
+
+// Hit dice as typed: 1 to 10 different whole numbers from 2 to 100
+const validateHitDice = (text: string | undefined) => {
+  const dice = parseHitDiceText(text ?? "");
+  return (
+    (dice.length >= 1 &&
+      dice.length <= MAX_HIT_DICE &&
+      dice.every((die) => Number.isInteger(die) && die >= HIT_DIE_MIN && die <= HIT_DIE_MAX) &&
+      new Set(dice).size === dice.length) ||
+    `Enter 1 to ${MAX_HIT_DICE} different whole numbers from ${HIT_DIE_MIN} to ${HIT_DIE_MAX}, such as 4, 6, 8, 10, 12`
+  );
+};
 
 export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
   system,
@@ -259,7 +277,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
           {/* Naming: what this system calls its entities (display only;
               empty fields use the defaults) */}
           <FormGroup>
-            <Label description="What this system calls races, roles and subroles, e.g. Species, Class, Subclass. Leave empty for the defaults.">
+            <Label description="What this system calls things, e.g. Species, Class, Stamina. Leave empty for the defaults; a singular alone gets an s for its plural.">
               Naming
             </Label>
             {LABEL_FIELDS.map(({ entity, singular, plural }) => (
@@ -313,6 +331,61 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
                 ]}
                 {...register("gameplay.hitPointAbility")}
               />
+              <FormGroup>
+                <Label description="The die sizes roles can have, and how characters gain hit points. A die a role has can't be removed.">
+                  Hit Points
+                </Label>
+                <Input
+                  type="text"
+                  label="Hit Dice"
+                  placeholder="4, 6, 8, 10, 12"
+                  error={!!errors.gameplay?.hitDice}
+                  {...register("gameplay.hitDice", { validate: validateHitDice })}
+                />
+                {errors.gameplay?.hitDice && (
+                  <span className="admin-system-form__error">{errors.gameplay.hitDice.message}</span>
+                )}
+                <FormRow columns={3}>
+                  <Select
+                    id="system-hit-points-first-level"
+                    label="At Level 1"
+                    options={[
+                      { value: "max", label: "The die's maximum" },
+                      { value: "average", label: "The die's average" },
+                      { value: "roll", label: "A roll of the die" },
+                    ]}
+                    {...register("gameplay.hitPoints.firstLevel")}
+                  />
+                  <Select
+                    id="system-hit-points-per-level"
+                    label="Each Later Level"
+                    options={[
+                      { value: "either", label: "A roll or the average" },
+                      { value: "average", label: "The die's average" },
+                      { value: "roll", label: "A roll of the die" },
+                    ]}
+                    {...register("gameplay.hitPoints.perLevel")}
+                  />
+                  <Input
+                    type="number"
+                    label="Fixed Per Level (Optional)"
+                    description="Gained at each later level instead of the die"
+                    min={1}
+                    max={HIT_POINTS_FIXED_MAX}
+                    step={1}
+                    error={!!errors.gameplay?.hitPoints?.perLevelFixed}
+                    {...register("gameplay.hitPoints.perLevelFixed", {
+                      validate: (value) =>
+                        !value.trim() ||
+                        (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= HIT_POINTS_FIXED_MAX) ||
+                        `Enter a whole number from 1 to ${HIT_POINTS_FIXED_MAX}, or leave it empty`,
+                    })}
+                  />
+                </FormRow>
+                {errors.gameplay?.hitPoints?.perLevelFixed && (
+                  <span className="admin-system-form__error">{errors.gameplay.hitPoints.perLevelFixed.message}</span>
+                )}
+              </FormGroup>
               <Input
                 type="number"
                 label="Max Level"
@@ -467,6 +540,7 @@ export const AdminSystemForm: React.FC<AdminSystemFormProps> = ({
             move={moveLanguage}
             control={control}
             categories={languageCategories}
+            words={{ singular: getLabel(system, "language"), plural: getLabel(system, "language", { plural: true }) }}
           />
 
           {/* Every character knows these (2024: Common, plus 2 Standard languages) */}

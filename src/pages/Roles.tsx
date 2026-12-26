@@ -79,7 +79,7 @@ const RolesContent: React.FC = () => {
                       <h3 className="role-card__title">{role.name}</h3>
                     </div>
                     <div className="role-card__content">
-                      <p className="role-card__intro">{formatRoleSummary(role)}</p>
+                      <p className="role-card__intro">{formatRoleSummary(role, system)}</p>
                     </div>
                   </Link>
                 </div>

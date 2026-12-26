@@ -9,7 +9,7 @@ import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { getAbilityAbbreviation } from "../utils/formUtils";
 import { hasText } from "../utils/htmlUtils";
-import { getRaceLabel, getRoleLabel } from "../utils/systemLabels";
+import { getRaceLabel, getRoleLabel, getLabel } from "../utils/systemLabels";
 import { formatRaceSummary, formatRoleSummary } from "../utils/listSummaryText";
 
 const System: React.FC = () => {
@@ -73,7 +73,7 @@ const SystemContent: React.FC = () => {
 
           {system.gameplay?.abilities && system.gameplay.abilities.length > 0 && (
             <section className="system-section" id="abilities">
-              <h2>Abilities</h2>
+              <h2>{getLabel(system, "ability", { plural: true })}</h2>
               <div className="abilities-grid">
                 {/* In the order saved on the Abilities admin page */}
                 {system.gameplay.abilities.map((ability, index) => (
@@ -96,7 +96,7 @@ const SystemContent: React.FC = () => {
 
           {system.gameplay?.skills && system.gameplay.skills.length > 0 && (
             <section className="system-section" id="skills">
-              <h2>Skills</h2>
+              <h2>{getLabel(system, "skill", { plural: true })}</h2>
               <div className="skills-grid">
                 {/* In the order saved on the Skills admin page */}
                 {system.gameplay.skills.map((skill, index) => (
@@ -110,7 +110,7 @@ const SystemContent: React.FC = () => {
                     )}
                     {skill.relatedAbility && (
                       <p className="skill-ability">
-                        <strong>Related Ability:</strong> {skill.relatedAbility.name} ({getAbilityAbbreviation(skill.relatedAbility)})
+                        <strong>Related {getLabel(system, "ability")}:</strong> {skill.relatedAbility.name} ({getAbilityAbbreviation(skill.relatedAbility)})
                       </p>
                     )}
                   </div>
@@ -146,7 +146,7 @@ const SystemContent: React.FC = () => {
                     <h3 className="role-name">
                       <Link to={`/systems/${system.slug}/roles/${role.slug}`}>{role.name}</Link>
                     </h3>
-                    <p className="role-introduction">{formatRoleSummary(role)}</p>
+                    <p className="role-introduction">{formatRoleSummary(role, system)}</p>
                   </div>
                 ))}
               </div>
@@ -161,12 +161,12 @@ const SystemContent: React.FC = () => {
               <ul className="nav-page__list">
                 {system.gameplay?.abilities && system.gameplay.abilities.length > 0 && (
                   <li className="nav-page__item">
-                    <a href="#abilities" className="nav-page__link">Abilities</a>
+                    <a href="#abilities" className="nav-page__link">{getLabel(system, "ability", { plural: true })}</a>
                   </li>
                 )}
                 {system.gameplay?.skills && system.gameplay.skills.length > 0 && (
                   <li className="nav-page__item">
-                    <a href="#skills" className="nav-page__link">Skills</a>
+                    <a href="#skills" className="nav-page__link">{getLabel(system, "skill", { plural: true })}</a>
                   </li>
                 )}
                 {baseRaces.length > 0 && (

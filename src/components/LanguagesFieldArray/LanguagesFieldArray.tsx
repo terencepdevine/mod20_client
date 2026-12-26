@@ -38,6 +38,8 @@ interface LanguagesFieldArrayProps {
   control: Control<SystemFormData>;
   // The system's language categories (2024: Standard, Rare)
   categories: SystemListItemType[];
+  // What the system calls a language, and languages (its labels)
+  words: { singular: string; plural: string };
 }
 
 interface SortableLanguageItemProps {
@@ -139,6 +141,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
   move,
   control,
   categories,
+  words,
 }) => {
   // Language choices can offer a category: "Choose 2 Standard languages"
   const categoryOptions: SelectOption[] = [
@@ -165,7 +168,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
 
   return (
     <div className="languages-field-array">
-      <h3>Languages</h3>
+      <h3>{words.plural}</h3>
       <p className="languages-field-array__description">
         Define the languages available in this game system
       </p>
@@ -202,7 +205,7 @@ export const LanguagesFieldArray: React.FC<LanguagesFieldArrayProps> = ({
         variant="secondary"
         onClick={() => append({ key: newDraftKey(), name: "", description: "", order: fields.length, category: "" })}
       >
-        + Add Language
+        + Add {words.singular}
       </Button>
     </div>
   );

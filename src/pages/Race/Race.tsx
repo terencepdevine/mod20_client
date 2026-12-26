@@ -8,7 +8,7 @@ import { useEntityImages } from "../../hooks/useImages";
 import { formatTraitBadges, resolveRaceWithParent } from "../../utils/raceDisplay";
 import { hasText } from "../../utils/htmlUtils";
 import { generateSlug } from "../../utils/slugUtils";
-import { getFeatLabel, getRaceLabel } from "../../utils/systemLabels";
+import { getFeatLabel, getRaceLabel, getLabel } from "../../utils/systemLabels";
 import { RaceProvider } from "../../provider/RaceProvider";
 import { raceQuery } from "../../loaders/raceLoader";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -167,8 +167,8 @@ const RaceContent: React.FC = () => {
   // Sidebar links, matching the visible sections in order. The stat block
   // always has a creature type, so it always shows.
   const navItems = [
-    { id: "stat-block", label: "Traits Overview" },
-    hasTraits && { id: "traits", label: "Traits" },
+    { id: "stat-block", label: `${getLabel(systemData, "trait", { plural: true })} Overview` },
+    hasTraits && { id: "traits", label: getLabel(systemData, "trait", { plural: true }) },
     ...lineages.map(({ anchor, name }) => ({ id: anchor, label: name })),
     subraces.length > 0 && {
       id: "subraces",
@@ -206,7 +206,7 @@ const RaceContent: React.FC = () => {
             {hasTraits && (
               <section className="race-page__section">
                 <Heading size="large" id="traits">
-                  Traits
+                  {getLabel(systemData, "trait", { plural: true })}
                 </Heading>
                 {hasText(race.features_description) && (
                   <div dangerouslySetInnerHTML={{ __html: race.features_description }} />

@@ -1,15 +1,18 @@
 import React from "react";
 import { useWatch } from "react-hook-form";
-import { SystemListItemType } from "@mod20/types";
+import { AbilityType, SkillType, SystemListItemType } from "@mod20/types";
 
 import Checkbox from "../Checkbox/Checkbox";
 import FormRow from "../FormRow/FormRow";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
+import { useLabel } from "../../hooks/useLabel";
 import { EquipmentSectionProps, listOptions } from "./AdminEquipmentForm.types";
 
 interface ArmorSectionProps extends EquipmentSectionProps {
   categories: SystemListItemType[];
+  abilities: AbilityType[]; // The system's: what adds to Armor Class, what a requirement needs
+  skills: SkillType[]; // The system's: a skill the armor hinders
 }
 
 const wholeNumber = (min: number, max: number, label: string) => (value: string) =>
@@ -18,18 +21,25 @@ const wholeNumber = (min: number, max: number, label: string) => (value: string)
   `${label} is a whole number from ${min} to ${max}`;
 
 /**
- * Armor's category and Armor Class: a base (plus Dexterity, up to a maximum)
- * for body armor, or a bonus for a shield; its Strength requirement and
- * Stealth disadvantage
+ * Armor's category and Armor Class: a base (plus an ability's modifier, up
+ * to a maximum) for body armor, or a bonus for a shield; an ability score it
+ * needs; and a skill its wearer has Disadvantage on. Abilities and skills
+ * are the system's own.
  */
-export const ArmorSection: React.FC<ArmorSectionProps> = ({ form, categories }) => {
+export const ArmorSection: React.FC<ArmorSectionProps> = ({ form, categories, abilities, skills }) => {
   const {
     control,
     register,
     formState: { errors },
   } = form;
-  const [isBonus, addDex] = useWatch({ control, name: ["armor.isBonus", "armor.addDex"] });
+  const label = useLabel();
+  const armorClass = label("armorClass");
+  const [isBonus, ability, requirementAbility] = useWatch({
+    control,
+    name: ["armor.isBonus", "armor.ability", "armor.requirementAbility"],
+  });
   const armorErrors = errors.armor;
+  const abilityOptions = abilities.map((entry) => ({ value: entry.id, label: entry.name }));
 
   return (
     <div className="admin-equipment-form__section">
@@ -41,56 +51,72 @@ export const ArmorSection: React.FC<ArmorSectionProps> = ({ form, categories }) 
         options={listOptions(categories)}
         {...register("armor.category", { required: "Choose a category" })}
       />
-      <FormRow>
-        <Input
-          type="number"
-          label={isBonus ? "Armor Class Bonus" : "Base Armor Class"}
-          placeholder={isBonus ? "2" : "11"}
-          min={0}
-          max={30}
-          error={!!armorErrors?.base}
-          {...register("armor.base", {
-            required: "Armor needs an Armor Class",
-            validate: wholeNumber(0, 30, "Armor Class"),
-          })}
-        />
-        <Input
-          type="number"
-          label="Strength Requirement"
-          description="Empty for none"
-          min={1}
-          max={30}
-          error={!!armorErrors?.strengthRequirement}
-          {...register("armor.strengthRequirement", { validate: wholeNumber(1, 30, "A Strength requirement") })}
-        />
-      </FormRow>
+      <Input
+        type="number"
+        label={isBonus ? `${armorClass} Bonus` : `Base ${armorClass}`}
+        placeholder={isBonus ? "2" : "11"}
+        min={0}
+        max={30}
+        error={!!armorErrors?.base}
+        {...register("armor.base", {
+          required: `Armor needs ${armorClass === "Armor Class" ? "an Armor Class" : `a ${armorClass}`}`,
+          validate: wholeNumber(0, 30, armorClass),
+        })}
+      />
       <Checkbox
         id="armor-is-bonus"
-        label="Adds to Armor Class as a bonus (a shield)"
+        label={`Adds to ${armorClass} as a bonus (a shield)`}
         {...register("armor.isBonus")}
       />
       {!isBonus && (
         <FormRow>
-          <Checkbox id="armor-add-dex" label="Adds the Dexterity modifier" {...register("armor.addDex")} />
-          {addDex && (
+          <Select
+            id="armor-ability"
+            label="Adds the Modifier of"
+            options={[{ value: "", label: "No ability" }, ...abilityOptions]}
+            {...register("armor.ability")}
+          />
+          {ability && (
             <Input
               type="number"
-              label="Dexterity Maximum"
+              label="Maximum"
               description="Empty for no maximum"
               min={0}
               max={10}
-              error={!!armorErrors?.dexMax}
-              {...register("armor.dexMax", { validate: wholeNumber(0, 10, "A Dexterity maximum") })}
+              error={!!armorErrors?.abilityMax}
+              {...register("armor.abilityMax", { validate: wholeNumber(0, 10, "A maximum") })}
             />
           )}
         </FormRow>
       )}
-      <Checkbox
-        id="armor-stealth"
-        label="Disadvantage on Dexterity (Stealth) checks"
-        {...register("armor.stealthDisadvantage")}
+      <FormRow>
+        <Select
+          id="armor-requirement-ability"
+          label="Requirement"
+          options={[{ value: "", label: "None" }, ...abilityOptions]}
+          {...register("armor.requirementAbility")}
+        />
+        {requirementAbility && (
+          <Input
+            type="number"
+            label="Score Needed"
+            min={1}
+            max={30}
+            error={!!armorErrors?.requirementScore}
+            {...register("armor.requirementScore", {
+              required: "A requirement needs a score",
+              validate: wholeNumber(1, 30, "A required score"),
+            })}
+          />
+        )}
+      </FormRow>
+      <Select
+        id="armor-disadvantage-skill"
+        label="Disadvantage on"
+        options={[{ value: "", label: "No skill" }, ...skills.map((skill) => ({ value: skill.id, label: skill.name }))]}
+        {...register("armor.disadvantageSkill")}
       />
-      {[armorErrors?.category, armorErrors?.base, armorErrors?.strengthRequirement, armorErrors?.dexMax]
+      {[armorErrors?.category, armorErrors?.base, armorErrors?.abilityMax, armorErrors?.requirementScore]
         .filter(Boolean)
         .map((error, index) => (
           <span key={index} className="admin-equipment-form__error">

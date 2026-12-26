@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useLabel } from "../../hooks/useLabel";
 import { useFieldArray, useForm } from "react-hook-form";
 import { AbilityListInput, AbilityType } from "@mod20/types";
 
@@ -60,6 +61,7 @@ export const AbilityListForm: React.FC<AbilityListFormProps> = ({
   isSaving,
   onSave,
 }) => {
+  const label = useLabel();
   const {
     control,
     register,
@@ -87,12 +89,12 @@ export const AbilityListForm: React.FC<AbilityListFormProps> = ({
   return (
     <SortableListForm
       systemSlug={systemSlug}
-      title="Abilities"
+      title={label("ability", { plural: true })}
       description="The abilities characters are rated in, such as Strength. Skills, roles and saving throws refer to them. Drag to reorder."
       emptyText="This system has no abilities yet."
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
-      addLabel="+ Add Ability"
+      addLabel={`+ Add ${label("ability")}`}
       onAdd={() => append({ name: "", abbr: "", description: "" })}
       isSaving={isSaving}
       isDirty={isDirty}

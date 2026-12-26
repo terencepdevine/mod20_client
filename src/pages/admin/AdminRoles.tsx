@@ -89,7 +89,7 @@ const AdminRoles: React.FC = () => {
                         {role.name}
                       </Link>
                     </h4>
-                    <p className="admin-list__item-description">{formatRoleSummary(role)}</p>
+                    <p className="admin-list__item-description">{formatRoleSummary(role, system)}</p>
                   </div>
                   <div className="admin-list__item-actions">
                     <Link

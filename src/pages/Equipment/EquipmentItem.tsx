@@ -1,3 +1,4 @@
+import { getLabel } from "../../utils/systemLabels";
 import React from "react";
 import { Link, useNavigation, useParams } from "react-router-dom";
 import { motion } from "motion/react";
@@ -18,6 +19,7 @@ import { formatPrice } from "../../utils/currency";
 import {
   EQUIPMENT_KIND_LABELS,
   formatArmorClass,
+  formatArmorRequirement,
   formatDamage,
   formatWeight,
 } from "../../utils/equipmentUtils";
@@ -194,9 +196,9 @@ const StatBlock: React.FC<{ item: EquipmentType; system: SystemType }> = ({ item
       const { armor } = item;
       rows.push(
         ["Category", armor.category.name],
-        ["Armor Class", formatArmorClass(armor.armorClass)],
-        ["Strength", armor.strengthRequirement ? `Str ${armor.strengthRequirement}` : "—"],
-        ["Stealth", armor.stealthDisadvantage ? "Disadvantage" : "—"],
+        [getLabel(system, "armorClass"), formatArmorClass(armor.armorClass)],
+        ["Requirement", formatArmorRequirement(armor.requirement)],
+        ["Disadvantage", armor.disadvantageSkill?.name ?? "—"],
       );
       break;
     }

@@ -49,7 +49,7 @@ import {
   powerGrantToInput,
   validatePowerGrants,
 } from "../../types/powerGrantForm";
-import { getFeatLabel } from "../../utils/systemLabels";
+import { getFeatLabel, getLabel } from "../../utils/systemLabels";
 import {
   FeatureChoiceFormData,
   featureChoiceToFormData,
@@ -424,12 +424,12 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
   const renderEditor = () => (
     <div className="features-section__create-new">
       <h4 className="features-section__create-title">
-        {editing === "new" ? "Add New Feature" : "Edit Feature"}
+        {editing === "new" ? `Add New ${getLabel(system, "feature")}` : `Edit ${getLabel(system, "feature")}`}
       </h4>
       <FormRow columns={levelled ? 2 : undefined}>
         <Input
           type="text"
-          label="Feature Name"
+          label={`${getLabel(system, "feature")} Name`}
           placeholder="e.g., Spellcasting"
           value={draft.name}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -540,7 +540,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
 
       <div className="features-section__create-actions">
         <Button type="button" onClick={handleSave} disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save Feature"}
+          {isSaving ? "Saving..." : `Save ${getLabel(system, "feature")}`}
         </Button>
         <Button
           type="button"
@@ -556,12 +556,12 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
 
   return (
     <div className="features-section">
-      <Label>{levelled ? "Features by Level" : "Features"}</Label>
+      <Label>{levelled ? `${getLabel(system, "feature", { plural: true })} by ${getLabel(system, "level")}` : getLabel(system, "feature", { plural: true })}</Label>
       <Card>
         <FormDetails>
           {sortedFeatures.length === 0 && editing === null && (
             <p className="features-section__empty-state">
-              No features yet. Click "Add Feature" to get started.
+              No {getLabel(system, "feature", { plural: true, lowercase: true })} yet. Click "Add {getLabel(system, "feature")}" to get started.
             </p>
           )}
 
@@ -705,7 +705,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
 
           {editing === null && (
             <Button type="button" variant="tertiary" onClick={openNew}>
-              Add Feature
+              Add {getLabel(system, "feature")}
             </Button>
           )}
         </FormDetails>
