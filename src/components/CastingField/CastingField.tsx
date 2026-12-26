@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   AbilityType,
-  PowerCastingChange,
   PowerCastingRitual,
   PowerSystemType,
   RoleColumn,
@@ -17,6 +16,8 @@ import Label from "../Label/Label";
 import { ScalingAmountField } from "../ScalingAmountField";
 import Select from "../Select/Select";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
+import { useRecharges } from "../../hooks/useRecharges";
+import { withArticle } from "../../utils/roleUtils";
 import { CASTING_CHANGE_COUNT_MAX, CastingFormData, newCasting } from "../../types/castingForm";
 import "./CastingField.scss";
 
@@ -63,6 +64,7 @@ const CastingEntry: React.FC<CastingEntryProps> = ({
   maxLevel,
 }) => {
   const words = useCastingLabels(powerSystem);
+  const recharges = useRecharges();
   const ritualOptions = [
     { value: "none", label: `No ${words.lower(words.rituals)}` },
     { value: "prepared", label: `${words.rituals} from ${words.lower(words.preparedPowers)}` },
@@ -146,12 +148,11 @@ const CastingEntry: React.FC<CastingEntryProps> = ({
           id={`${id}-change-when`}
           label={`Changing ${words.preparedPowers}`}
           options={[
-            { value: "longRest", label: "After a Long Rest" },
-            { value: "shortRest", label: "After a Short or Long Rest" },
+            ...recharges.map((item) => ({ value: item.id, label: `After ${withArticle(item.name)}` })),
             { value: "levelUp", label: "On gaining a level" },
           ]}
           value={entry.changeWhen}
-          onChange={(event) => onChange({ changeWhen: event.target.value as PowerCastingChange["when"] })}
+          onChange={(event) => onChange({ changeWhen: event.target.value })}
         />
         <Checkbox
           id={`${id}-change-any`}

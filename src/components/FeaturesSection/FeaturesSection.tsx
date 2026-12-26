@@ -97,6 +97,7 @@ interface FeaturesSectionProps {
   minLevel?: number;
   maxLevel: number;
   columns: RoleColumn[]; // The role's class table columns (column amounts)
+  roleName?: string; // Words level amounts as the role's ("half your Cleric level")
   abilities: AbilityType[]; // The system's abilities (ability modifier amounts)
   proficiencySources: ProficiencySources; // What proficiency grants can offer
   onFeaturesChange: () => void;
@@ -222,6 +223,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
   minLevel = 1,
   maxLevel,
   columns,
+  roleName,
   abilities,
   proficiencySources,
   onFeaturesChange,
@@ -350,7 +352,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       return;
     }
     const problem = [
-      draft.uses ? validateFeatureUses(draft.uses) : true,
+      draft.uses ? validateFeatureUses(draft.uses, columns) : true,
       validateProficiencyGrants(draft.proficiencies),
       validateFeatureChoices(draft.choices, draft.level, maxLevel),
       draft.weaponMastery
@@ -624,7 +626,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
                           </div>
                           {feature.uses && (
                             <p className="features-section__feature-uses text-s">
-                              {formatFeatureUses(feature.uses, columns)}
+                              {formatFeatureUses(feature.uses, columns, roleName)}
                             </p>
                           )}
                           {feature.weaponMastery && (

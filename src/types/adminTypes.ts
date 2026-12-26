@@ -26,8 +26,10 @@ import {
   RoleColumnFormat,
   ScalingAmountInput,
   ScalingAmountKind,
+  ScalingAmountPart,
+  ScalingAmountRounding,
   ScalingAmountType,
-  TraitRecharge,
+  AbilityType as ScalingAbility,
   TraitType,
   LanguageType,
   SystemGameplay,
@@ -494,100 +496,130 @@ export const proficiencyGrantToInput = ({
 };
 
 /**
- * A ScalingAmount in a form: one field per amount type, numbers as input
- * text. scalingAmountToInput keeps only the fields of the chosen type.
+ * One part of a ScalingAmount in a form: one field per amount type, numbers
+ * as input text. Only the fields of the chosen type are sent.
  */
-export interface ScalingAmountFormData {
+export interface ScalingAmountPartFormData {
   type: ScalingAmountKind;
   value: string; // fixed
   ability: string; // abilityModifier: ability id
-  minimum: string; // abilityModifier: "" for none
+  minimum: string; // abilityModifier: "" for none, "0" lets the amount be 0
   column: string; // column: role column id
   multiplier: string; // level
+  divisor: string; // level: "" or "1" for none
+  rounding: ScalingAmountRounding; // level, with a divisor
 }
 
-export const EMPTY_SCALING_AMOUNT: ScalingAmountFormData = {
+/** A ScalingAmount in a form: a part, and a plus part when hasPlus */
+export interface ScalingAmountFormData extends ScalingAmountPartFormData {
+  hasPlus: boolean;
+  plus: ScalingAmountPartFormData;
+}
+
+export const EMPTY_SCALING_AMOUNT_PART: ScalingAmountPartFormData = {
   type: "fixed",
   value: "1",
   ability: "",
   minimum: "",
   column: "",
   multiplier: "1",
+  divisor: "",
+  rounding: "down",
 };
 
-export const scalingAmountToFormData = (
-  amount: ScalingAmountType,
-): ScalingAmountFormData => ({
-  ...EMPTY_SCALING_AMOUNT,
-  type: amount.type,
-  ...(amount.type === "fixed" && { value: String(amount.value) }),
-  ...(amount.type === "abilityModifier" && {
-    ability: amount.ability.id,
-    minimum: amount.minimum ? String(amount.minimum) : "",
+export const EMPTY_SCALING_AMOUNT: ScalingAmountFormData = {
+  ...EMPTY_SCALING_AMOUNT_PART,
+  hasPlus: false,
+  plus: EMPTY_SCALING_AMOUNT_PART,
+};
+
+const partToFormData = (part: ScalingAmountPart<ScalingAbility>): ScalingAmountPartFormData => ({
+  ...EMPTY_SCALING_AMOUNT_PART,
+  type: part.type,
+  ...(part.type === "fixed" && { value: String(part.value) }),
+  ...(part.type === "abilityModifier" && {
+    ability: part.ability.id,
+    minimum: part.minimum === undefined ? "" : String(part.minimum),
   }),
-  ...(amount.type === "column" && { column: amount.column }),
-  ...(amount.type === "level" && { multiplier: String(amount.multiplier) }),
+  ...(part.type === "column" && { column: part.column }),
+  ...(part.type === "level" && {
+    multiplier: String(part.multiplier),
+    divisor: part.divisor ? String(part.divisor) : "",
+    rounding: part.rounding ?? "down",
+  }),
 });
 
-export const scalingAmountToInput = (
-  amount: ScalingAmountFormData,
-): ScalingAmountInput => {
-  switch (amount.type) {
+export const scalingAmountToFormData = (amount: ScalingAmountType): ScalingAmountFormData => ({
+  ...partToFormData(amount),
+  hasPlus: !!amount.plus,
+  plus: amount.plus ? partToFormData(amount.plus) : EMPTY_SCALING_AMOUNT_PART,
+});
+
+const partToInput = (part: ScalingAmountPartFormData): ScalingAmountPart<string> => {
+  switch (part.type) {
     case "fixed":
-      return { type: "fixed", value: Number(amount.value) };
+      return { type: "fixed", value: Number(part.value) };
     case "proficiencyBonus":
       return { type: "proficiencyBonus" };
     case "abilityModifier":
       return {
         type: "abilityModifier",
-        ability: amount.ability,
-        ...(amount.minimum && { minimum: Number(amount.minimum) }),
+        ability: part.ability,
+        ...(part.minimum.trim() !== "" && { minimum: Number(part.minimum) }),
       };
     case "column":
-      return { type: "column", column: amount.column };
-    case "level":
-      return { type: "level", multiplier: Number(amount.multiplier) };
+      return { type: "column", column: part.column };
+    case "level": {
+      // A divisor of 1 is none; rounding only matters with a divisor
+      const divisor = Number(part.divisor) > 1 ? Number(part.divisor) : undefined;
+      return {
+        type: "level",
+        multiplier: Number(part.multiplier),
+        ...(divisor && { divisor, ...(part.rounding === "up" && { rounding: "up" as const }) }),
+      };
+    }
   }
 };
 
+export const scalingAmountToInput = (amount: ScalingAmountFormData): ScalingAmountInput => ({
+  ...partToInput(amount),
+  ...(amount.hasPlus && { plus: partToInput(amount.plus) }),
+});
+
 /**
- * A feature's uses in a form. Short rest regain is only sent for long rest
- * features with hasShortRestRegain checked.
+ * A feature's uses in a form: recharges are ids of the system's recharges
+ * list ("" until one is picked). The partial regain is only sent with
+ * hasPartialRegain checked.
  */
 export interface FeatureUsesFormData {
   amount: ScalingAmountFormData;
-  recharge: TraitRecharge;
-  hasShortRestRegain: boolean;
-  shortRestRegain: ScalingAmountFormData;
+  recharge: string;
+  hasPartialRegain: boolean;
+  partialRegain: { recharge: string; amount: ScalingAmountFormData };
 }
 
 export const EMPTY_FEATURE_USES: FeatureUsesFormData = {
   amount: EMPTY_SCALING_AMOUNT,
-  recharge: "longRest",
-  hasShortRestRegain: false,
-  shortRestRegain: EMPTY_SCALING_AMOUNT,
+  recharge: "",
+  hasPartialRegain: false,
+  partialRegain: { recharge: "", amount: EMPTY_SCALING_AMOUNT },
 };
 
-export const featureUsesToFormData = (
-  uses: FeatureUsesType,
-): FeatureUsesFormData => ({
+export const featureUsesToFormData = (uses: FeatureUsesType): FeatureUsesFormData => ({
   amount: scalingAmountToFormData(uses.amount),
-  recharge: uses.recharge,
-  hasShortRestRegain: uses.shortRestRegain !== undefined,
-  shortRestRegain: uses.shortRestRegain
-    ? scalingAmountToFormData(uses.shortRestRegain)
-    : EMPTY_SCALING_AMOUNT,
+  recharge: uses.recharge.id,
+  hasPartialRegain: uses.partialRegain !== undefined,
+  partialRegain: uses.partialRegain
+    ? { recharge: uses.partialRegain.recharge.id, amount: scalingAmountToFormData(uses.partialRegain.amount) }
+    : EMPTY_FEATURE_USES.partialRegain,
 });
 
-export const featureUsesToInput = (
-  uses: FeatureUsesFormData,
-): FeatureUsesInput => ({
+export const featureUsesToInput = (uses: FeatureUsesFormData): FeatureUsesInput => ({
   amount: scalingAmountToInput(uses.amount),
   recharge: uses.recharge,
-  ...(uses.recharge === "longRest" &&
-    uses.hasShortRestRegain && {
-      shortRestRegain: scalingAmountToInput(uses.shortRestRegain),
-    }),
+  ...(uses.hasPartialRegain && {
+    partialRegain: { recharge: uses.partialRegain.recharge, amount: scalingAmountToInput(uses.partialRegain.amount) },
+  }),
 });
 
 

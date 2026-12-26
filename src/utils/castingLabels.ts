@@ -2,10 +2,11 @@ import {
   PowerCastingChange,
   PowerSystemLabels,
   PowerSystemRules,
-  ResourceRecharge,
+  RechargeRef,
   ResourceTable,
   ResourceTableKind,
 } from "@mod20/types";
+import { withArticle } from "./roleUtils";
 
 /** What castingLabels needs of a power system: its name, words and rules */
 export interface CastingLabelSource {
@@ -18,17 +19,6 @@ export interface CastingLabelSource {
 export const pluralOf = (word: string) => (/s$/i.test(word) ? word : `${word}s`);
 
 const lower = (text: string) => text.toLowerCase();
-
-const RECHARGE: Record<ResourceRecharge, string> = {
-  shortRest: "a Short or Long Rest",
-  longRest: "a Long Rest",
-};
-
-const CHANGE_WHEN: Record<PowerCastingChange["when"], string> = {
-  shortRest: "When you finish a Short or Long Rest",
-  longRest: "When you finish a Long Rest",
-  levelUp: "Whenever you gain a level",
-};
 
 /**
  * Every word a power system uses, built from its labels, so components word
@@ -68,8 +58,11 @@ export const castingLabels = (powerSystem: CastingLabelSource) => {
           return [unit || powers];
       }
     },
-    recharge: (recharge: ResourceRecharge) => RECHARGE[recharge],
-    changeWhen: (when: PowerCastingChange["when"]) => CHANGE_WHEN[when],
+    /** "a Long Rest": a recharge's name from the system's list, with its article */
+    recharge: (recharge: Pick<RechargeRef, "name">) => withArticle(recharge.name),
+    /** "When you finish a Long Rest", "Whenever you gain a level" */
+    changeWhen: (when: PowerCastingChange<RechargeRef>["when"]) =>
+      when === "levelUp" ? "Whenever you gain a level" : `When you finish ${withArticle(when.name)}`,
     /** "Spell save DC", "Spell attack modifier", "Spellcasting Ability" */
     saveDC: `${power} save DC`,
     attack: `${power} attack modifier`,

@@ -6,6 +6,7 @@ import { useCastingLabels } from "../../hooks/useCastingLabels";
 import { hasText } from "../../utils/htmlUtils";
 import { joinNames } from "../../utils/joinNames";
 import { withArticle } from "../../utils/roleUtils";
+import { scalingAmountPhrase } from "../../utils/scalingAmount";
 import "./CastingSection.scss";
 
 interface CastingSectionProps {
@@ -15,27 +16,20 @@ interface CastingSectionProps {
   // formulas; while it loads, those parts are left out
   powerSystem?: PowerSystemType;
   columns: Pick<RoleColumn, "id" | "name">[]; // The role's (column amounts)
+  roleName: string; // Words level amounts as the role's ("half your Cleric level")
 }
 
 /**
  * "3 cantrips", "cantrips equal to your Wisdom modifier", "the number of
  * cantrips in the Cantrips column of the class table". noun is lowercase.
  */
-const amountPhrase = (amount: ScalingAmountType, noun: string, columns: Pick<RoleColumn, "id" | "name">[]) => {
-  switch (amount.type) {
-    case "fixed":
-      return `${amount.value} ${noun}`;
-    case "proficiencyBonus":
-      return `${noun} equal to your Proficiency Bonus`;
-    case "abilityModifier":
-      return `${noun} equal to your ${amount.ability.name} modifier${amount.minimum ? ` (minimum ${amount.minimum})` : ""}`;
-    case "column": {
-      const column = columns.find((roleColumn) => roleColumn.id === amount.column);
-      return `the number of ${noun} in the ${column?.name ?? "matching"} column of the class table`;
-    }
-    case "level":
-      return `${noun} equal to ${amount.multiplier === 1 ? "your level" : `${amount.multiplier} times your level`}`;
+const amountPhrase = (amount: ScalingAmountType, noun: string, columns: Pick<RoleColumn, "id" | "name">[], roleName: string) => {
+  if (!amount.plus && amount.type === "fixed") return `${amount.value} ${noun}`;
+  if (!amount.plus && amount.type === "column") {
+    const column = columns.find((roleColumn) => roleColumn.id === amount.column);
+    return `the number of ${noun} in the ${column?.name ?? "matching"} column of the class table`;
   }
+  return `${noun} equal to ${scalingAmountPhrase(amount, columns, roleName)}`;
 };
 
 /**
@@ -45,7 +39,7 @@ const amountPhrase = (amount: ScalingAmountType, noun: string, columns: Pick<Rol
  * focus and book. Every word comes from the power system's labels and the
  * entry. Interim layout; redesigned from Figma later.
  */
-export const CastingSection: React.FC<CastingSectionProps> = ({ id, casting, powerSystem, columns }) => {
+export const CastingSection: React.FC<CastingSectionProps> = ({ id, casting, powerSystem, columns, roleName }) => {
   const words = useCastingLabels(casting.powerSystem);
   const powers = words.lower(words.powers);
   const table = powerSystem?.resourceTables.find((resourceTable) => resourceTable.id === casting.resourceTable.id);
@@ -77,12 +71,12 @@ export const CastingSection: React.FC<CastingSectionProps> = ({ id, casting, pow
 
   const paragraphs: Array<{ title: string; text: React.ReactNode }> = [
     ...(casting.tierZero && words.hasTierZero
-      ? [{ title: words.tierZeroPlural, text: `You know ${amountPhrase(casting.tierZero, words.lower(words.tierZeroPlural), columns)}.` }]
+      ? [{ title: words.tierZeroPlural, text: `You know ${amountPhrase(casting.tierZero, words.lower(words.tierZeroPlural), columns, roleName)}.` }]
       : []),
     ...(table ? [{ title: words.resourceName(table), text: resourceText() }] : []),
     {
       title: words.preparedPowers,
-      text: `You have ${amountPhrase(casting.prepared, words.lower(words.preparedPowers), columns)}. ${words.changeWhen(changePrepared.when)}, you can replace ${
+      text: `You have ${amountPhrase(casting.prepared, words.lower(words.preparedPowers), columns, roleName)}. ${words.changeWhen(changePrepared.when)}, you can replace ${
         changePrepared.count === "any"
           ? `any of your ${words.lower(words.preparedPowers)}`
           : `${changePrepared.count} of your ${words.lower(words.preparedPowers)}`

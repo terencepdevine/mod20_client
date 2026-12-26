@@ -197,6 +197,7 @@ const RoleContent: React.FC = () => {
                   casting={entry}
                   powerSystem={powerSystems.find((powerSystem) => powerSystem.id === entry.powerSystem.id)}
                   columns={role.columns}
+                  roleName={role.name}
                 />
                 <PowerList
                   title={`${role.name} ${entry.powerSystem.labels.power.plural} List`}
@@ -218,6 +219,7 @@ const RoleContent: React.FC = () => {
                   key={feature.id}
                   feature={feature}
                   columns={role.columns}
+                  roleName={role.name}
                   systemSlug={systemData.slug}
                 />
               ) : (

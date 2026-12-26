@@ -1,5 +1,4 @@
 import {
-  PowerCastingChange,
   PowerCastingInput,
   PowerCastingRitual,
   PowerCastingType,
@@ -19,7 +18,8 @@ export const CASTING_CHANGE_COUNT_MAX = 999;
 
 /**
  * One casting entry in a form. Numbers are input text; changeAny means
- * "any" number of prepared powers can be changed.
+ * "any" number of prepared powers can be changed. changeWhen is a recharges
+ * item id or "levelUp".
  */
 export interface CastingFormData {
   key: string;
@@ -30,7 +30,7 @@ export interface CastingFormData {
   hasTierZero: boolean;
   tierZero: ScalingAmountFormData;
   prepared: ScalingAmountFormData;
-  changeWhen: PowerCastingChange["when"];
+  changeWhen: string;
   changeAny: boolean;
   changeCount: string;
   ritual: PowerCastingRitual;
@@ -45,8 +45,8 @@ const fixedOne = (): ScalingAmountFormData => ({ ...EMPTY_SCALING_AMOUNT, type: 
 
 /**
  * A new entry for a power system: the first ability and table, starting at
- * startLevel, 1 prepared, changed on a long rest, and the rules it enables
- * off
+ * startLevel, 1 prepared, changed when that table recharges (or on gaining
+ * a level, without a table), and the rules it enables off
  */
 export const newCasting = (
   powerSystem: PowerSystemType,
@@ -61,7 +61,7 @@ export const newCasting = (
   hasTierZero: false,
   tierZero: fixedOne(),
   prepared: fixedOne(),
-  changeWhen: "longRest",
+  changeWhen: powerSystem.resourceTables[0]?.recharge.id ?? "levelUp",
   changeAny: true,
   changeCount: "1",
   ritual: "none",
@@ -79,7 +79,7 @@ export const castingToFormData = (casting: PowerCastingType): CastingFormData =>
   hasTierZero: !!casting.tierZero,
   tierZero: casting.tierZero ? scalingAmountToFormData(casting.tierZero) : fixedOne(),
   prepared: scalingAmountToFormData(casting.prepared),
-  changeWhen: casting.changePrepared.when,
+  changeWhen: casting.changePrepared.when === "levelUp" ? "levelUp" : casting.changePrepared.when.id,
   changeAny: casting.changePrepared.count === "any",
   changeCount: casting.changePrepared.count === "any" ? "1" : String(casting.changePrepared.count),
   ritual: casting.ritual,

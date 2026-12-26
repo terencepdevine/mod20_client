@@ -12,6 +12,7 @@ import { usePowerSystem, useSystem } from "../../hooks/useProvider";
 import { PowerSystemProvider } from "../../provider/PowerSystemProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { hasText } from "../../utils/htmlUtils";
+import { withArticle } from "../../utils/roleUtils";
 import { joinNames } from "../../utils/joinNames";
 import { tableColumns, tableRowsToForm } from "../../types/powerSystemForm";
 import "./PowerSystem.scss";
@@ -34,8 +35,6 @@ const PowerSystem: React.FC = () => {
     </SystemProvider>
   );
 };
-
-const RECHARGE_TEXT = { shortRest: "a short or long rest", longRest: "a long rest" };
 
 /** "Save DC: 8 + ability modifier + proficiency bonus" */
 const formulaText = (parts: Array<string | false>) => parts.filter(Boolean).join(" + ");
@@ -61,7 +60,7 @@ const ResourceTableView: React.FC<{ table: ResourceTable; powerSystem: PowerSyst
         {table.name}
       </Heading>
       <p className="power-system-page__note">
-        Regained after {RECHARGE_TEXT[table.recharge]}.
+        Regained after {withArticle(table.recharge.name)}.
         {table.kind === "pool" &&
           ` A ${powerSystem.labels.tier.toLowerCase()} costs ${table.tierCosts
             .map((cost, tier) => `${cost} (${tier + 1})`)

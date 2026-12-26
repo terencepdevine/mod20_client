@@ -1,11 +1,12 @@
-import { ResourceRecharge, ResourceTableMulticlass, SingleTierRow } from "@mod20/types";
+import { ResourceTableMulticlass, SingleTierRow } from "@mod20/types";
 
 /**
  * The 5e resource tables a new game system's Spellcasting starts with (SRD
  * 5.2), rows for levels 1 to 20, for "Reset to 5e". Mirrors mod20_api
- * utils/powerSystemDefaults.ts; keep the two in step.
+ * utils/powerSystemDefaults.ts; keep the two in step. A reset keeps the
+ * table's recharge: it is an item of the system's own recharges list.
  */
-type FiveETable = { name: string; recharge: ResourceRecharge; multiclass: ResourceTableMulticlass | null } & (
+type FiveETable = { name: string; multiclass: ResourceTableMulticlass | null } & (
   | { kind: "slots"; rows: number[][] }
   | { kind: "singleTier"; rows: SingleTierRow[] }
 );
@@ -38,10 +39,10 @@ const PACT_MAGIC = Array.from({ length: 20 }, (_, index) => {
 });
 
 export const FIVE_E_RESOURCE_TABLES: FiveETable[] = [
-  { name: "Full Caster", kind: "slots", recharge: "longRest", rows: FULL_CASTER, multiclass: { fraction: 1, rounding: "down" } },
-  { name: "Half Caster", kind: "slots", recharge: "longRest", rows: HALF_CASTER, multiclass: { fraction: 0.5, rounding: "up" } },
-  { name: "Third Caster", kind: "slots", recharge: "longRest", rows: THIRD_CASTER, multiclass: { fraction: 0.333, rounding: "down" } },
-  { name: "Pact Magic", kind: "singleTier", recharge: "shortRest", rows: PACT_MAGIC, multiclass: null },
+  { name: "Full Caster", kind: "slots", rows: FULL_CASTER, multiclass: { fraction: 1, rounding: "down" } },
+  { name: "Half Caster", kind: "slots", rows: HALF_CASTER, multiclass: { fraction: 0.5, rounding: "up" } },
+  { name: "Third Caster", kind: "slots", rows: THIRD_CASTER, multiclass: { fraction: 0.333, rounding: "down" } },
+  { name: "Pact Magic", kind: "singleTier", rows: PACT_MAGIC, multiclass: null },
 ];
 
 /** The 5e table a table can reset to: the one with its name and kind */

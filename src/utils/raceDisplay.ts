@@ -153,7 +153,7 @@ export const formatProficiencies = (traits: RaceTraitType[]): string[] =>
 
 /**
  * Badges for a trait card: "Level 3", and its uses as a feature words them
- * ("Uses: Proficiency Bonus. Regain all on a Long Rest."). A race has no
+ * ("Uses: Your Proficiency Bonus. Regain all on a Long Rest."). A race has no
  * class table, so no amount names a column.
  */
 export const formatTraitBadges = ({ level, uses }: Pick<RaceTraitType, "level" | "uses">): string[] => [
