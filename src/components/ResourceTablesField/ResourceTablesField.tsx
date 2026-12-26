@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ResourceRecharge, ResourceTableKind } from "@mod20/types";
+import { ResourceTableKind } from "@mod20/types";
 
 import { Button } from "@mds/ui";
 import Input from "../Input/Input";
@@ -12,7 +12,6 @@ import {
   MAX_RESOURCE_TABLES,
   MULTICLASS_OPTIONS,
   newResourceTable,
-  RECHARGE_OPTIONS,
   RESOURCE_TABLE_KIND_OPTIONS,
   resourceCellProblem,
   ResourceTableFormData,
@@ -20,6 +19,7 @@ import {
   tableRowsToForm,
 } from "../../types/powerSystemForm";
 import { fiveETableFor } from "../../utils/powerSystemDefaults";
+import { useRecharges } from "../../hooks/useRecharges";
 import { ResourceTableGrid } from "./ResourceTableGrid";
 import "./ResourceTablesField.scss";
 
@@ -49,6 +49,7 @@ export const ResourceTablesField: React.FC<ResourceTablesFieldProps> = ({
   error,
 }) => {
   const [newTable, setNewTable] = useState<{ name: string; kind: ResourceTableKind }>({ name: "", kind: "slots" });
+  const recharges = useRecharges();
 
   const update = (index: number, changes: Partial<ResourceTableFormData>) =>
     onChange(value.map((table, i) => (i === index ? { ...table, ...changes } : table)));
@@ -71,7 +72,7 @@ export const ResourceTablesField: React.FC<ResourceTablesFieldProps> = ({
       value.map((entry, i) =>
         i === index
           ? fitTableForm(
-              { ...entry, recharge: fiveE.recharge, rows: tableRowsToForm(fiveE), multiclass: multiclass?.value ?? "" },
+              { ...entry, rows: tableRowsToForm(fiveE), multiclass: multiclass?.value ?? "" },
               maxLevel,
               maxTier,
             )
@@ -120,9 +121,10 @@ export const ResourceTablesField: React.FC<ResourceTablesFieldProps> = ({
               <Select
                 id={`${id}-recharge`}
                 label="Recharge"
-                options={RECHARGE_OPTIONS}
+                placeholder="Choose a recharge"
+                options={recharges.map((item) => ({ value: item.id, label: item.name }))}
                 value={table.recharge}
-                onChange={(event) => update(index, { recharge: event.target.value as ResourceRecharge })}
+                onChange={(event) => update(index, { recharge: event.target.value })}
               />
               {isUnit && (
                 <Input

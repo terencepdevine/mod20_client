@@ -179,6 +179,7 @@ export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
               minLevel={role.subroleLevel}
               maxLevel={system.gameplay.maxLevel}
               columns={role.columns}
+              roleName={role.name}
               abilities={system.gameplay.abilities ?? []}
               proficiencySources={proficiencySources}
               onFeaturesChange={() => onRefetch?.()}

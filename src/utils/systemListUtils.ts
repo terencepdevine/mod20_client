@@ -166,6 +166,12 @@ export const SYSTEM_LIST_META: Record<SystemListKind, SystemListMeta> = {
       "The shapes of a power's area of effect, such as Cone, Line or Sphere, and what each measures (a Cylinder's radius and height). A measurement a power uses can't be removed.",
     hasMeasurements: true,
   },
+  recharges: {
+    label: "Recharges",
+    singular: "recharge",
+    description:
+      "What restores uses: of features and traits, granted powers and resource tables, and when casters change their prepared powers. Rename them or add your own (Dawn, Scene). A recharge in use can't be removed.",
+  },
 };
 
 export const SYSTEM_LIST_KINDS = Object.keys(SYSTEM_LIST_META) as SystemListKind[];

@@ -3,7 +3,6 @@ import {
   PowerSystemInput,
   PowerSystemRules,
   PowerSystemType,
-  ResourceRecharge,
   ResourceTable,
   ResourceTableInput,
   ResourceTableKind,
@@ -29,11 +28,6 @@ export const RESOURCE_TABLE_KIND_OPTIONS: Array<{ value: ResourceTableKind; labe
   { value: "singleTier", label: "Uses at one tier" },
   { value: "pool", label: "Point pool" },
   { value: "capacity", label: "Capacity" },
-];
-
-export const RECHARGE_OPTIONS: Array<{ value: ResourceRecharge; label: string }> = [
-  { value: "longRest", label: "Long rest" },
-  { value: "shortRest", label: "Short rest" },
 ];
 
 // How a table counts toward multiclassing, as one select ("" = not at all)
@@ -73,7 +67,7 @@ export interface ResourceTableFormData {
   id?: string;
   name: string;
   kind: ResourceTableKind;
-  recharge: ResourceRecharge;
+  recharge: string; // A recharges item id, "" until one is picked
   unit: string;
   rows: string[][];
   tierCosts: string[];
@@ -155,7 +149,7 @@ export const newResourceTable = (
       key: newDraftKey(),
       name,
       kind,
-      recharge: "longRest",
+      recharge: "",
       unit: kind === "pool" ? "Points" : kind === "capacity" ? "Capacity" : "",
       rows: [],
       tierCosts: [],
@@ -191,7 +185,7 @@ export const resourceTableToFormData = (table: ResourceTable): ResourceTableForm
   id: table.id,
   name: table.name,
   kind: table.kind,
-  recharge: table.recharge,
+  recharge: table.recharge.id,
   unit: table.kind === "pool" || table.kind === "capacity" ? table.unit : "",
   rows: tableRowsToForm(table),
   tierCosts: table.kind === "pool" ? table.tierCosts.map(String) : [],
@@ -377,6 +371,7 @@ export const validatePowerSystemLists = (data: PowerSystemFormData): true | stri
   if (repeatedAbbreviation) return `Two components are abbreviated "${repeatedAbbreviation}"`;
 
   for (const table of data.resourceTables) {
+    if (!table.recharge) return `"${table.name}": choose what recharges it`;
     if ((table.kind === "pool" || table.kind === "capacity") && (!table.unit.trim() || table.unit.trim().length > LABEL_MAX_LENGTH)) {
       return `"${table.name}": the unit needs 1 to ${LABEL_MAX_LENGTH} characters`;
     }

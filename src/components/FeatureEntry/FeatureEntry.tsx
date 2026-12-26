@@ -24,6 +24,7 @@ interface FeatureEntryProps {
   feature: FeatureType;
   // The role's columns, which column amounts (uses, choice counts) name
   columns: Pick<RoleColumn, "id" | "name">[];
+  roleName?: string; // Words level amounts as the role's ("half your Cleric level")
   systemSlug: string; // For links to the system's equipment
 }
 
@@ -53,6 +54,7 @@ const weaponMasteryHref = (
 export const FeatureEntry: React.FC<FeatureEntryProps> = ({
   feature,
   columns,
+  roleName,
   systemSlug,
 }) => {
   const { data: system } = useSystem();
@@ -70,7 +72,7 @@ export const FeatureEntry: React.FC<FeatureEntryProps> = ({
       </Heading>
       {feature.uses && (
         <p className="feature-entry__meta text-s">
-          {formatFeatureUses(feature.uses, columns)}
+          {formatFeatureUses(feature.uses, columns, roleName)}
         </p>
       )}
       {feature.proficiencies.length > 0 && (

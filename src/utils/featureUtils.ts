@@ -4,7 +4,6 @@ import {
   FeatureUsesType,
   FeatureWeaponMasteryType,
   RoleColumn,
-  TraitRecharge,
 } from "@mod20/types";
 import type {
   FeatureChoiceFormData,
@@ -12,43 +11,44 @@ import type {
   FeatureWeaponMasteryFormData,
 } from "../types/adminTypes";
 import { joinNames } from "./joinNames";
-import { formatScalingAmount, validateScalingAmount } from "./scalingAmount";
-
-export const RECHARGE_LABELS: Record<TraitRecharge, string> = {
-  shortRest: "Short Rest",
-  longRest: "Long Rest",
-};
+import { formatScalingAmount, scalingAmountPhrase, validateScalingAmount } from "./scalingAmount";
+import { withArticle } from "./roleUtils";
 
 /**
- * A feature's uses as text: "Uses: Rages column. Regain 1 on a Short Rest,
- * all on a Long Rest." or "Uses: Charisma modifier (minimum 1). Regain all
- * on a Long Rest." Short rest features regain all on either rest.
+ * A feature's uses as text, its recharges' names from the system's list:
+ * "Uses: The Rages column. Regain 1 on a Short Rest, all on a Long Rest."
+ * or "Uses: Your Charisma modifier (minimum 1). Regain all on a Long Rest."
+ * roleName words a level amount as that role's ("half your Cleric level").
  */
 export const formatFeatureUses = (
   uses: FeatureUsesType,
   columns: Pick<RoleColumn, "id" | "name">[],
+  roleName?: string,
 ): string => {
-  const amount = `Uses: ${formatScalingAmount(uses.amount, columns)}.`;
-  if (uses.recharge === "shortRest") {
-    return `${amount} Regain all on a Short or Long Rest.`;
-  }
-  if (uses.shortRestRegain) {
-    const regain = formatScalingAmount(uses.shortRestRegain, columns);
-    return `${amount} Regain ${regain} on a Short Rest, all on a Long Rest.`;
-  }
-  return `${amount} Regain all on a Long Rest.`;
+  const amount = `Uses: ${formatScalingAmount(uses.amount, columns, roleName)}.`;
+  const all = withArticle(uses.recharge.name);
+  if (!uses.partialRegain) return `${amount} Regain all on ${all}.`;
+  const regain = scalingAmountPhrase(uses.partialRegain.amount, columns, roleName);
+  return `${amount} Regain ${regain} on ${withArticle(uses.partialRegain.recharge.name)}, all on ${all}.`;
 };
 
 /**
  * Form check matching the API's rules for a feature's uses. Returns true, or
  * the first problem.
  */
-export const validateFeatureUses = (uses: FeatureUsesFormData): true | string => {
-  const amount = validateScalingAmount(uses.amount, "Uses");
+export const validateFeatureUses = (
+  uses: FeatureUsesFormData,
+  columns: Pick<RoleColumn, "id" | "name" | "format">[] = [],
+): true | string => {
+  const amount = validateScalingAmount(uses.amount, "Uses", columns);
   if (amount !== true) return amount;
-  return uses.recharge === "longRest" && uses.hasShortRestRegain
-    ? validateScalingAmount(uses.shortRestRegain, "Short rest regain")
-    : true;
+  if (!uses.recharge) return "Uses: choose what regains them";
+  if (!uses.hasPartialRegain) return true;
+  if (!uses.partialRegain.recharge) return "Partial regain: choose what regains some uses";
+  if (uses.partialRegain.recharge === uses.recharge) {
+    return "Partial regain: choose a different recharge from the one that regains all uses";
+  }
+  return validateScalingAmount(uses.partialRegain.amount, "Partial regain", columns);
 };
 
 // The API's limits

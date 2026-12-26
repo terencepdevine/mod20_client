@@ -41,7 +41,8 @@ export const formatPrimaryAbilities = (
 };
 
 /**
- * A role name with "a" or "an" by its first letter: "a Fighter", "an Artificer"
+ * A name with "a" or "an" by its first letter: "a Fighter", "an Artificer",
+ * "a Long Rest"
  */
 export const withArticle = (name: string): string =>
   `${/^[aeiou]/i.test(name.trim()) ? "an" : "a"} ${name}`;

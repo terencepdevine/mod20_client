@@ -459,6 +459,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
               owner={{ systemSlug, roleSlug: sectionSlug }}
               maxLevel={system.gameplay.maxLevel}
               columns={role.columns}
+              roleName={role.name}
               abilities={system.gameplay.abilities ?? []}
               proficiencySources={proficiencySources}
               onFeaturesChange={() => {

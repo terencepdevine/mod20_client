@@ -149,6 +149,7 @@ const SubroleContent: React.FC = () => {
                 casting={entry}
                 powerSystem={powerSystems.find((powerSystem) => powerSystem.id === entry.powerSystem.id)}
                 columns={role.columns}
+                roleName={role.name}
               />
             ))}
 
@@ -167,6 +168,7 @@ const SubroleContent: React.FC = () => {
                 key={feature.id}
                 feature={feature}
                 columns={role.columns}
+                roleName={role.name}
                 systemSlug={systemData.slug}
               />
             ))}
