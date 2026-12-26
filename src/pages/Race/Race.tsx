@@ -199,7 +199,9 @@ const RaceContent: React.FC = () => {
               />
             )}
 
-            <RaceStatBlock id="stat-block" race={race} />
+            {systemData && (
+              <RaceStatBlock id="stat-block" race={race} distanceUnit={systemData.gameplay.units.distance} />
+            )}
 
             {hasTraits && (
               <section className="race-page__section">

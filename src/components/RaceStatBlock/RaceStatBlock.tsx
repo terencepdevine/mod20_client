@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SystemListItemType } from "@mod20/types";
+import { SystemListItemType, SystemUnit } from "@mod20/types";
 import { hasText, htmlToText } from "../../utils/htmlUtils";
 import {
   ResolvedRace,
@@ -14,6 +14,7 @@ import "./RaceStatBlock.scss";
 interface RaceStatBlockProps {
   id: string; // Page anchor
   race: ResolvedRace; // Subrace inheritance already applied
+  distanceUnit: SystemUnit; // The system's, for the size's space
 }
 
 interface SenseToggleProps {
@@ -64,9 +65,9 @@ const SenseToggle: React.FC<SenseToggleProps> = ({ sense, detail }) => {
  * rows. Each row shows only when the race has that data; with no rows, the
  * block isn't shown.
  */
-export const RaceStatBlock: React.FC<RaceStatBlockProps> = ({ id, race }) => {
+export const RaceStatBlock: React.FC<RaceStatBlockProps> = ({ id, race, distanceUnit }) => {
   const titleId = `${id}-title`;
-  const size = formatSize(race.size);
+  const size = formatSize(race.size, distanceUnit);
   const speed = formatSpeed(race.movement);
   const senses = formatSenses(race);
   const defenses = formatDefenses(race);
@@ -79,6 +80,9 @@ export const RaceStatBlock: React.FC<RaceStatBlockProps> = ({ id, race }) => {
       value: (size.options || size.description) && (
         <>
           {size.options}
+          {size.space && (
+            <span className="race-stat-block__note">Space: {size.space}</span>
+          )}
           {size.description && (
             <span className="race-stat-block__note">{size.description}</span>
           )}

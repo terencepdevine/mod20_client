@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { SystemListKind } from "@mod20/types";
 
 import Loading from "../../components/Loading/Loading";
+import { useSystem } from "../../hooks/useProvider";
 import { SystemListForm } from "../../components/SystemListForm";
 import { useSaveSystemList, useSystemList } from "../../hooks/useSystemList";
 import { isSystemListKind, SYSTEM_LIST_META } from "../../utils/systemListUtils";
@@ -50,8 +51,10 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
     systemSlug,
     kind,
   );
+  // A size's space is in the system's distance unit
+  const { data: system } = useSystem();
 
-  if (isPending || linkItemsLoading) {
+  if (isPending || linkItemsLoading || !system) {
     return <Loading className="content-wrap" />;
   }
 
@@ -69,6 +72,7 @@ const AdminSystemListContent: React.FC<AdminSystemListContentProps> = ({
       systemSlug={systemSlug}
       items={items}
       linkItems={linkItems}
+      distanceUnit={system.gameplay.units.distance}
       isSaving={isSaving}
       onSave={saveList}
     />

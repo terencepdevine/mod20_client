@@ -1,9 +1,6 @@
 import { SelectOption } from "../components/Select/Select";
 import { RaceListSummary } from "@mod20/types";
 
-// Creature type new races start with (slug in the system's creature-types list)
-export const DEFAULT_CREATURE_TYPE_SLUG = "humanoid";
-
 /**
  * Races grouped for listing: each base race followed by its subraces
  * (alphabetical within each level)
