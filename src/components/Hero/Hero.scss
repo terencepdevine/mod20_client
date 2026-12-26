@@ -2,8 +2,8 @@
   position: relative;
   padding: var(--spacing-14) var(--spacing-7) var(--spacing-9);
   overflow: hidden;
-  background-color: var(--bg-layer-2);
-  border-bottom: solid 1px var(--color-border-0);
+  background-color: var(--surface-l1);
+  border-bottom: var(--border-width-xs) solid var(--border-primary);
 
   &__background-image {
     position: absolute;
@@ -27,7 +27,7 @@
     z-index: 2;
     background: linear-gradient(
       to right,
-      var(--bg-layer-1) 33%,
+      var(--surface-l1) 33%,
       transparent 100%
     );
     opacity: 0.72;
@@ -48,15 +48,13 @@
     gap: var(--spacing-3);
   }
 
+  // Heading/2XL comes from the .heading-2xl class
   &__title {
-    font-size: var(--font-size-4xl);
-    font-weight: var(--font-weight-medium);
     margin: 0;
   }
 
   &__actions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-3);
   }
 }

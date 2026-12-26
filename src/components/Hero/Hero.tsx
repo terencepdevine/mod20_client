@@ -1,7 +1,5 @@
 import "./Hero.scss";
-import { Button } from "@mds/ui";
-import IconPlaySmall from "../IconPlaySmall/IconPlaySmall";
-import IconVerticalDotsSmall from "../IconVerticalDotsSmall/IconVerticalDotsSmall";
+import { ButtonGroup, ButtonGroupItem, IconEllipsisVertical, IconPlay } from "@mds/ui";
 
 interface HeroProps {
   name: string;
@@ -32,33 +30,27 @@ const Hero: React.FC<HeroProps> = ({
       )}
       <div className="hero__content">
         <div className="hero__title-wrapper">
-          <h1 className="hero__title">{name}</h1>
+          <h1 className="hero__title heading-2xl">{name}</h1>
           {showActions && (
             <div className="hero__actions">
-              {!hideSpeaker && (
-                <Button
-                  type="button"
-                  onClick={handleSpeak}
-                  aria-label="Speak title"
-                  size="s"
-                  variant="secondary"
-                  trailingIcon={<IconPlaySmall />}
-                >
-                  listen
-                </Button>
-              )}
-              {!hideMenu && (
-                <Button
-                  type="button"
-                  onClick={() => console.log("settings")}
-                  aria-label="Open settings"
-                  size="s"
-                  variant="secondary"
-                  trailingIcon={<IconVerticalDotsSmall />}
-                >
-                  settings
-                </Button>
-              )}
+              <ButtonGroup aria-label="Page actions">
+                {!hideSpeaker && (
+                  <ButtonGroupItem
+                    onClick={handleSpeak}
+                    trailingIcon={<IconPlay size="sm" />}
+                  >
+                    listen
+                  </ButtonGroupItem>
+                )}
+                {!hideMenu && (
+                  <ButtonGroupItem
+                    onClick={() => console.log("settings")}
+                    trailingIcon={<IconEllipsisVertical size="sm" />}
+                  >
+                    settings
+                  </ButtonGroupItem>
+                )}
+              </ButtonGroup>
             </div>
           )}
         </div>
