@@ -1,4 +1,5 @@
 import { TraitType } from "@mod20/types";
+import { getLabel } from "../utils/systemLabels";
 import { useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { useTrait, useSystem } from "../hooks/useProvider";
@@ -89,7 +90,7 @@ const TraitContent: React.FC = () => {
         <div className="content__sidebar">
           <div className="nav-page-wrap">
             <nav className="nav-page">
-              <h4>Trait Details</h4>
+              <h4>{getLabel(systemData, "trait")} Details</h4>
               <div className="trait-meta">
                 {trait.system && (
                   <p><strong>System:</strong> {systemData?.name || trait.system}</p>

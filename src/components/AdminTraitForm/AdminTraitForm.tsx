@@ -1,4 +1,5 @@
 import React from "react";
+import { useLabel } from "../../hooks/useLabel";
 import { useForm, SubmitHandler } from "react-hook-form";
 
 import {
@@ -29,6 +30,7 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
   onDelete,
   isDeleting = false,
 }) => {
+  const label = useLabel();
   const {
     register,
     handleSubmit,
@@ -53,14 +55,14 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
   const isNewTrait = !trait;
   const title = trait
     ? `Edit ${optimisticData?.name || trait.name}`
-    : "Create New Trait";
+    : `Create New ${label("trait")}`;
   const submitButtonText = isUpdating
     ? isNewTrait
       ? "Creating..."
       : "Saving..."
     : isNewTrait
-      ? "Create Trait"
-      : "Save Trait";
+      ? `Create ${label("trait")}`
+      : `Save ${label("trait")}`;
 
   return (
     <div className="content-wrap">
@@ -88,10 +90,10 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
           <Input
             type="text"
             placeholder="Trait name (e.g., Darkvision, Keen Senses)"
-            label="Trait Name"
+            label={`${label("trait")} Name`}
             variant="lg"
             {...register("name", {
-              required: "Trait name is required",
+              required: `${label("trait")} name is required`,
               minLength: {
                 value: 2,
                 message: "Name must be at least 2 characters",
@@ -120,7 +122,7 @@ export const AdminTraitForm: React.FC<AdminTraitFormProps> = ({
 
         <aside className="content__sidebar">
           <FormGroup>
-            <Label>Trait Details</Label>
+            <Label>{label("trait")} Details</Label>
             <Card>
               <FormDetails>
                 {trait && (

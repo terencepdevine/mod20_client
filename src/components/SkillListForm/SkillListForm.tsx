@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useLabel } from "../../hooks/useLabel";
 import { useFieldArray, useForm } from "react-hook-form";
 import { AbilityType, SkillListInput, SkillType } from "@mod20/types";
 
@@ -62,6 +63,7 @@ export const SkillListForm: React.FC<SkillListFormProps> = ({
   isSaving,
   onSave,
 }) => {
+  const label = useLabel();
   const {
     control,
     register,
@@ -92,12 +94,12 @@ export const SkillListForm: React.FC<SkillListFormProps> = ({
   return (
     <SortableListForm
       systemSlug={systemSlug}
-      title="Skills"
+      title={label("skill", { plural: true })}
       description="The skills characters can be proficient in, such as Stealth. Race traits and roles grant them. Drag to reorder; abilities are edited on the Abilities page."
       emptyText="This system has no skills yet."
       rowKeys={fields.map((field) => field.id)}
       onMove={move}
-      addLabel="+ Add Skill"
+      addLabel={`+ Add ${label("skill")}`}
       onAdd={() => append({ name: "", description: "", relatedAbility: "" })}
       isSaving={isSaving}
       isDirty={isDirty}
@@ -134,7 +136,7 @@ export const SkillListForm: React.FC<SkillListFormProps> = ({
             )}
             <Select
               id={`skill-ability-${field.id}`}
-              label="Related Ability (Optional)"
+              label={`Related ${label("ability")} (Optional)`}
               options={abilityOptions}
               {...register(`items.${index}.relatedAbility`)}
             />

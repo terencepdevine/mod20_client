@@ -75,7 +75,7 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
   isDeleting = false,
 }) => {
   const form = useForm<EquipmentFormData>({
-    defaultValues: createEquipmentFormData(item, system.gameplay.displayCurrency),
+    defaultValues: createEquipmentFormData(item, system.gameplay.displayCurrency, system.gameplay.abilities ?? []),
   });
   const {
     control,
@@ -87,10 +87,10 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
   const type = useWatch({ control, name: "type" });
 
   // Reload when the saved item changes (after a save)
-  const { displayCurrency } = system.gameplay;
+  const { displayCurrency, abilities } = system.gameplay;
   useEffect(() => {
-    if (item && !optimisticData) reset(createEquipmentFormData(item, displayCurrency));
-  }, [item, optimisticData, displayCurrency, reset]);
+    if (item && !optimisticData) reset(createEquipmentFormData(item, displayCurrency, abilities ?? []));
+  }, [item, optimisticData, displayCurrency, abilities, reset]);
 
   // The lists every type picks from, in one request
   const { lists, isPending: listsPending } = useSystemLists(system.slug, EQUIPMENT_FORM_LISTS);
@@ -237,7 +237,12 @@ export const AdminEquipmentForm: React.FC<AdminEquipmentFormProps> = ({
             />
           )}
           {!sectionLoading && type === "armor" && (
-            <ArmorSection form={form} categories={armorCategories} />
+            <ArmorSection
+              form={form}
+              categories={armorCategories}
+              abilities={system.gameplay.abilities ?? []}
+              skills={system.gameplay.skills ?? []}
+            />
           )}
           {!sectionLoading && type === "tool" && (
             <ToolSection

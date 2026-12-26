@@ -10,7 +10,7 @@ import Hero from "../../components/Hero/Hero";
 import EntitySidebar from "../../components/EntitySidebar";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
 import { Heading } from "../../components/Heading";
-import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
+import { getRoleLabel, getSubroleLabel, getLabel } from "../../utils/systemLabels";
 import { FeatureEntry } from "../../components/FeatureEntry";
 import { hasText, htmlExcerpt } from "../../utils/htmlUtils";
 import { RoleCoreTraits } from "../../components/RoleCoreTraits";
@@ -20,6 +20,7 @@ import { usePowers } from "../../hooks/usePowers";
 import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { formatMulticlassRule } from "../../utils/multiclassing";
 import { withArticle } from "../../utils/roleUtils";
+import { hitPointsText } from "../../utils/hitPointsText";
 import Loading from "../../components/Loading/Loading";
 import "./Role.scss";
 
@@ -87,10 +88,8 @@ const RoleContent: React.FC = () => {
   );
 
   const roleLabel = getRoleLabel(systemData);
-  // The ability whose modifier adds to hit points (Constitution in 5e)
-  const hitPointAbilityName = systemData?.gameplay?.hitPointAbility?.name ?? "Constitution";
-  // The fixed alternative to rolling the hit die each level
-  const averageHitPoints = role.hitDie / 2 + 1;
+  // Hit points from the system's rules, hit point ability and labels
+  const hitPoints = hitPointsText(role, systemData);
 
   // Hidden when the system has multiclassing off
   const multiclassing = systemData?.gameplay?.multiclassing;
@@ -110,9 +109,9 @@ const RoleContent: React.FC = () => {
   const navItems = [
     { id: "core-traits", label: `Core ${roleLabel} Traits` },
     ...(multiclassing?.enabled ? [{ id: "becoming", label: `Becoming ${withArticle(role.name)}` }] : []),
-    { id: "hit-points", label: "Hit Points" },
+    { id: "hit-points", label: hitPoints.hitPointsLabel },
     ...role.casting.map((entry) => ({ id: `casting-${entry.powerSystem.slug}`, label: entry.powerSystem.name })),
-    ...(featureRows.length > 0 ? [{ id: "features", label: "Features" }] : []),
+    ...(featureRows.length > 0 ? [{ id: "features", label: getLabel(systemData, "feature", { plural: true }) }] : []),
     ...(subroles.length > 0 ? [{ id: "subroles", label: `${role.name} ${subrolesLabel}` }] : []),
   ];
 
@@ -143,7 +142,7 @@ const RoleContent: React.FC = () => {
             )}
 
             <Heading size="large" id="role-features">
-              {roleLabel} Features
+              {roleLabel} {getLabel(systemData, "feature", { plural: true })}
             </Heading>
             <p>
               As a {role.name}, you gain the following{" "}
@@ -155,7 +154,7 @@ const RoleContent: React.FC = () => {
               title={`Core ${role.name} Traits`}
               role={role}
               systemSlug={systemData.slug}
-              gameplay={systemData.gameplay}
+              system={systemData}
             />
 
             {multiclassing?.enabled && (
@@ -175,19 +174,16 @@ const RoleContent: React.FC = () => {
             )}
 
             <Heading size="medium" id="hit-points">
-              Hit Points
+              {hitPoints.hitPointsLabel}
             </Heading>
             <p>
-              <strong>Hit Point Die:</strong> D{role.hitDie} per {role.name} level
+              <strong>{hitPoints.dieLabel}:</strong> {hitPoints.die}
             </p>
             <p>
-              <strong>Hit Points at Level 1:</strong> {role.hitDie} + your{" "}
-              {hitPointAbilityName} modifier
+              <strong>{hitPoints.firstLevelLabel}:</strong> {hitPoints.firstLevel}
             </p>
             <p>
-              <strong>Hit Points per Level after 1:</strong> 1d{role.hitDie} + your{" "}
-              {hitPointAbilityName} modifier, or {averageHitPoints} + your{" "}
-              {hitPointAbilityName} modifier
+              <strong>{hitPoints.perLevelLabel}:</strong> {hitPoints.perLevel}
             </p>
 
             {role.casting.map((entry) => (
@@ -210,7 +206,7 @@ const RoleContent: React.FC = () => {
 
             {featureRows.length > 0 && (
               <Heading size="large" id="features">
-                Features
+                {getLabel(systemData, "feature", { plural: true })}
               </Heading>
             )}
             {featureRows.map(({ level, feature }) =>

@@ -1,9 +1,9 @@
 import {
   SystemGameplayInput,
+  SystemHitPoints,
   SystemType,
   RoleType,
   RoleInput,
-  RoleHitDie,
   RolePrimaryAbilities,
   RaceType,
   RaceInput,
@@ -47,6 +47,7 @@ import {
   FeatGrantType,
 } from "@mod20/types";
 import { hasText } from "../utils/htmlUtils";
+import { LABELLED_ENTITIES } from "@mod20/types/src/SystemLabels";
 import { newDraftKey } from "../utils/draftKey";
 import {
   createStartingEquipmentFormData,
@@ -85,6 +86,10 @@ export interface SystemGameplayFormData {
   proficiencyBonus?: SystemGameplay["proficiencyBonus"];
   // Ability id; "" for none
   hitPointAbility?: string;
+  // The die sizes, as typed: "4, 6, 8, 10, 12"
+  hitDice?: string;
+  // perLevelFixed as typed: "" for none (sent as null)
+  hitPoints?: Omit<SystemHitPoints, "perLevelFixed"> & { perLevelFixed: string };
   multiclassing?: SystemGameplay["multiclassing"];
   // Sent as they are: ids keep currencies, one row is the display currency
   currencies?: SystemCurrencyInput[];
@@ -133,8 +138,18 @@ export type SystemFormData = Omit<Partial<SystemType>, 'gameplay'> & {
  * What a system create or update sends: the form data, with the starting
  * languages as ProficiencyGrantInput
  */
+/** Hit dice as typed ("4, 6, 8" or "d4 d6 d8") as numbers, in the order typed */
+export const parseHitDiceText = (text: string): number[] =>
+  text
+    .split(/[\s,]+/)
+    .map((part) => part.replace(/^d/i, ""))
+    .filter(Boolean)
+    .map(Number);
+
 export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
-  gameplay?: Omit<SystemGameplayFormData, "startingLanguages" | "languages" | "units"> & {
+  gameplay?: Omit<SystemGameplayFormData, "startingLanguages" | "languages" | "units" | "hitDice" | "hitPoints"> & {
+    hitDice?: number[];
+    hitPoints?: Omit<SystemHitPoints, "perLevelFixed"> & { perLevelFixed: number | null };
     units?: SystemUnitsInput;
     languages?: SystemGameplayInput["languages"];
     startingLanguages?: ProficiencyGrantInput[];
@@ -143,11 +158,19 @@ export type SystemSaveData = Omit<SystemFormData, "gameplay"> & {
 
 export const systemFormToSaveData = ({ gameplay, ...data }: SystemFormData): SystemSaveData => {
   if (!gameplay) return data;
-  const { startingLanguages, languages, units, ...rest } = gameplay;
+  const { startingLanguages, languages, units, hitDice, hitPoints, ...rest } = gameplay;
   return {
     ...data,
     gameplay: {
       ...rest,
+      ...(hitDice !== undefined && { hitDice: parseHitDiceText(hitDice) }),
+      ...(hitPoints && {
+        hitPoints: {
+          firstLevel: hitPoints.firstLevel,
+          perLevel: hitPoints.perLevel,
+          perLevelFixed: hitPoints.perLevelFixed.trim() ? Number(hitPoints.perLevelFixed) : null,
+        },
+      }),
       ...(units && { units: unitsFormToInput(units) }),
       // Saved languages by id; new ones by their draft key, which starting
       // languages may grant (the API gives them ids in the same save)
@@ -163,7 +186,7 @@ export const systemFormToSaveData = ({ gameplay, ...data }: SystemFormData): Sys
  * Form data for Role admin components
  */
 export type RoleFormData = Pick<RoleInput, "name" | "introduction" | "characterSheets"> & {
-  hitDie: string; // Select values are strings; converted to RoleHitDie in roleFormToInput
+  hitDie: string; // Select values are strings; converted to a number in roleFormToInput
   primaryAbilities: RolePrimaryAbilities<string>; // Ability ids, 1 to 3
   savingThrows: string[]; // Ability ids
   proficiencies: ProficiencyGrantFormData[]; // Skills, weapons, armor, tools
@@ -893,7 +916,7 @@ export const roleFormToInput = ({
   ...data,
   startingEquipment: startingEquipmentFormToInput(startingEquipment),
   casting: casting.map(castingFormToInput),
-  hitDie: data.hitDie ? (Number(data.hitDie) as RoleHitDie) : undefined,
+  hitDie: data.hitDie ? Number(data.hitDie) : undefined,
   proficiencies: data.proficiencies.map(proficiencyGrantToInput),
   multiclass: {
     prerequisites: multiclass.sameAsPrimary ? null : multiclass.prerequisites,
@@ -962,8 +985,8 @@ export const createRaceFormData = (race?: RaceType): RaceFormData => ({
   characterSheets: race?.characterSheets || [],
 });
 
-// Hit die a new role starts with
-const DEFAULT_HIT_DIE: RoleHitDie = 8;
+// Hit die a new role starts with, when the system has it (else its smallest)
+const DEFAULT_HIT_DIE = 8;
 // The level a new role's subrole is chosen at (5e: 3), within the max level
 const DEFAULT_SUBROLE_LEVEL = 3;
 
@@ -973,11 +996,11 @@ const DEFAULT_SUBROLE_LEVEL = 3;
  */
 export const createRoleFormData = (
   role: RoleType | undefined,
-  gameplay: Pick<SystemGameplay, "maxLevel" | "displayCurrency">,
+  gameplay: Pick<SystemGameplay, "maxLevel" | "displayCurrency" | "hitDice">,
 ): RoleFormData => ({
   name: role?.name || "",
   introduction: role?.introduction || "",
-  hitDie: (role?.hitDie ?? DEFAULT_HIT_DIE).toString(),
+  hitDie: String(role?.hitDie ?? (gameplay.hitDice.includes(DEFAULT_HIT_DIE) ? DEFAULT_HIT_DIE : gameplay.hitDice[0])),
   subroleLevel: role?.subroleLevel ?? Math.min(DEFAULT_SUBROLE_LEVEL, gameplay.maxLevel),
   primaryAbilities: {
     abilities: role?.primaryAbilities.abilities.map((ability) => ability.id) ?? [],
@@ -1024,28 +1047,12 @@ export const createSystemFormData = (
 ): SystemFormData => ({
   name: system.name || "",
   // Empty means the default name ("Race" / "Races", "Role" / "Roles", ...)
-  labels: {
-    race: {
-      singular: system.labels?.race?.singular ?? "",
-      plural: system.labels?.race?.plural ?? "",
-    },
-    role: {
-      singular: system.labels?.role?.singular ?? "",
-      plural: system.labels?.role?.plural ?? "",
-    },
-    subrole: {
-      singular: system.labels?.subrole?.singular ?? "",
-      plural: system.labels?.subrole?.plural ?? "",
-    },
-    equipment: {
-      singular: system.labels?.equipment?.singular ?? "",
-      plural: system.labels?.equipment?.plural ?? "",
-    },
-    feat: {
-      singular: system.labels?.feat?.singular ?? "",
-      plural: system.labels?.feat?.plural ?? "",
-    },
-  },
+  labels: Object.fromEntries(
+    LABELLED_ENTITIES.map((entity) => [
+      entity,
+      { singular: system.labels?.[entity]?.singular ?? "", plural: system.labels?.[entity]?.plural ?? "" },
+    ]),
+  ),
   introduction: {
     introduction: system.introduction?.introduction || "",
     excerpt: system.introduction?.excerpt || "",
@@ -1057,6 +1064,13 @@ export const createSystemFormData = (
     maxLevel: system.gameplay?.maxLevel,
     proficiencyBonus: system.gameplay?.proficiencyBonus ?? [],
     hitPointAbility: system.gameplay?.hitPointAbility?.id ?? "",
+    // Only for a saved system (a new one gets the API's defaults)
+    hitDice: system.gameplay?.hitDice?.join(", "),
+    hitPoints: system.gameplay?.hitPoints && {
+      firstLevel: system.gameplay.hitPoints.firstLevel,
+      perLevel: system.gameplay.hitPoints.perLevel,
+      perLevelFixed: system.gameplay.hitPoints.perLevelFixed?.toString() ?? "",
+    },
     multiclassing: system.gameplay?.multiclassing,
     currencies: system.gameplay?.currencies?.map((currency) => ({
       id: currency.id,

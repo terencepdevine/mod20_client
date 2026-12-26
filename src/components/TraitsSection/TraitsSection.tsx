@@ -1,4 +1,5 @@
 import { toast } from "react-toastify";
+import { useLabel } from "../../hooks/useLabel";
 import React, { useEffect, useRef, useState } from "react";
 import {
   UseFormRegister,
@@ -294,6 +295,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   control,
   onCreateTrait,
 }) => {
+  const label = useLabel();
   const { data: traits = [], isPending, isError, refetch } = useTraits(systemSlug);
   const raceLabel = useRaceLabel();
   const [isCreatingTrait, setIsCreatingTrait] = useState(false);
@@ -393,7 +395,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
     return (
       <div className="traits-section">
         <div className="traits-section__header">
-          <h4>Traits</h4>
+          <h4>{label("trait", { plural: true })}</h4>
           <p>No traits available for this system. Create your first trait below.</p>
         </div>
 
@@ -401,7 +403,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
         {onCreateTrait && (
           <div className="traits-section__create-new">
             <div className="traits-section__create-header">
-              <h5>Create New Trait</h5>
+              <h5>Create New {label("trait")}</h5>
               <p>Create a new trait that will be available for this system.</p>
             </div>
 
@@ -412,14 +414,14 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                 size="s"
                 onClick={() => setIsCreatingTrait(true)}
               >
-                Create First Trait
+                Create First {label("trait")}
               </Button>
             ) : (
               <div className="traits-section__create-form">
                 <div className="traits-section__create-fields">
                   <Input
                     type="text"
-                    label="Trait Name"
+                    label={`${label("trait")} Name`}
                     placeholder="Enter trait name..."
                     value={newTraitName}
                     onChange={(e) => setNewTraitName(e.target.value)}
@@ -427,7 +429,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   />
 
                   <div>
-                    <Label>Trait Description</Label>
+                    <Label>{label("trait")} Description</Label>
                     <TiptapEditor
                       content={newTraitDescription}
                       onUpdate={setNewTraitDescription}
@@ -444,7 +446,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                     onClick={handleCreateNewTrait}
                     disabled={!newTraitName.trim() || isFormDisabled}
                   >
-                    {isFormDisabled ? "Creating..." : "Create Trait"}
+                    {isFormDisabled ? "Creating..." : `Create ${label("trait")}`}
                   </Button>
                   <Button
                     type="button"
@@ -467,8 +469,11 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
   return (
     <div className="traits-section">
       <div className="traits-section__header">
-        <h4>Traits</h4>
-        <p>Add and order traits for this {raceLabel({ lowercase: true })}. Traits will be displayed in the order shown below.</p>
+        <h4>{label("trait", { plural: true })}</h4>
+        <p>
+          Add and order {label("trait", { plural: true, lowercase: true })} for this {raceLabel({ lowercase: true })}. They are
+          displayed in the order shown below.
+        </p>
       </div>
 
       {fields.length > 0 && (
@@ -511,7 +516,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
           onClick={handleAddTrait}
           disabled={!canAddMoreTraits}
         >
-          {fields.length === 0 ? "Add First Trait" : "Add Another Trait"}
+          {fields.length === 0 ? `Add First ${label("trait")}` : `Add Another ${label("trait")}`}
         </Button>
         {!canAddMoreTraits && traits.length > 0 && (
           <p className="traits-section__max-message">
@@ -524,7 +529,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
       {onCreateTrait && (
         <div className="traits-section__create-new">
           <div className="traits-section__create-header">
-            <h5>Create New Trait</h5>
+            <h5>Create New {label("trait")}</h5>
             <p>Create a new trait that will be available for this system.</p>
           </div>
           
@@ -535,14 +540,14 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
               size="s"
               onClick={() => setIsCreatingTrait(true)}
             >
-              Create New Trait
+              Create New {label("trait")}
             </Button>
           ) : (
             <div className="traits-section__create-form">
               <div className="traits-section__create-fields">
                 <Input
                   type="text"
-                  label="Trait Name"
+                  label={`${label("trait")} Name`}
                   placeholder="Enter trait name..."
                   value={newTraitName}
                   onChange={(e) => setNewTraitName(e.target.value)}
@@ -550,7 +555,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                 />
                 
                 <div>
-                  <Label>Trait Description</Label>
+                  <Label>{label("trait")} Description</Label>
                   <TiptapEditor
                     content={newTraitDescription}
                     onUpdate={setNewTraitDescription}
@@ -567,7 +572,7 @@ export const TraitsSection: React.FC<TraitsSectionProps> = ({
                   onClick={handleCreateNewTrait}
                   disabled={!newTraitName.trim() || isFormDisabled}
                 >
-                  {isFormDisabled ? "Creating..." : "Create Trait"}
+                  {isFormDisabled ? "Creating..." : `Create ${label("trait")}`}
                 </Button>
                 <Button
                   type="button"

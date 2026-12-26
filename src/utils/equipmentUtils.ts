@@ -1,4 +1,4 @@
-import { EquipmentKind, EquipmentListSummary, EquipmentType, WeaponKind } from "@mod20/types";
+import { ArmorClass, ArmorRequirement, EquipmentKind, EquipmentListSummary, EquipmentType, WeaponKind } from "@mod20/types";
 
 // The API's limits (mod20_api utils/equipmentInput.ts)
 export const EQUIPMENT_NAME_MIN_LENGTH = 2;
@@ -97,21 +97,24 @@ export const matchesSearch = (item: Pick<EquipmentType, "name">, search: string)
 export const formatDamage = (damage: { dice: string; damageType: { name: string } }): string =>
   `${damage.dice} ${damage.damageType.name}`;
 
+// An ability by its abbreviation as armor words it ("Dex"), or its name
+const abilityShort = (ability: { name: string; abbr?: string }): string =>
+  ability.abbr ? ability.abbr.charAt(0).toUpperCase() + ability.abbr.slice(1).toLowerCase() : ability.name;
+
 /**
- * Armor Class as 5e writes it: "11 + Dex modifier", "14 + Dex modifier
+ * Armor Class from the data: "11 + Dex modifier", "14 + Dex modifier
  * (max 2)", "18", or "+2" for a shield
  */
-export const formatArmorClass = (armorClass: {
-  base: number;
-  addDex: boolean;
-  dexMax?: number;
-  isBonus: boolean;
-}): string => {
+export const formatArmorClass = (armorClass: ArmorClass<{ name: string; abbr?: string }>): string => {
   if (armorClass.isBonus) return `+${armorClass.base}`;
-  if (!armorClass.addDex) return String(armorClass.base);
-  const max = armorClass.dexMax !== undefined ? ` (max ${armorClass.dexMax})` : "";
-  return `${armorClass.base} + Dex modifier${max}`;
+  if (!armorClass.ability) return String(armorClass.base);
+  const { ability, max } = armorClass.ability;
+  return `${armorClass.base} + ${abilityShort(ability)} modifier${max !== undefined ? ` (max ${max})` : ""}`;
 };
+
+/** An armor's requirement: "Str 15", or "—" for none */
+export const formatArmorRequirement = (requirement?: ArmorRequirement<{ name: string; abbr?: string }>): string =>
+  requirement ? `${abilityShort(requirement.ability)} ${requirement.score}` : "—";
 
 /**
  * A property's details as 5e writes them after its name: "Range 80/320 ft;

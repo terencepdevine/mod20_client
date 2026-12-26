@@ -136,13 +136,15 @@ export const formatSenses = (
  */
 export const formatDefenses = (
   race: RaceType,
+  // What the system calls a condition ("Condition Advantages")
+  conditionLabel: string,
 ): Array<{ label: string; items: Array<{ item: SystemListItemType; note?: string }> }> =>
   [
     { label: "Resistances", items: race.resistances.map(({ damageType, note }) => ({ item: damageType, note })) },
     { label: "Immunities", items: race.immunities.map(({ damageType, note }) => ({ item: damageType, note })) },
     { label: "Vulnerabilities", items: race.vulnerabilities.map(({ damageType, note }) => ({ item: damageType, note })) },
-    { label: "Condition Advantages", items: race.conditionAdvantages.map(({ condition, note }) => ({ item: condition, note })) },
-    { label: "Condition Immunities", items: race.conditionImmunities.map(({ condition, note }) => ({ item: condition, note })) },
+    { label: `${conditionLabel} Advantages`, items: race.conditionAdvantages.map(({ condition, note }) => ({ item: condition, note })) },
+    { label: `${conditionLabel} Immunities`, items: race.conditionImmunities.map(({ condition, note }) => ({ item: condition, note })) },
   ].filter(({ items }) => items.length > 0);
 
 /**

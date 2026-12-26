@@ -9,6 +9,7 @@ import {
   formatSize,
   formatSpeed,
 } from "../../utils/raceDisplay";
+import { useLabel } from "../../hooks/useLabel";
 import "./RaceStatBlock.scss";
 
 interface RaceStatBlockProps {
@@ -70,7 +71,8 @@ export const RaceStatBlock: React.FC<RaceStatBlockProps> = ({ id, race, distance
   const size = formatSize(race.size, distanceUnit);
   const speed = formatSpeed(race.movement);
   const senses = formatSenses(race);
-  const defenses = formatDefenses(race);
+  const label = useLabel();
+  const defenses = formatDefenses(race, label("condition"));
   const proficiencies = formatProficiencies([...race.parentTraits, ...race.traits]);
 
   const rows: Array<{ label: string; value: React.ReactNode }> = [

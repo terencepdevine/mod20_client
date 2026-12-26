@@ -1,4 +1,5 @@
 import React from "react";
+import { useLabel } from "../../hooks/useLabel";
 import { AbilityType, SystemListItemType } from "@mod20/types";
 import {
   Control,
@@ -220,6 +221,7 @@ type LineagesSectionProps = FormProps;
  * They're shown as a table on the race page. Larger variants are subraces.
  */
 export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
+  const label = useLabel();
   const { control, register } = form;
   const { fields, append, remove } = useFieldArray({ control, name: "lineages" });
   const raceLabel = useRaceLabel();
@@ -230,7 +232,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
       <Label
         description={`Small choices shown as a table on the ${raceLabel({ lowercase: true })} page, such as Elven Lineage. Use a ${raceLabel({ sub: true, lowercase: true })} for a variant that deserves its own page. A ${raceLabel({ sub: true, lowercase: true })} with no lineages shows its parent's.`}
       >
-        Lineages
+        {label("lineage", { plural: true })}
       </Label>
 
       {fields.map((field, lineageIndex) => (
@@ -238,7 +240,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
           <div className="lineages-section__option-header">
             <Input
               type="text"
-              label="Lineage Name"
+              label={`${label("lineage")} Name`}
               placeholder="For example: Elven Lineage"
               maxLength={80}
               {...register(`lineages.${lineageIndex}.name`, {
@@ -246,7 +248,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
               })}
             />
             <Button type="button" variant="danger" size="s" onClick={() => remove(lineageIndex)}>
-              Remove Lineage
+              Remove {label("lineage")}
             </Button>
           </div>
           <FieldErrors messages={[errors.lineages?.[lineageIndex]?.name?.message]} />
@@ -285,7 +287,7 @@ export const LineagesSection: React.FC<LineagesSectionProps> = (form) => {
         onClick={() => append(EMPTY_LINEAGE)}
         disabled={fields.length >= MAX_LINEAGES}
       >
-        + Add Lineage
+        + Add {label("lineage")}
       </Button>
     </div>
   );

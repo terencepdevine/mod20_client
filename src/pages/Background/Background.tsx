@@ -20,7 +20,7 @@ import {
   formatBackgroundProficiencies,
 } from "../../utils/backgroundUtils";
 import { hasText } from "../../utils/htmlUtils";
-import { getBackgroundLabel, getFeatLabel } from "../../utils/systemLabels";
+import { getBackgroundLabel, getFeatLabel, getLabel } from "../../utils/systemLabels";
 import "./Background.scss";
 
 /**
@@ -69,7 +69,7 @@ const BackgroundContent: React.FC = () => {
   // The 2024 rows; empty ones are left out
   const rows: Array<{ label: string; value: React.ReactNode }> = [
     {
-      label: "Ability Scores",
+      label: `${getLabel(system, "ability")} Scores`,
       value: background.abilityScoreIncrease && formatBackgroundAbilities(background.abilityScoreIncrease),
     },
     {
@@ -117,7 +117,7 @@ const BackgroundContent: React.FC = () => {
     { label: background.name },
   ];
   const navItems = [
-    ...(rows.length ? [{ id: "traits", label: "Traits" }] : []),
+    ...(rows.length ? [{ id: "traits", label: getLabel(system, "trait", { plural: true }) }] : []),
     ...(hasText(background.introduction) ? [{ id: "introduction", label: "Introduction" }] : []),
     ...features.map((feature) => ({ id: `feature-${feature.id}`, label: feature.name })),
   ];
@@ -157,7 +157,7 @@ const BackgroundContent: React.FC = () => {
 
             {features.length > 0 && (
               <Heading size="large" id="features">
-                Features
+                {getLabel(system, "feature", { plural: true })}
               </Heading>
             )}
             {features.map((feature) => (

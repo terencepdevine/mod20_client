@@ -8,6 +8,7 @@ import {
   getFeatLabel,
   getRaceLabel,
   getRoleLabel,
+  getLabel,
 } from "../../utils/systemLabels";
 import "./AdminLayout.scss";
 import { useQuery } from "@tanstack/react-query";
@@ -106,8 +107,8 @@ const Sidebar: React.FC = () => {
       slug: "system",
       children: [
         { name: "Settings", slug: systemSlug || "" },
-        { name: "Abilities", slug: "abilities" },
-        { name: "Skills", slug: "skills" },
+        { name: getLabel(system, "ability", { plural: true }), slug: "abilities" },
+        { name: getLabel(system, "skill", { plural: true }), slug: "skills" },
         { name: "Tracks", slug: "tracks" },
       ],
     },
@@ -115,7 +116,7 @@ const Sidebar: React.FC = () => {
       name: "Lists",
       slug: "lists",
       children: SYSTEM_LIST_KINDS.map((kind) => ({
-        name: SYSTEM_LIST_META[kind].label,
+        name: kind === "conditions" ? getLabel(system, "condition", { plural: true }) : SYSTEM_LIST_META[kind].label,
         slug: kind,
       })),
     },
@@ -188,9 +189,9 @@ const Sidebar: React.FC = () => {
       ],
     },
     {
-      name: "Traits",
+      name: getLabel(system, "trait", { plural: true }),
       slug: "traits",
-      children: [{ name: "+ Add Trait", slug: "new", isAddButton: true }],
+      children: [{ name: `+ Add ${getLabel(system, "trait")}`, slug: "new", isAddButton: true }],
     },
   ];
 

@@ -7,7 +7,8 @@ import {
   AdminRoleFormProps,
   createRoleFormData,
 } from "../../types/adminTypes";
-import { HIT_DIE_OPTIONS } from "../../utils/roleUtils";
+import { hitDieOptions } from "../../utils/roleUtils";
+import { getLabel } from "../../utils/systemLabels";
 import { PrimaryAbilitiesField } from "../PrimaryAbilitiesField";
 import { CheckboxGroup } from "../CheckboxGroup";
 import { ProficiencyGrantsField } from "../ProficiencyGrantsField";
@@ -118,12 +119,12 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
 
   // Reload when the saved role changes (after a save). Only the settings the
   // form data uses are dependencies, so a system refetch keeps unsaved edits.
-  const { maxLevel, displayCurrency } = system.gameplay;
+  const { maxLevel, displayCurrency, hitDice } = system.gameplay;
   React.useEffect(() => {
     if (role && !optimisticData) {
-      reset(createRoleFormData(role, { maxLevel, displayCurrency }));
+      reset(createRoleFormData(role, { maxLevel, displayCurrency, hitDice }));
     }
-  }, [role, optimisticData, maxLevel, displayCurrency, reset]);
+  }, [role, optimisticData, maxLevel, displayCurrency, hitDice, reset]);
 
   const handleFormSubmit: SubmitHandler<RoleFormData> = (data) => {
     onSubmit(data);
@@ -213,11 +214,11 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
           />
           <FormRow columns={3}>
             <Select
-              placeholder="Select hit die"
-              label="Hit Die"
-              options={HIT_DIE_OPTIONS}
+              placeholder={`Select ${getLabel(system, "hitDie", { lowercase: true })}`}
+              label={getLabel(system, "hitDie")}
+              options={hitDieOptions(system.gameplay.hitDice)}
               aria-invalid={!!errors.hitDie}
-              {...register("hitDie", { required: "Hit die is required" })}
+              {...register("hitDie", { required: `${getLabel(system, "hitDie")} is required` })}
             />
             <Input
               type="number"

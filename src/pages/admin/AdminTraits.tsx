@@ -1,4 +1,5 @@
 import React from "react";
+import { getLabel } from "../../utils/systemLabels";
 import { useParams, Link } from "react-router-dom";
 
 import { useSystem } from "../../hooks/useProvider";
@@ -54,16 +55,16 @@ const AdminTraits: React.FC = () => {
         sectionType="traits"
         entityType="trait"
       >
-        Traits
+        {getLabel(system, "trait", { plural: true })}
       </ContentTitle>
 
       <Card>
         <div className="admin-list">
           <div className="admin-list__header">
-            <h3>Manage Traits</h3>
+            <h3>Manage {getLabel(system, "trait", { plural: true })}</h3>
             <Link to={`/admin/systems/${systemSlug}/traits/new`}>
               <Button variant="primary" size="s">
-                Create New Trait
+                Create New {getLabel(system, "trait")}
               </Button>
             </Link>
           </div>
@@ -82,7 +83,7 @@ const AdminTraits: React.FC = () => {
               <p>No traits found for this system.</p>
               <Link to={`/admin/systems/${systemSlug}/traits/new`}>
                 <Button variant="primary" size="s">
-                  Create Your First Trait
+                  Create Your First {getLabel(system, "trait")}
                 </Button>
               </Link>
             </div>

@@ -1,3 +1,4 @@
+import { getLabel } from "../../utils/systemLabels";
 import React, { useState } from "react";
 import { Link, useNavigation, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
@@ -22,6 +23,7 @@ import {
   EQUIPMENT_KINDS,
   equipmentCategory,
   formatArmorClass,
+  formatArmorRequirement,
   formatDamage,
   formatWeight,
   isEquipmentKind,
@@ -356,12 +358,9 @@ const EquipmentSections: React.FC<EquipmentSectionsProps> = ({
     cost,
   ];
   const armorColumns: Column<ItemOf<"armor">>[] = [
-    { label: "Armor Class", render: (item) => formatArmorClass(item.armor.armorClass) },
-    {
-      label: "Strength",
-      render: (item) => (item.armor.strengthRequirement ? `Str ${item.armor.strengthRequirement}` : "—"),
-    },
-    { label: "Stealth", render: (item) => (item.armor.stealthDisadvantage ? "Disadvantage" : "—") },
+    { label: getLabel(system, "armorClass"), render: (item) => formatArmorClass(item.armor.armorClass) },
+    { label: "Requirement", render: (item) => formatArmorRequirement(item.armor.requirement) },
+    { label: "Disadvantage", render: (item) => item.armor.disadvantageSkill?.name ?? "—" },
     weight,
     cost,
   ];

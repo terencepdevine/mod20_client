@@ -1,4 +1,5 @@
 import {
+  AbilityType,
   EquipmentInput,
   EquipmentKind,
   EquipmentType,
@@ -50,11 +51,12 @@ export interface EquipmentFormData {
   armor: {
     category: string;
     base: string;
-    addDex: boolean;
-    dexMax: string;
+    ability: string; // The ability whose modifier adds, "" for none
+    abilityMax: string; // "" for no maximum
     isBonus: boolean;
-    strengthRequirement: string;
-    stealthDisadvantage: boolean;
+    requirementAbility: string; // "" for no requirement
+    requirementScore: string;
+    disadvantageSkill: string; // "" for none
   };
   tool: {
     proficiency: string;
@@ -80,9 +82,14 @@ export const emptyWeaponProperty = (): WeaponPropertyFormData => ({
  * Form values for an item, or a new one (a weapon, priced in the system's
  * display currency)
  */
+/**
+ * The form for an item, or a new one. New armor adds the system's Dexterity
+ * when it has an ability of that name (5e body armor); otherwise none.
+ */
 export const createEquipmentFormData = (
   item: EquipmentType | undefined,
   displayCurrency: SystemType["gameplay"]["displayCurrency"],
+  abilities: Pick<AbilityType, "id" | "name">[],
 ): EquipmentFormData => {
   const data: EquipmentFormData = {
     name: item?.name ?? "",
@@ -95,11 +102,12 @@ export const createEquipmentFormData = (
     armor: {
       category: "",
       base: "",
-      addDex: false,
-      dexMax: "",
+      ability: abilities.find((ability) => ability.name.toLowerCase() === "dexterity")?.id ?? "",
+      abilityMax: "",
       isBonus: false,
-      strengthRequirement: "",
-      stealthDisadvantage: false,
+      requirementAbility: "",
+      requirementScore: "",
+      disadvantageSkill: "",
     },
     tool: { proficiency: "", ability: "", utilize: [], craft: [] },
     gear: { category: "" },
@@ -130,11 +138,12 @@ export const createEquipmentFormData = (
       data.armor = {
         category: armor.category.id,
         base: String(armor.armorClass.base),
-        addDex: armor.armorClass.addDex,
-        dexMax: text(armor.armorClass.dexMax),
+        ability: armor.armorClass.ability?.ability.id ?? "",
+        abilityMax: text(armor.armorClass.ability?.max),
         isBonus: armor.armorClass.isBonus,
-        strengthRequirement: text(armor.strengthRequirement),
-        stealthDisadvantage: armor.stealthDisadvantage,
+        requirementAbility: armor.requirement?.ability.id ?? "",
+        requirementScore: text(armor.requirement?.score),
+        disadvantageSkill: armor.disadvantageSkill?.id ?? "",
       };
       break;
     }
@@ -208,21 +217,22 @@ const toInputDetails = (
     }
     case "armor": {
       const { armor } = data;
-      // A bonus (shield) adds no Dexterity; a maximum only with Dexterity
-      const addDex = !armor.isBonus && armor.addDex;
+      // A bonus (shield) adds no ability; a maximum only with an ability
+      const ability = !armor.isBonus && armor.ability;
       return {
         armor: {
           category: armor.category,
           armorClass: {
             base: Number(armor.base),
-            addDex,
-            ...(addDex && armor.dexMax.trim() && { dexMax: Number(armor.dexMax) }),
+            ...(ability && {
+              ability: { ability, ...(armor.abilityMax.trim() && { max: Number(armor.abilityMax) }) },
+            }),
             isBonus: armor.isBonus,
           },
-          ...(armor.strengthRequirement.trim() && {
-            strengthRequirement: Number(armor.strengthRequirement),
+          ...(armor.requirementAbility && {
+            requirement: { ability: armor.requirementAbility, score: Number(armor.requirementScore) },
           }),
-          stealthDisadvantage: armor.stealthDisadvantage,
+          ...(armor.disadvantageSkill && { disadvantageSkill: armor.disadvantageSkill }),
         },
       };
     }
