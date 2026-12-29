@@ -6,10 +6,10 @@ import {
   AppHeaderMenuItem,
   AppHeaderUser,
   iconAccount,
-  iconBook,
-  iconInfo,
+  IconBookmark,
+  IconInfo,
   iconLogout,
-  iconSocial,
+  IconShare,
 } from "@mds/ui";
 import { useAuth } from "../../contexts/AuthContext";
 import profileImg from "../../assets/profile-img.png";
@@ -33,7 +33,7 @@ const Header: React.FC = () => {
       logo={<AppHeaderLogo href="/" />}
       secondary={
         <>
-          <AppHeaderItem href="/about" icon={iconSocial} label="Social" />
+          <AppHeaderItem href="/about" icon={IconShare} label="Social" />
           <AppHeaderUser src={profileImg}>
             <AppHeaderMenuItem href="/account" icon={iconAccount}>
               Account
@@ -47,7 +47,7 @@ const Header: React.FC = () => {
     >
       <AppHeaderItem
         href="/systems"
-        icon={iconBook}
+        icon={IconBookmark}
         label="Systems"
         active={
           isInSection(pathname, "/systems") ||
@@ -56,7 +56,7 @@ const Header: React.FC = () => {
       />
       <AppHeaderItem
         href="/about"
-        icon={iconInfo}
+        icon={IconInfo}
         label="About"
         active={isInSection(pathname, "/about")}
       />

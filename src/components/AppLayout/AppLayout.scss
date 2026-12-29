@@ -1,12 +1,19 @@
 @use "../../css/mixins/breakpoints" as *;
 
 // App Layout Grid
+// Mobile first: the header is a bar across the top; from md up it's a rail
+// down the left side
 .app-layout {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
   height: 100vh;
   overflow: hidden;
+
+  @include bp(md) {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr;
+  }
 }
 
 .main-content-wrapper {
