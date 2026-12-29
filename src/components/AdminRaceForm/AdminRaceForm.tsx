@@ -18,7 +18,7 @@ import { htmlToText } from "../../utils/htmlUtils";
 import { sizeDetailText } from "../../utils/sizeText";
 import { getRaceLabel } from "../../utils/systemLabels";
 
-import { Button } from "@mds/ui";
+import { Button, Combobox, Grid } from "@mds/ui";
 import Card from "../Card/Card";
 import ContentTitle from "../ContentTitle/ContentTitle";
 import Form from "../Form/Form";
@@ -113,6 +113,15 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
   const creatureTypeOptions = creatureTypes.map((item) => ({
     value: item.id,
     label: item.name,
+  }));
+  // Sizes, with what each gives: "5 by 5 feet, ×1 carrying capacity. ..."
+  const sizeOptions = sizes.map((item) => ({
+    value: item.id,
+    label: item.name,
+    description:
+      [sizeDetailText(item, system.gameplay.units.distance), htmlToText(item.description)]
+        .filter(Boolean)
+        .join(". ") || undefined,
   }));
   useEffect(() => {
     if (race || getValues("creatureType")) return;
@@ -300,42 +309,28 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
 
           {/* Size: every size members of this race can be, from the system's list */}
           <FormGroup>
-            <Label description={`Pick every size a member of this ${raceLower} can be. With more than one, the size is chosen when the ${raceLower} is picked.`}>
-              Size
-            </Label>
-            <Controller
-              control={control}
-              name="size.options"
-              render={({ field }) => (
-                <div className="admin-race-form__size-options">
-                  {sizes.map((item) => (
-                    <Checkbox
-                      key={item.id}
-                      id={`size-option-${item.id}`}
-                      label={item.name}
-                      description={[
-                        sizeDetailText(item, system.gameplay.units.distance),
-                        htmlToText(item.description),
-                      ]
-                        .filter(Boolean)
-                        .join(". ")}
-                      checked={field.value?.includes(item.id) ?? false}
-                      onChange={(event) => {
-                        const selected = new Set(field.value ?? []);
-                        if (event.target.checked) selected.add(item.id);
-                        else selected.delete(item.id);
-                        // Keep the list's own order (smallest to largest)
-                        field.onChange(
-                          sizes
-                            .filter((size) => selected.has(size.id))
-                            .map((size) => size.id),
-                        );
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            />
+            <Grid>
+              <Controller
+                control={control}
+                name="size.options"
+                render={({ field }) => (
+                  <Combobox
+                    label="Size"
+                    description={`Pick every size a member of this ${raceLower} can be. With more than one, the size is chosen when the ${raceLower} is picked.`}
+                    placeholder="Select the sizes"
+                    options={sizeOptions}
+                    value={field.value ?? []}
+                    onValueChange={(value) => {
+                      const selected = new Set(value);
+                      // Keep the list's own order (smallest to largest)
+                      field.onChange(
+                        sizes.filter((size) => selected.has(size.id)).map((size) => size.id),
+                      );
+                    }}
+                  />
+                )}
+              />
+            </Grid>
             <Textarea
               label="Size Description (Optional)"
               placeholder="For example: about 4 to 7 feet tall"

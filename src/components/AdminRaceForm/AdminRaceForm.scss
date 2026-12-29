@@ -6,12 +6,6 @@
   gap: var(--spacing-7);
 }
 .admin-race-form {
-  &__size-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-3) var(--spacing-5);
-  }
-
   &__parent-traits {
     display: flex;
     flex-wrap: wrap;
