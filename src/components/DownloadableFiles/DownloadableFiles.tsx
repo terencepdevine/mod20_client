@@ -12,7 +12,8 @@ import {
   uploadPdf,
   deletePdf,
 } from "../../services/apiPdf";
-import { getPdfUrl } from "../../utils/imageUtils";
+import { DownloadableFileType } from "@mod20/types";
+import { getSheetUrl } from "../../utils/imageUtils";
 import {
   DndContext,
   closestCenter,
@@ -32,8 +33,14 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import "./DownloadableFiles.scss";
 
+// A sheet as the form holds it: id is the library PDF's, when picked from it
+type SheetValue = DownloadableFileType & { id?: string };
+
+// What identifies a sheet in the list
+const sheetKey = (sheet: SheetValue): string => sheet.id || sheet.mediaId || sheet.fileId || sheet.name;
+
 interface SortablePdfItemProps {
-  pdf: { id: string; name: string; fileId: string };
+  pdf: SheetValue & { id: string };
   onRemove: (pdfId: string) => void;
 }
 
@@ -67,7 +74,7 @@ const SortablePdfItem: React.FC<SortablePdfItemProps> = ({
       <div className="downloadable-files__item-content">
         <div className="downloadable-files__item-name">{pdf.name}</div>
         <a
-          href={getPdfUrl(pdf.fileId)}
+          href={getSheetUrl(pdf)}
           target="_blank"
           rel="noopener noreferrer"
           className="downloadable-files__item-link"
@@ -91,8 +98,8 @@ interface DownloadableFilesProps {
   label: string;
   description?: string;
   systemId: string;
-  value: Array<{ id?: string; name: string; fileId: string; orderby: number }>;
-  onChange: (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => void;
+  value: SheetValue[];
+  onChange: (pdfs: DownloadableFileType[]) => void;
 }
 
 export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
@@ -160,7 +167,7 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
 
   const handleDeselect = (pdfId: string) => {
     const updated = selectedPdfs
-      .filter((p) => (p.id || p.fileId) !== pdfId)
+      .filter((p) => sheetKey(p) !== pdfId)
       .map((p, index) => ({ ...p, orderby: index }));
     setSelectedPdfs(updated);
     onChange(updated);
@@ -202,8 +209,8 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = selectedPdfs.findIndex((pdf) => (pdf.id || pdf.fileId) === active.id);
-      const newIndex = selectedPdfs.findIndex((pdf) => (pdf.id || pdf.fileId) === over.id);
+      const oldIndex = selectedPdfs.findIndex((pdf) => sheetKey(pdf) === active.id);
+      const newIndex = selectedPdfs.findIndex((pdf) => sheetKey(pdf) === over.id);
 
       if (oldIndex !== -1 && newIndex !== -1) {
         const reordered = arrayMove(selectedPdfs, oldIndex, newIndex).map(
@@ -238,13 +245,13 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={selectedPdfs.map((p) => p.id || p.fileId)}
+                items={selectedPdfs.map(sheetKey)}
                 strategy={verticalListSortingStrategy}
               >
                 {selectedPdfs.map((pdf) => (
                   <SortablePdfItem
-                    key={pdf.id || pdf.fileId}
-                    pdf={{ ...pdf, id: pdf.id || pdf.fileId }}
+                    key={sheetKey(pdf)}
+                    pdf={{ ...pdf, id: sheetKey(pdf) }}
                     onRemove={handleRemove}
                   />
                 ))}

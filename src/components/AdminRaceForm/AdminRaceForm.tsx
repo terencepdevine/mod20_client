@@ -1,3 +1,4 @@
+import type { DownloadableFileType } from "@mod20/types";
 import React, { useEffect } from "react";
 import { useForm, SubmitHandler, useFieldArray, Controller } from "react-hook-form";
 
@@ -155,9 +156,7 @@ export const AdminRaceForm: React.FC<AdminRaceFormProps> = ({
       onSubmit(data);
     });
 
-  const handleCharacterSheetsChange = (
-    pdfs: Array<{ name: string; fileId: string; orderby: number }>,
-  ) => {
+  const handleCharacterSheetsChange = (pdfs: DownloadableFileType[]) => {
     setValue("characterSheets", pdfs, { shouldDirty: true });
   };
 

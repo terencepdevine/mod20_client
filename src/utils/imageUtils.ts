@@ -1,6 +1,7 @@
 // Utility functions for handling different image versions
 
-import { publicFileUrl } from '../services/apiClient';
+import { DownloadableFileType } from '@mod20/types';
+import { mediaUrl, publicFileUrl } from '../services/apiClient';
 
 export const getImageUrl = (baseFilename: string, imageType: 'gallery' | 'background' | 'thumbnail' | 'original' = 'gallery'): string => {
   if (!baseFilename) return '';
@@ -32,3 +33,7 @@ export const getPdfUrl = (filename: string): string => {
   if (!filename) return '';
   return publicFileUrl(`pdf/library/${filename}`);
 };
+
+/** A character sheet's download: its media library file, else its old PDF library file */
+export const getSheetUrl = (sheet: Pick<DownloadableFileType, 'file' | 'fileId'>): string =>
+  sheet.file ? mediaUrl(sheet.file.url) : getPdfUrl(sheet.fileId ?? '');

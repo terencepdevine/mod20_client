@@ -2,7 +2,7 @@ import React from "react";
 import { DownloadableFileType } from "@mod20/types";
 import { DocumentArrowDownIcon } from "@heroicons/react/20/solid";
 import { Accordion, AccordionItem, IconDownload } from "@mds/ui";
-import { getPdfUrl } from "../../utils/imageUtils";
+import { getSheetUrl } from "../../utils/imageUtils";
 
 interface CharacterSheetsListProps {
   sheets: DownloadableFileType[];
@@ -24,8 +24,8 @@ export const CharacterSheetsList: React.FC<CharacterSheetsListProps> = ({
     >
       {sortedSheets.map((sheet) => (
         <AccordionItem
-          key={sheet.fileId}
-          href={getPdfUrl(sheet.fileId)}
+          key={sheet.mediaId ?? sheet.fileId ?? sheet.name}
+          href={getSheetUrl(sheet)}
           target="_blank"
           rel="noopener noreferrer"
           icon={<IconDownload />}
