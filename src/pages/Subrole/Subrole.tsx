@@ -11,13 +11,13 @@ import { usePowerSystems } from "../../hooks/usePowerSystems";
 import { Heading } from "../../components/Heading";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
-import { useEntityImages } from "../../hooks/useImages";
 import { useSubrole, useSystem } from "../../hooks/useProvider";
 import { SubroleProvider } from "../../provider/SubroleProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { formatProficiencyGrant } from "../../utils/proficiencyUtils";
 import { getRoleLabel, getSubroleLabel } from "../../utils/systemLabels";
 import "./Subrole.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 /**
  * Public page of a subrole (a 5e subclass)
@@ -48,9 +48,6 @@ const SubroleContent: React.FC = () => {
   const { data: powerSystems = [] } = usePowerSystems(systemSlug as string);
   // The subrole's power lists
   const { data: subrolePowers } = usePowers(systemSlug as string, { subrole: subrole?.id }, { enabled: !!subrole });
-
-  const { galleryImageUrls, backgroundImageUrl: subroleBackgroundUrl } = useEntityImages(subrole);
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(systemData);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -111,7 +108,7 @@ const SubroleContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={subrole.name} backgroundImage={subroleBackgroundUrl || systemBackgroundUrl} />
+          <Hero name={subrole.name} backgroundImage={subrole.backgroundImage ?? systemData?.backgroundImage} />
           <div className="content__main wysiwyg">
             {subrole.introduction && (
               <div
@@ -176,7 +173,7 @@ const SubroleContent: React.FC = () => {
         </div>
         <EntitySidebar
           entityName={subrole.name}
-          galleryImageUrls={galleryImageUrls}
+          images={galleryImages(subrole.images)}
           characterSheets={subrole.characterSheets}
           navItems={navItems}
         />

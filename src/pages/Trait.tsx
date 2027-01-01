@@ -7,9 +7,6 @@ import { TraitProvider } from "../provider/TraitProvider";
 import { SystemProvider } from "../provider/SystemProvider";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
-import { useQuery } from "@tanstack/react-query";
-import { getImages } from "../services/apiSystem";
-import { getImageUrl } from "../utils/imageUtils";
 
 const Trait: React.FC = () => {
   const { systemSlug, sectionSlug } = useParams();
@@ -32,12 +29,6 @@ const TraitContent: React.FC = () => {
   const { data: systemData } = useSystem();
   const trait = data as TraitType;
 
-  // Query for media library images to resolve Image IDs for system background
-  const { data: allImages = [] } = useQuery({
-    queryKey: ["images", trait?.system],
-    queryFn: () => getImages(trait?.system),
-    enabled: !!trait?.system,
-  });
 
   // Show loading during navigation
   if (navigation.state === "loading" || !data) {
@@ -53,19 +44,6 @@ const TraitContent: React.FC = () => {
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
-  // Get background image URL for Hero component (system fallback only since traits don't have background images)
-  const getBackgroundImageUrl = (): string | undefined => {
-    // Use system's background image as fallback
-    if (systemData?.backgroundImageId && allImages.length) {
-      const systemBackgroundImage = allImages.find((img) => img.id === systemData.backgroundImageId);
-      if (systemBackgroundImage) {
-        return `${getImageUrl(systemBackgroundImage.filename, 'background')}?t=${Date.now()}`;
-      }
-    }
-    
-    return undefined;
-  };
-
   return (
     <motion.div
       className="content-wrap"
@@ -73,7 +51,7 @@ const TraitContent: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15, ease: "easeOut" }}
     >
-      <Hero name={trait.name} backgroundImage={getBackgroundImageUrl()} />
+      <Hero name={trait.name} backgroundImage={systemData?.backgroundImage} />
       <div className="content">
         <div className="content__main wysiwyg">
           {trait.description && (

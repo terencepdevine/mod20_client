@@ -2,7 +2,6 @@ import { useParams, Link, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
-import { useEntityImages } from "../hooks/useImages";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
 import { Breadcrumbs, type BreadcrumbItem } from "@mds/ui";
@@ -28,7 +27,6 @@ const RolesContent: React.FC = () => {
   const navigation = useNavigation();
   const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: roles = [] } = useRoles(systemSlug as string);
 
   // Show loading during navigation
@@ -69,7 +67,7 @@ const RolesContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={rolesLabel} backgroundImage={systemBackgroundUrl} />
+          <Hero name={rolesLabel} backgroundImage={system?.backgroundImage} />
           <div className="content__main wysiwyg">
             <div className="roles-grid">
               {roles.map((role) => (

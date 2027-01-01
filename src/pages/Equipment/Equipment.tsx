@@ -12,7 +12,6 @@ import { RulesTerm } from "../../components/RulesTerm";
 import Select from "../../components/Select/Select";
 import { WeaponProperties } from "../../components/WeaponProperties";
 import { useEquipmentList } from "../../hooks/useEquipmentList";
-import { useEntityImages } from "../../hooks/useImages";
 import { useSystem } from "../../hooks/useProvider";
 import { useSystemLists } from "../../hooks/useSystemList";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -140,7 +139,6 @@ const Equipment: React.FC = () => {
 const EquipmentContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
   const navigation = useNavigation();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: items, isPending, isError: itemsError, error: itemsErrorMessage } = useEquipmentList(systemSlug);
   // Category orders for the weapon and armor groups, and the rules of
   // weapon properties and masteries (rows carry their names)
@@ -214,7 +212,7 @@ const EquipmentContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={title} backgroundImage={systemBackgroundUrl} hideSpeaker hideMenu />
+          <Hero name={title} backgroundImage={system?.backgroundImage} hideSpeaker hideMenu />
           <div className="content__main equipment">
             <div className="equipment__filters">
               <Search

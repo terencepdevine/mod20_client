@@ -1,16 +1,13 @@
 import { Button, IconDownload, Search, SystemHeader } from "@mds/ui";
 import { useSystem } from "../../hooks/useProvider";
-import { useImages, useImageHelpers } from "../../hooks/useImages";
+import { imageSrc } from "../../utils/mediaImages";
 
 // The current system's header: name, thumbnail, search and downloads
 const SystemPageHeader: React.FC = () => {
   const { data: system } = useSystem();
-  const { data: allImages = [] } = useImages({ systemId: system?.id });
-  const { getThumbnailImageUrl } = useImageHelpers(allImages);
-
-  const thumbnailUrl = system?.introduction?.thumbnailImageId
-    ? getThumbnailImageUrl(system.introduction.thumbnailImageId)
-    : undefined;
+  // Shown at 48 x 48
+  const thumbnail = system?.introduction?.thumbnailImage;
+  const thumbnailUrl = thumbnail ? imageSrc(thumbnail, "thumbnail") : undefined;
 
   return (
     <SystemHeader

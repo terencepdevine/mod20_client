@@ -10,7 +10,6 @@ import Loading from "../../components/Loading/Loading";
 import Select from "../../components/Select/Select";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { useEntityImages } from "../../hooks/useImages";
 import { usePowerCasters } from "../../hooks/usePowerCasters";
 import { usePowers } from "../../hooks/usePowers";
 import { usePowerSystem, useSystem } from "../../hooks/useProvider";
@@ -66,7 +65,6 @@ interface PowersIndexProps {
 
 const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSystem }) => {
   const words = useCastingLabels(powerSystem);
-  const { backgroundImageUrl } = useEntityImages(system);
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState("");
   const [category, setCategory] = useState("");
@@ -128,7 +126,7 @@ const PowersIndex: React.FC<PowersIndexProps> = ({ systemSlug, system, powerSyst
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={title} backgroundImage={backgroundImageUrl} hideSpeaker hideMenu />
+          <Hero name={title} backgroundImage={system?.backgroundImage} hideSpeaker hideMenu />
           <div className="content__main powers-index">
             <p className="powers-index__rules">
               <Link to={`/systems/${system.slug}/power-systems/${powerSystem.slug}`}>{powerSystem.name} rules</Link>

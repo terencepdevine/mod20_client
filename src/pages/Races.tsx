@@ -2,7 +2,6 @@ import { useParams, Link, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
-import { useEntityImages } from "../hooks/useImages";
 import { useRaces } from "../hooks/useRaces";
 import Hero from "../components/Hero/Hero";
 import Loading from "../components/Loading/Loading";
@@ -29,7 +28,6 @@ const RacesContent: React.FC = () => {
   const navigation = useNavigation();
   const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: races = [] } = useRaces(systemSlug as string);
 
   // Show loading during navigation
@@ -76,7 +74,7 @@ const RacesContent: React.FC = () => {
           </div>
           <Hero
             name={racesLabel}
-            backgroundImage={systemBackgroundUrl}
+            backgroundImage={system?.backgroundImage}
             hideSpeaker
             hideMenu
           />
@@ -88,7 +86,6 @@ const RacesContent: React.FC = () => {
                   race={race}
                   subraces={subraces}
                   systemSlug={system.slug}
-                  systemId={system.id}
                 />
               ))}
             </div>

@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { MediaImage } from "@mod20/types";
 import ImageModal from "../ImageModal/ImageModal";
+import { imageDimensions, imageSrc } from "../../utils/mediaImages";
 import "swiper/css";
 import "./ImageGallery.scss";
 import IconImageLarge from "../IconImageLarge/IconImageLarge";
 
 interface ImageGalleryProps {
-  images: string[];
-  basePath?: string; // Prefix for each image; none when images are full addresses
-  alt?: string;
+  images: MediaImage[];
+  // The entry's name: the alt text of images that have none
+  name: string;
 }
 
-const ImageGallery: React.FC<ImageGalleryProps> = ({
-  images,
-  basePath = "",
-  alt = "",
-}) => {
+/**
+ * An entry's gallery at the large size: a grid on desktop, a slider on
+ * phones. Each image is a button that opens the enlarged view.
+ */
+const ImageGallery: React.FC<ImageGalleryProps> = ({ images, name }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -32,6 +34,17 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
     setIsModalOpen(true);
   };
 
+  // Only the first image shows near the top of the page; the rest load as they come into view
+  const picture = (image: MediaImage, index: number, className?: string) => (
+    <img
+      src={imageSrc(image, "large")}
+      {...imageDimensions(image, "large")}
+      alt={image.alt || name}
+      loading={index === 0 ? "eager" : "lazy"}
+      className={className}
+    />
+  );
+
   return (
     <div className="image-gallery">
       {/* Desktop Grid View */}
@@ -39,12 +52,9 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
         {featuredImage && (
           <div className="image-gallery__item image-gallery__item--featured">
             <IconImageLarge className="image-gallery__icon" />
-            <img
-              src={`${basePath}${featuredImage}`}
-              alt={`${alt} 1`}
-              className="image-gallery__image image-gallery__image--clickable"
-              onClick={() => handleImageClick(0)}
-            />
+            <button type="button" className="image-gallery__button" onClick={() => handleImageClick(0)}>
+              {picture(featuredImage, 0, "image-gallery__image image-gallery__image--clickable")}
+            </button>
           </div>
         )}
         {thumbnailImages.length > 0 && (
@@ -55,7 +65,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
 
               return (
                 <div
-                  key={index + 1}
+                  key={image.id}
                   className={`image-gallery__item ${
                     showOverlay ? "image-gallery__item--overlay" : ""
                   }`}
@@ -63,12 +73,9 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
                   {!showOverlay && (
                     <IconImageLarge className="image-gallery__icon" />
                   )}
-                  <img
-                    src={`${basePath}${image}`}
-                    alt={`${alt} ${index + 2}`}
-                    className="image-gallery__image image-gallery__image--clickable"
-                    onClick={() => handleImageClick(index + 1)}
-                  />
+                  <button type="button" className="image-gallery__button" onClick={() => handleImageClick(index + 1)}>
+                    {picture(image, index + 1, "image-gallery__image image-gallery__image--clickable")}
+                  </button>
                   {showOverlay && (
                     <div className="image-gallery__overlay">
                       +{remainingCount}
@@ -94,8 +101,10 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
           className="image-gallery__swiper"
         >
           {images.map((image, index) => (
-            <SwiperSlide key={index} onClick={() => handleImageClick(index)}>
-              <img src={`${basePath}${image}`} alt={`${alt} ${index + 1}`} />
+            <SwiperSlide key={image.id}>
+              <button type="button" className="image-gallery__button" onClick={() => handleImageClick(index)}>
+                {picture(image, index)}
+              </button>
             </SwiperSlide>
           ))}
         </Swiper>
@@ -107,8 +116,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
         onClose={() => setIsModalOpen(false)}
         images={images}
         currentImageIndex={selectedImageIndex}
-        basePath={basePath}
-        alt={alt}
+        name={name}
       />
     </div>
   );

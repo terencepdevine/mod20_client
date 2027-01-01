@@ -3,7 +3,6 @@ import { Link, useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { RoleType } from "@mod20/types";
 import { useRole, useSystem } from "../../hooks/useProvider";
-import { useEntityImages } from "../../hooks/useImages";
 import { RoleProvider } from "../../provider/RoleProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import Hero from "../../components/Hero/Hero";
@@ -23,6 +22,7 @@ import { withArticle } from "../../utils/roleUtils";
 import { hitPointsText } from "../../utils/hitPointsText";
 import Loading from "../../components/Loading/Loading";
 import "./Role.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 const Role: React.FC = () => {
   const { systemSlug, sectionSlug } = useParams();
@@ -51,11 +51,6 @@ const RoleContent: React.FC = () => {
   const { data: rolePowers } = usePowers(systemSlug as string, { role: role?.id }, { enabled: !!role });
   const powers = rolePowers?.powers ?? [];
 
-  const { galleryImageUrls, backgroundImageUrl: roleBackgroundUrl } =
-    useEntityImages(role);
-  const { backgroundImageUrl: systemBackgroundUrl } =
-    useEntityImages(systemData);
-
   // Show loading during navigation
   if (navigation.state === "loading" || !data || !systemData) {
     return (
@@ -70,7 +65,8 @@ const RoleContent: React.FC = () => {
   if (isError && error !== null)
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
-  const backgroundImageUrl = roleBackgroundUrl || systemBackgroundUrl;
+  // The role's background, else the system's
+  const backgroundImage = role.backgroundImage ?? systemData.backgroundImage;
 
   const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -129,7 +125,7 @@ const RoleContent: React.FC = () => {
               <Breadcrumbs items={breadcrumbs} />
             </div>
           )}
-          <Hero name={role.name} backgroundImage={backgroundImageUrl} />
+          <Hero name={role.name} backgroundImage={backgroundImage} />
           <div className="content__main wysiwyg">
             {role.introduction && (
               <div
@@ -263,7 +259,7 @@ const RoleContent: React.FC = () => {
         </div>
         <EntitySidebar
           entityName={role.name}
-          galleryImageUrls={galleryImageUrls}
+          images={galleryImages(role.images)}
           characterSheets={role.characterSheets}
           navItems={navItems}
         />

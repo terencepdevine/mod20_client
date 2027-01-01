@@ -8,7 +8,6 @@ import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import Select from "../../components/Select/Select";
 import { useFeats } from "../../hooks/useFeats";
-import { useEntityImages } from "../../hooks/useImages";
 import { useSystem } from "../../hooks/useProvider";
 import { useSystemList } from "../../hooks/useSystemList";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -38,7 +37,6 @@ const Feats: React.FC = () => {
 const FeatsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
   const navigation = useNavigation();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: feats, isPending, isError: featsError, error: featsErrorMessage } = useFeats(systemSlug);
   const { data: categories = [] } = useSystemList(systemSlug, "feat-categories");
   const [params, setParams] = useSearchParams();
@@ -85,7 +83,7 @@ const FeatsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={title} backgroundImage={systemBackgroundUrl} hideSpeaker hideMenu />
+          <Hero name={title} backgroundImage={system?.backgroundImage} hideSpeaker hideMenu />
           <div className="content__main feats">
             <div className="feats__filters">
               <Search
