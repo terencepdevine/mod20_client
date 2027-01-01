@@ -9,7 +9,8 @@ import {
   XMarkIcon,
 } from "@heroicons/react/16/solid";
 import "./MediaLibraryImageField.scss";
-import { getImageUrl } from "../../utils/imageUtils";
+import { ImageMediaType } from "@mod20/types";
+import { imageDimensions, imageSrc } from "../../utils/mediaImages";
 import {
   DndContext,
   closestCenter,
@@ -30,11 +31,9 @@ import { CSS } from "@dnd-kit/utilities";
 import FormGroup from "../FormGroup";
 import Card from "../Card/Card";
 
-// Helper function to get image URL (now imported from utils)
-
 // Sortable Image Item Component
 const SortableImageItem: React.FC<{
-  image: any;
+  image: ImageMediaType;
   index: number;
   handleRemove: (imageId: string) => void;
   isUpdating: boolean;
@@ -83,13 +82,14 @@ const SortableImageItem: React.FC<{
         <Bars2Icon />
       </div>
       <img
-        src={getImageUrl(image.filename, 'gallery')}
+        src={imageSrc(image, "thumbnail")}
+        {...imageDimensions(image, "thumbnail")}
         alt={image.alt || `Image ${index + 1}`}
         className="media-field__item-image"
       />
       <div className="media-field__item-content">
         <div className="media-field__item-title">
-          {image.alt || image.filename || `Image ${index + 1}`}
+          {image.title || `Image ${index + 1}`}
         </div>
       </div>
       <button
@@ -169,6 +169,7 @@ export const MediaLibraryImageField: React.FC<MediaLibraryImageFieldProps> = ({
   // Single Image Field Design
   if (!isMultiple) {
     const image = currentImages[0];
+    const previewSize = type === "background" ? "hero" : "thumbnail";
     const fieldId = `media-field-${fieldKey}`;
 
     return (
@@ -181,14 +182,16 @@ export const MediaLibraryImageField: React.FC<MediaLibraryImageFieldProps> = ({
           <Card className="media-field__content">
             {image ? (
               <>
+                {/* A background shows cropped wide, as pages show it; other images whole */}
                 <img
-                  src={getImageUrl(image.filename, type as 'gallery' | 'background')}
+                  src={imageSrc(image, previewSize)}
+                  {...imageDimensions(image, previewSize)}
                   alt={image.alt || label}
                   className="media-field__image"
                 />
                 <div className="media-field__title-wrapper">
                   <div className="media-field__title">
-                    {image.alt || image.filename || "Untitled"}
+                    {image.title || "Untitled"}
                   </div>
                   <button
                     onClick={() => handleRemove(image.id)}

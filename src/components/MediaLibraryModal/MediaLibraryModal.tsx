@@ -3,7 +3,7 @@ import { MediaLibraryModalProps } from "../../types/ImageField";
 import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
 import { useAuth } from "../../contexts/AuthContext";
-import { getImageUrl } from "../../utils/imageUtils";
+import { imageDimensions, imageSrc } from "../../utils/mediaImages";
 import "./MediaLibraryModal.scss";
 
 // The formats the API accepts (no SVG)
@@ -196,12 +196,14 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                       className={`modal-media-library-item ${isInField ? "in-field" : ""}`}
                     >
                       <img
-                        src={getImageUrl(image.filename, "original")}
-                        alt={image.alt || image.originalName}
+                        src={imageSrc(image, "thumbnail")}
+                        {...imageDimensions(image, "thumbnail")}
+                        alt={image.alt || image.title}
+                        loading="lazy"
                         className="modal-media-library-image"
                       />
                       <div className="modal-media-library-overlay">
-                        <p className="image-name">{image.originalName}</p>
+                        <p className="image-name">{image.title}</p>
                         <div className="modal-media-library-buttons">
                           {isInField ? (
                             <Button
@@ -235,7 +237,7 @@ const MediaLibraryModal: React.FC<MediaLibraryModalProps> = ({
                             <Button
                               type="button"
                               onClick={() =>
-                                onDeleteImage(imageId, image.originalName)
+                                onDeleteImage(imageId, image.title)
                               }
                               variant="danger"
                               size="s"

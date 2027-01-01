@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { PdfType } from "@mod20/types";
+import { PdfMediaType } from "@mod20/types";
 import { Button } from "@mds/ui";
 import { toast } from "react-toastify";
 import { useAuth } from "../../contexts/AuthContext";
@@ -9,7 +9,7 @@ import "./PdfLibraryModal.scss";
 interface PdfLibraryModalProps {
   isOpen: boolean;
   title: string;
-  libraryPdfs: PdfType[];
+  libraryPdfs: PdfMediaType[];
   selectedPdfIds: string[];
   onClose: () => void;
   onSelect: (pdfId: string) => void;
@@ -195,7 +195,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
                       </div>
                       <div className="pdf-library-info">
                         <p className="pdf-name">
-                          {pdf.alt || pdf.originalName}
+                          {pdf.title}
                         </p>
                         <p className="pdf-size">
                           {formatFileSize(pdf.fileSize)}
@@ -222,7 +222,7 @@ const PdfLibraryModal: React.FC<PdfLibraryModalProps> = ({
                         {isAdmin && (
                           <Button
                             type="button"
-                            onClick={() => onDelete(pdf.id, pdf.originalName)}
+                            onClick={() => onDelete(pdf.id, pdf.title)}
                             variant="danger"
                           >
                             Delete

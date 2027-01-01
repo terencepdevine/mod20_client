@@ -2,17 +2,12 @@ import { useState } from 'react';
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "../query/queryClient";
 import { toast } from "react-toastify";
-import { ImageType } from "@mod20/types";
-import { 
-  getImages, 
-  uploadImage, 
-  deleteImage 
-} from '../services/apiSystem';
+import { ImageMediaType } from "@mod20/types";
+import { deleteMediaFile, getMediaFiles, uploadMediaFile } from "../services/apiMedia";
 
 import { ImageFieldConfig } from '../components/MediaLibrary/types';
 
 interface UseMediaLibraryProps {
-  entityType: string; // e.g., 'role', 'system', 'race'
   entityData: any; // Current entity data
   updateEntity: (fieldKey: string, value: any) => Promise<any>; // Function to update entity
   systemId?: string; // System ID for filtering images
@@ -23,8 +18,10 @@ const getNestedValue = (obj: any, path: string): any => {
   return path.split('.').reduce((current, key) => current?.[key], obj);
 };
 
+// The system's images in the media library
+const libraryKey = (systemId?: string) => ["media", systemId, "image"];
+
 export const useMediaLibrary = ({
-  entityType,
   entityData,
   updateEntity,
   systemId
@@ -42,67 +39,62 @@ export const useMediaLibrary = ({
   // Load media library filtered by system if systemId is provided
   // For new systems (systemId is undefined), return empty array instead of all images
   const { data: mediaLibraryImages = [], isLoading: isLoadingImages, error: imagesError } = useQuery({
-    queryKey: ["images", systemId],
-    queryFn: () => {
+    queryKey: libraryKey(systemId),
+    queryFn: (): Promise<ImageMediaType[]> => {
       // For new systems without a systemId, return empty array
       if (!systemId) {
         return Promise.resolve([]);
       }
-      return getImages(systemId);
+      return getMediaFiles(systemId, "image");
     },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,
   });
 
-  // Mutation for uploading multiple images to media library
+  // Uploads images to the media library, one request per file: the ones
+  // that work are kept, and each one that fails is named with the API's message
   const { mutate: uploadToMediaLibraryMutation, isPending: isUploading } = useMutation({
-    mutationFn: async ({ files, imageType }: { files: File[], imageType?: string }) => {
-      const uploadPromises = files.map(async (file) => {
-        const formData = new FormData();
-        formData.append("image", file);
-        formData.append("alt", `${entityType} image`);
-        formData.append("description", `Image for ${entityType}`);
-        if (systemId) {
-          formData.append("system", systemId);
-        }
-        if (imageType) {
-          formData.append("imageType", imageType);
-        }
-        return await uploadImage(formData);
-      });
-      return await Promise.all(uploadPromises);
+    mutationFn: async ({ files }: { files: File[] }) => {
+      if (!systemId) throw new Error("Save the system before uploading images");
+      const results = await Promise.allSettled(files.map((file) => uploadMediaFile(file, systemId)));
+      return results.map((result, index) => ({ file: files[index], result }));
     },
-    onSuccess: (results) => {
-      const count = results.length;
-      toast(`${count} image${count > 1 ? 's' : ''} uploaded successfully!`);
-      queryClient.invalidateQueries({ queryKey: ["images", systemId] });
+    onSuccess: (uploads) => {
+      const count = uploads.filter(({ result }) => result.status === "fulfilled").length;
+      if (count) toast(`${count} image${count > 1 ? 's' : ''} uploaded successfully!`);
+      for (const { file, result } of uploads) {
+        if (result.status === "rejected") toast.error(`"${file.name}" wasn't uploaded: ${(result.reason as Error).message}`);
+      }
     },
     onError: (err: Error) => {
       toast.error(`Upload failed: ${err.message}`);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: libraryKey(systemId) });
     },
   });
 
   // Permanently deletes an image from the media library. The API refuses
   // while anything uses it, and its message says what does.
   const { mutate: deleteImageMutation } = useMutation({
-    mutationFn: deleteImage,
+    mutationFn: deleteMediaFile,
     onMutate: async (imageId: string) => {
-      await queryClient.cancelQueries({ queryKey: ["images", systemId] });
-      const previousImages = queryClient.getQueryData<ImageType[]>(["images", systemId]);
+      await queryClient.cancelQueries({ queryKey: libraryKey(systemId) });
+      const previousImages = queryClient.getQueryData<ImageMediaType[]>(libraryKey(systemId));
       // Optimistically take it out of the library
-      queryClient.setQueryData<ImageType[]>(["images", systemId], (old) =>
+      queryClient.setQueryData<ImageMediaType[]>(libraryKey(systemId), (old) =>
         Array.isArray(old) ? old.filter((image) => image.id !== imageId) : old,
       );
       return { previousImages };
     },
     onError: (err: Error, _imageId, context) => {
       if (context?.previousImages) {
-        queryClient.setQueryData(["images", systemId], context.previousImages);
+        queryClient.setQueryData(libraryKey(systemId), context.previousImages);
       }
       toast.error(err.message);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["images", systemId] });
+      queryClient.invalidateQueries({ queryKey: libraryKey(systemId) });
     },
   });
 
@@ -163,7 +155,7 @@ export const useMediaLibrary = ({
   });
 
   // Helper function to get images for a specific field
-  const getImagesForField = (config: ImageFieldConfig): ImageType[] => {
+  const getImagesForField = (config: ImageFieldConfig): ImageMediaType[] => {
     if (!Array.isArray(mediaLibraryImages) || !mediaLibraryImages.length || !entityData) {
       return [];
     }
@@ -186,7 +178,7 @@ export const useMediaLibrary = ({
     // Return images in the correct order
     const fieldImages = imageIdentifiers.map(imageId => 
       mediaLibraryImages.find(img => img.id === imageId)
-    ).filter(Boolean) as ImageType[];
+    ).filter(Boolean) as ImageMediaType[];
     
     return fieldImages;
   };

@@ -5,7 +5,6 @@ import { useMediaLibrary } from '../../hooks/useMediaLibrary';
 import { MediaLibraryProviderProps, MediaLibraryContextType, ImageFieldConfig } from './types';
 
 export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
-  entityType,
   entityData,
   updateEntity,
   isUpdating = false,
@@ -25,7 +24,7 @@ export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
     uploadToMediaLibraryMutation,
     openModal,
     closeModal,
-  } = useMediaLibrary({ entityType, entityData, updateEntity, systemId });
+  } = useMediaLibrary({ entityData, updateEntity, systemId });
 
   // Simplified modal handlers
   const handleModalAddImage = (imageId: string) => {
@@ -84,7 +83,7 @@ export const MediaLibraryProvider: React.FC<MediaLibraryProviderProps> = ({
           onAddImage={handleModalAddImage}
           onRemoveImage={handleModalRemoveImage}
           onDeleteImage={handleImageDelete}
-          onUpload={(files: File[]) => uploadToMediaLibraryMutation({ files, imageType: modalState.config?.type })}
+          onUpload={(files: File[]) => uploadToMediaLibraryMutation({ files })}
           isLoadingImages={isLoadingImages}
           imagesError={imagesError}
           isUploading={isUploading}

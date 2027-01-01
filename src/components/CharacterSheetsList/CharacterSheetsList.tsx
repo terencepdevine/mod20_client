@@ -2,7 +2,7 @@ import React from "react";
 import { DownloadableFileType } from "@mod20/types";
 import { DocumentArrowDownIcon } from "@heroicons/react/20/solid";
 import { Accordion, AccordionItem, IconDownload } from "@mds/ui";
-import { getSheetUrl } from "../../utils/imageUtils";
+import { getSheetUrl } from "../../utils/mediaImages";
 
 interface CharacterSheetsListProps {
   sheets: DownloadableFileType[];
