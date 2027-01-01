@@ -1,9 +1,6 @@
-/* Hide scrollbars */
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-}
+@use "@mds/ui/mixins/scrollbar" as *;
 
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+// The MDS scrollbar on every scrolling element
+* {
+  @include scrollbar;
 }
