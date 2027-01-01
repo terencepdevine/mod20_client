@@ -61,6 +61,7 @@ export const resolveRaceWithParent = (
     lore: list(race.lore, parent.lore),
     images: list(race.images ?? [], parent.images ?? []),
     backgroundImageId: race.backgroundImageId || parent.backgroundImageId,
+    backgroundImage: race.backgroundImageId ? race.backgroundImage : parent.backgroundImage,
     characterSheets: list(race.characterSheets ?? [], parent.characterSheets ?? []),
     parentTraits: parent.traits.filter((link) => !hidden.has(link.trait.id)),
   };

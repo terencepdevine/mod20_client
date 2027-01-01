@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { DownloadableFileType } from "@mod20/types";
+import { DownloadableFileType, MediaImage } from "@mod20/types";
 import ImageGallery from "../ImageGallery/ImageGallery";
 import CharacterSheetsList from "../CharacterSheetsList";
 import IconSection from "../IconSection/IconSection";
@@ -12,14 +12,14 @@ interface NavItem {
 
 interface EntitySidebarProps {
   entityName: string;
-  galleryImageUrls: string[];
+  images: MediaImage[]; // The gallery, in order
   characterSheets?: DownloadableFileType[];
   navItems: NavItem[];
 }
 
 export const EntitySidebar: React.FC<EntitySidebarProps> = ({
   entityName,
-  galleryImageUrls,
+  images,
   characterSheets,
   navItems,
 }) => {
@@ -61,13 +61,7 @@ export const EntitySidebar: React.FC<EntitySidebarProps> = ({
 
   return (
     <div className="content__sidebar">
-      {galleryImageUrls.length > 0 && (
-        <ImageGallery
-          images={galleryImageUrls}
-          basePath=""
-          alt={`${entityName} images`}
-        />
-      )}
+      {images.length > 0 && <ImageGallery images={images} name={entityName} />}
 
       {characterSheets && characterSheets.length > 0 && (
         <CharacterSheetsList sheets={characterSheets} />

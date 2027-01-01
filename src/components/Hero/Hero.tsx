@@ -1,9 +1,12 @@
 import "./Hero.scss";
+import { MediaImage } from "@mod20/types";
 import { ButtonGroup, ButtonGroupItem, IconEllipsisVertical, IconPlay } from "@mds/ui";
+import { imageDimensions, imageSrc } from "../../utils/mediaImages";
 
 interface HeroProps {
   name: string;
-  backgroundImage?: string;
+  // Shown at its hero size (1920 x 530) behind the title
+  backgroundImage?: MediaImage;
   hideSpeaker?: boolean;
   hideMenu?: boolean;
 }
@@ -26,7 +29,13 @@ const Hero: React.FC<HeroProps> = ({
   return (
     <div className="hero">
       {backgroundImage && (
-        <img src={backgroundImage} alt="" className="hero__background-image" />
+        // At the top of the page, so loaded straight away; decoration unless it has alt text
+        <img
+          src={imageSrc(backgroundImage, "hero")}
+          {...imageDimensions(backgroundImage, "hero")}
+          alt={backgroundImage.alt}
+          className="hero__background-image"
+        />
       )}
       <div className="hero__content">
         <div className="hero__title-wrapper">

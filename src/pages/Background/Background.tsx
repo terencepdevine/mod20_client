@@ -10,7 +10,6 @@ import { Heading } from "../../components/Heading";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import { StartingEquipmentText } from "../../components/StartingEquipmentText";
-import { useEntityImages } from "../../hooks/useImages";
 import { useBackground, useSystem } from "../../hooks/useProvider";
 import { BackgroundProvider } from "../../provider/BackgroundProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -22,6 +21,7 @@ import {
 import { hasText } from "../../utils/htmlUtils";
 import { getBackgroundLabel, getFeatLabel, getLabel } from "../../utils/systemLabels";
 import "./Background.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 /**
  * Public page of one background, in the 2024 layout: Ability Scores, Feat,
@@ -45,8 +45,6 @@ const BackgroundContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: background, isError, error } = useBackground();
   const { data: system } = useSystem();
-  const { galleryImageUrls, backgroundImageUrl } = useEntityImages(background);
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -134,7 +132,7 @@ const BackgroundContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={background.name} backgroundImage={backgroundImageUrl || systemBackgroundUrl} />
+          <Hero name={background.name} backgroundImage={background.backgroundImage ?? system?.backgroundImage} />
           <div className="content__main wysiwyg background-page">
             {rows.length > 0 && (
               <dl id="traits" className="background-page__traits">
@@ -167,7 +165,7 @@ const BackgroundContent: React.FC = () => {
         </div>
         <EntitySidebar
           entityName={background.name}
-          galleryImageUrls={galleryImageUrls}
+          images={galleryImages(background.images)}
           characterSheets={background.characterSheets}
           navItems={navItems}
         />

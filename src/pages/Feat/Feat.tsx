@@ -7,7 +7,6 @@ import { FeatureEntry } from "../../components/FeatureEntry";
 import { Heading } from "../../components/Heading";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
-import { useEntityImages } from "../../hooks/useImages";
 import { useFeat, useSystem } from "../../hooks/useProvider";
 import { FeatProvider } from "../../provider/FeatProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -17,6 +16,7 @@ import { hasText } from "../../utils/htmlUtils";
 import { formatProficiencyGrant } from "../../utils/proficiencyUtils";
 import { getFeatLabel } from "../../utils/systemLabels";
 import "./Feat.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 /**
  * Public page of one feat: its category line with prerequisites, benefits,
@@ -40,8 +40,6 @@ const FeatContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: feat, isError, error } = useFeat();
   const { data: system } = useSystem();
-  const { galleryImageUrls } = useEntityImages(feat);
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -78,7 +76,7 @@ const FeatContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={feat.name} backgroundImage={systemBackgroundUrl} />
+          <Hero name={feat.name} backgroundImage={system?.backgroundImage} />
           <div className="content__main wysiwyg feat">
             <p className="feat__category text-m--italic">{formatFeatCategoryLine(feat, featLabel)}</p>
 
@@ -117,7 +115,7 @@ const FeatContent: React.FC = () => {
             ))}
           </div>
         </div>
-        <EntitySidebar entityName={feat.name} galleryImageUrls={galleryImageUrls} navItems={navItems} />
+        <EntitySidebar entityName={feat.name} images={galleryImages(feat.images)} navItems={navItems} />
       </div>
     </motion.div>
   );

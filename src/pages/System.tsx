@@ -2,7 +2,6 @@ import { Link, useParams, useNavigation } from "react-router-dom";
 import { motion } from "motion/react";
 import { SystemProvider } from "../provider/SystemProvider";
 import { useSystem } from "../hooks/useProvider";
-import { useEntityImages } from "../hooks/useImages";
 import { useRaces } from "../hooks/useRaces";
 import { useRoles } from "../hooks/useRoles";
 import Hero from "../components/Hero/Hero";
@@ -30,7 +29,6 @@ const SystemContent: React.FC = () => {
   const navigation = useNavigation();
   const { systemSlug } = useParams();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl } = useEntityImages(system);
   // Base races only; subraces are on their race's page
   const { data: races = [] } = useRaces(systemSlug as string);
   const { data: roles = [] } = useRoles(systemSlug as string);
@@ -61,7 +59,7 @@ const SystemContent: React.FC = () => {
         <div className="content__main-wrapper">
           <Hero
             name={system.name}
-            backgroundImage={backgroundImageUrl}
+            backgroundImage={system?.backgroundImage}
           />
           <div className="content__main wysiwyg">
             {system.introduction?.introduction && (

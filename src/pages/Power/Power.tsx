@@ -8,13 +8,13 @@ import EntitySidebar from "../../components/EntitySidebar";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import { useCastingLabels } from "../../hooks/useCastingLabels";
-import { useEntityImages } from "../../hooks/useImages";
 import { usePower, useSystem } from "../../hooks/useProvider";
 import { PowerProvider } from "../../provider/PowerProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { hasText } from "../../utils/htmlUtils";
 import { effectText, powerText, saveText } from "../../utils/powerText";
 import "./Power.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 /**
  * Public page of one power, worded like a 2024 spell: "Level 3 Evocation
@@ -55,8 +55,6 @@ const PowerContent: React.FC = () => {
 
 const PowerView: React.FC<{ power: PowerType; system: SystemType }> = ({ power, system }) => {
   const words = useCastingLabels(power.powerSystem);
-  const { galleryImageUrls } = useEntityImages(power);
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const texts = powerText(power, words, system.gameplay);
 
   const rows = [
@@ -88,7 +86,7 @@ const PowerView: React.FC<{ power: PowerType; system: SystemType }> = ({ power, 
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={power.name} backgroundImage={systemBackgroundUrl} />
+          <Hero name={power.name} backgroundImage={system?.backgroundImage} />
           <div className="content__main wysiwyg power-page">
             <p className="power-page__tier-line">{texts.tierLine}</p>
             <dl className="power-page__stats">
@@ -112,7 +110,7 @@ const PowerView: React.FC<{ power: PowerType; system: SystemType }> = ({ power, 
             )}
           </div>
         </div>
-        <EntitySidebar entityName={power.name} galleryImageUrls={galleryImageUrls} navItems={[]} />
+        <EntitySidebar entityName={power.name} images={galleryImages(power.images)} navItems={[]} />
       </div>
     </motion.div>
   );

@@ -6,7 +6,6 @@ import { Breadcrumbs, Search, type BreadcrumbItem } from "@mds/ui";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import { useBackgrounds } from "../../hooks/useBackgrounds";
-import { useEntityImages } from "../../hooks/useImages";
 import { useSystem } from "../../hooks/useProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
 import { formatBackgroundSummary } from "../../utils/backgroundUtils";
@@ -34,7 +33,6 @@ const Backgrounds: React.FC = () => {
 const BackgroundsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) => {
   const navigation = useNavigation();
   const { data: system, isError, error } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
   const { data: backgrounds, isPending, isError: listError, error: listErrorMessage } = useBackgrounds(systemSlug);
   const [search, setSearch] = useState("");
 
@@ -70,7 +68,7 @@ const BackgroundsContent: React.FC<{ systemSlug: string }> = ({ systemSlug }) =>
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={title} backgroundImage={systemBackgroundUrl} hideSpeaker hideMenu />
+          <Hero name={title} backgroundImage={system?.backgroundImage} hideSpeaker hideMenu />
           <div className="content__main backgrounds">
             <Search
               className="backgrounds__search"

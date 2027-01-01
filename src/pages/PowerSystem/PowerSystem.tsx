@@ -7,7 +7,6 @@ import { PowerSystemType, ResourceTable } from "@mod20/types";
 import { Heading } from "../../components/Heading";
 import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
-import { useEntityImages } from "../../hooks/useImages";
 import { usePowerSystem, useSystem } from "../../hooks/useProvider";
 import { PowerSystemProvider } from "../../provider/PowerSystemProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -98,7 +97,6 @@ const PowerSystemContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: powerSystem, isError, error } = usePowerSystem();
   const { data: system } = useSystem();
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -162,7 +160,7 @@ const PowerSystemContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={powerSystem.name} backgroundImage={systemBackgroundUrl} hideSpeaker hideMenu />
+          <Hero name={powerSystem.name} backgroundImage={system?.backgroundImage} hideSpeaker hideMenu />
           <div className="content__main wysiwyg power-system-page">
             {facts.length > 0 && (
               <dl className="power-system-page__facts">

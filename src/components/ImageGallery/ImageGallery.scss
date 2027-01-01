@@ -71,6 +71,21 @@
     }
   }
 
+  // Each image opens the enlarged view: a button with nothing of its own to show
+  &__button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--border-width-m) solid var(--border-focus);
+      outline-offset: calc(-1 * var(--border-width-m));
+    }
+  }
+
   &__image {
     width: 100%;
     height: auto;
@@ -113,6 +128,10 @@
 
       &-active {
         opacity: 1;
+      }
+
+      .image-gallery__button {
+        height: 100%;
       }
 
       img {

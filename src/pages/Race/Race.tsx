@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { RaceTraitType } from "@mod20/types";
 import { useRace, useSystem } from "../../hooks/useProvider";
-import { useEntityImages } from "../../hooks/useImages";
 import { formatTraitBadges, resolveRaceWithParent } from "../../utils/raceDisplay";
 import { hasText } from "../../utils/htmlUtils";
 import { generateSlug } from "../../utils/slugUtils";
@@ -25,6 +24,7 @@ import { RaceStatBlock } from "../../components/RaceStatBlock";
 import { FeatGrantText } from "../../components/FeatGrantText";
 import { PowerGrantText } from "../../components/PowerGrantText";
 import "./Race.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 const Race: React.FC = () => {
   const { systemSlug, sectionSlug } = useParams();
@@ -105,11 +105,6 @@ const RaceContent: React.FC = () => {
       ? resolveRaceWithParent(data, parentData)
       : null;
 
-  const { backgroundImageUrl: raceBackgroundUrl, galleryImageUrls } =
-    useEntityImages(race);
-  const { backgroundImageUrl: systemBackgroundUrl } =
-    useEntityImages(systemData);
-
   if (isError && error !== null) {
     return <h1>Error: {error.message || "Something went wrong"}</h1>;
   }
@@ -128,7 +123,8 @@ const RaceContent: React.FC = () => {
     );
   }
 
-  const backgroundImageUrl = raceBackgroundUrl || systemBackgroundUrl;
+  // The race's background (a subrace's parent's, when it has none), else the system's
+  const backgroundImage = race.backgroundImage ?? systemData?.backgroundImage;
   const racesPath = `/systems/${systemSlug}/races`;
 
   // Page anchors: {prefix}-{title slug}, numbered when two titles match
@@ -189,7 +185,7 @@ const RaceContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={race.name} backgroundImage={backgroundImageUrl} />
+          <Hero name={race.name} backgroundImage={backgroundImage} />
 
           <div className="content__main wysiwyg race-page">
             {hasText(race.introduction) && (
@@ -257,7 +253,7 @@ const RaceContent: React.FC = () => {
                 </Heading>
                 <div className="race-card-grid">
                   {subraces.map((subrace) => (
-                    <RaceCard key={subrace.id} race={subrace} systemSlug={systemSlug as string} systemId={race.system} />
+                    <RaceCard key={subrace.id} race={subrace} systemSlug={systemSlug as string} />
                   ))}
                 </div>
               </section>
@@ -275,7 +271,7 @@ const RaceContent: React.FC = () => {
         </div>
         <EntitySidebar
           entityName={race.name}
-          galleryImageUrls={galleryImageUrls}
+          images={galleryImages(race.images)}
           characterSheets={race.characterSheets}
           navItems={navItems}
         />

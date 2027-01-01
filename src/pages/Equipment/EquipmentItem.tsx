@@ -11,7 +11,6 @@ import Hero from "../../components/Hero/Hero";
 import Loading from "../../components/Loading/Loading";
 import { RulesTerm } from "../../components/RulesTerm";
 import { WeaponProperties } from "../../components/WeaponProperties";
-import { useEntityImages } from "../../hooks/useImages";
 import { useEquipment, useSystem } from "../../hooks/useProvider";
 import { EquipmentProvider } from "../../provider/EquipmentProvider";
 import { SystemProvider } from "../../provider/SystemProvider";
@@ -26,6 +25,7 @@ import {
 import { hasText } from "../../utils/htmlUtils";
 import { getEquipmentLabel } from "../../utils/systemLabels";
 import "./Equipment.scss";
+import { galleryImages } from "../../utils/mediaImages";
 
 // Where a property's or mastery's rules are on the page
 const rulesId = (id: string) => `rules-${id}`;
@@ -52,8 +52,6 @@ const EquipmentItemContent: React.FC = () => {
   const navigation = useNavigation();
   const { data: item, isError, error } = useEquipment();
   const { data: system } = useSystem();
-  const { galleryImageUrls } = useEntityImages(item);
-  const { backgroundImageUrl: systemBackgroundUrl } = useEntityImages(system);
 
   if (isError && error !== null) return <h1>Error: {error.message || "Something went wrong"}</h1>;
 
@@ -92,7 +90,7 @@ const EquipmentItemContent: React.FC = () => {
           <div className="content__breadcrumbs">
             <Breadcrumbs items={breadcrumbs} />
           </div>
-          <Hero name={item.name} backgroundImage={systemBackgroundUrl} />
+          <Hero name={item.name} backgroundImage={system?.backgroundImage} />
           <div className="content__main wysiwyg equipment">
             <StatBlock item={item} system={system} />
 
@@ -131,7 +129,7 @@ const EquipmentItemContent: React.FC = () => {
             )}
           </div>
         </div>
-        <EntitySidebar entityName={item.name} galleryImageUrls={galleryImageUrls} navItems={navItems} />
+        <EntitySidebar entityName={item.name} images={galleryImages(item.images)} navItems={navItems} />
       </div>
     </motion.div>
   );
