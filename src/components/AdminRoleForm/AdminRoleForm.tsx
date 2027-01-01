@@ -1,3 +1,4 @@
+import type { DownloadableFileType } from "@mod20/types";
 import React from "react";
 import { Link } from "react-router-dom";
 import { Controller, useForm, useWatch, SubmitHandler } from "react-hook-form";
@@ -130,7 +131,7 @@ export const AdminRoleForm: React.FC<AdminRoleFormProps> = ({
     onSubmit(data);
   };
 
-  const handleCharacterSheetsChange = (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => {
+  const handleCharacterSheetsChange = (pdfs: DownloadableFileType[]) => {
     setValue("characterSheets", pdfs, { shouldDirty: true });
   };
 

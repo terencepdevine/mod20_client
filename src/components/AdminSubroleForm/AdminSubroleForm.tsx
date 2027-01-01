@@ -1,3 +1,4 @@
+import type { DownloadableFileType } from "@mod20/types";
 import React from "react";
 import { Controller, useForm, SubmitHandler } from "react-hook-form";
 
@@ -71,7 +72,7 @@ export const AdminSubroleForm: React.FC<AdminSubroleFormProps> = ({
 
   const handleFormSubmit: SubmitHandler<SubroleFormData> = (data) => onSubmit(data);
 
-  const handleCharacterSheetsChange = (pdfs: Array<{ name: string; fileId: string; orderby: number }>) => {
+  const handleCharacterSheetsChange = (pdfs: DownloadableFileType[]) => {
     setValue("characterSheets", pdfs, { shouldDirty: true });
   };
 
