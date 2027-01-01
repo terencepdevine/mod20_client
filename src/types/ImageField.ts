@@ -1,15 +1,4 @@
-import { ImageType } from "@mod20/types";
-
-export interface ImageFieldProps {
-  label: string;
-  description: string;
-  isMultiple: boolean;
-  maxCount?: number;
-  currentImages: ImageType[];
-  onAddImage: () => void; // Just triggers modal open
-  onRemoveImage: (imageId: string) => void;
-  isLoading?: boolean;
-}
+import { ImageMediaType } from "@mod20/types";
 
 export interface MediaLibraryModalProps {
   isOpen: boolean;
@@ -17,8 +6,8 @@ export interface MediaLibraryModalProps {
   label: string; // e.g., "Featured Images" - used for button text
   isMultiple: boolean;
   maxCount?: number;
-  mediaLibraryImages: ImageType[];
-  currentImages: ImageType[];
+  mediaLibraryImages: ImageMediaType[];
+  currentImages: ImageMediaType[];
   onClose: () => void;
   onAddImage: (imageId: string) => void;
   onRemoveImage: (imageId: string) => void;
@@ -26,10 +15,5 @@ export interface MediaLibraryModalProps {
   onUpload: (files: File[]) => void;
   isLoadingImages?: boolean;
   imagesError?: Error | null;
-  isUploading?: boolean;
-}
-
-export interface ImageUploadFieldProps {
-  onUpload: (files: File[]) => void;
   isUploading?: boolean;
 }

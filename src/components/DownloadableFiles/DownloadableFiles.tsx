@@ -7,13 +7,9 @@ import Label from "../Label/Label";
 import FormGroup from "../FormGroup";
 import Card from "../Card/Card";
 import PdfLibraryModal from "../PdfLibraryModal/PdfLibraryModal";
-import {
-  getPdfsBySystem,
-  uploadPdf,
-  deletePdf,
-} from "../../services/apiPdf";
+import { deleteMediaFile, getMediaFiles, uploadMediaFile } from "../../services/apiMedia";
 import { DownloadableFileType } from "@mod20/types";
-import { getSheetUrl } from "../../utils/imageUtils";
+import { getSheetUrl } from "../../utils/mediaImages";
 import {
   DndContext,
   closestCenter,
@@ -38,6 +34,11 @@ type SheetValue = DownloadableFileType & { id?: string };
 
 // What identifies a sheet in the list
 const sheetKey = (sheet: SheetValue): string => sheet.id || sheet.mediaId || sheet.fileId || sheet.name;
+
+// A sheet as it's saved: its media library PDF, without the old file name
+// once it has one
+const savedSheet = ({ fileId, ...sheet }: SheetValue): DownloadableFileType =>
+  sheet.mediaId ? sheet : { ...sheet, fileId };
 
 interface SortablePdfItemProps {
   pdf: SheetValue & { id: string };
@@ -118,18 +119,26 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
     setSelectedPdfs(value);
   }, [value]);
 
+  const save = (sheets: SheetValue[]) => {
+    setSelectedPdfs(sheets);
+    onChange(sheets.map(savedSheet));
+  };
+
+  // The system's PDFs in the media library
+  const libraryKey = ["media", systemId, "pdf"];
+
   // Fetch PDFs for this system
   const { data: libraryPdfs = [] } = useQuery({
-    queryKey: ["pdfs", systemId],
-    queryFn: () => getPdfsBySystem(systemId),
+    queryKey: libraryKey,
+    queryFn: () => getMediaFiles(systemId, "pdf"),
     enabled: !!systemId,
   });
 
   // Upload PDF mutation
   const uploadMutation = useMutation({
-    mutationFn: (file: File) => uploadPdf(file, systemId, file.name),
+    mutationFn: (file: File) => uploadMediaFile(file, systemId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["pdfs", systemId] });
+      queryClient.invalidateQueries({ queryKey: libraryKey });
       toast.success("PDF uploaded successfully");
     },
     onError: (error: Error) => {
@@ -139,9 +148,9 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
 
   // Delete PDF mutation
   const deleteMutation = useMutation({
-    mutationFn: deletePdf,
+    mutationFn: deleteMediaFile,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["pdfs", systemId] });
+      queryClient.invalidateQueries({ queryKey: libraryKey });
       toast.success("PDF deleted successfully");
     },
     onError: (error: Error) => {
@@ -153,24 +162,23 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
     const pdf = libraryPdfs.find((p) => p.id === pdfId);
     if (!pdf) return;
 
-    const newPdf = {
+    // Named after the PDF's title; file gives "View File" its address before the form is saved
+    const newPdf: SheetValue = {
       id: pdf.id,
-      name: pdf.alt || pdf.originalName,
-      fileId: pdf.filename,
+      name: pdf.title,
+      mediaId: pdf.id,
+      file: { id: pdf.id, title: pdf.title, url: pdf.url, fileSize: pdf.fileSize },
       orderby: selectedPdfs.length,
     };
 
-    const updated = [...selectedPdfs, newPdf];
-    setSelectedPdfs(updated);
-    onChange(updated);
+    save([...selectedPdfs, newPdf]);
   };
 
   const handleDeselect = (pdfId: string) => {
     const updated = selectedPdfs
       .filter((p) => sheetKey(p) !== pdfId)
       .map((p, index) => ({ ...p, orderby: index }));
-    setSelectedPdfs(updated);
-    onChange(updated);
+    save(updated);
   };
 
   const handleRemove = (identifier: string) => {
@@ -216,20 +224,14 @@ export const DownloadableFiles: React.FC<DownloadableFilesProps> = ({
         const reordered = arrayMove(selectedPdfs, oldIndex, newIndex).map(
           (pdf, index) => ({ ...pdf, orderby: index })
         );
-        setSelectedPdfs(reordered);
-        onChange(reordered);
+        save(reordered);
       }
     }
   };
 
-  // Map selected PDFs to their library IDs, matching by either id or fileId
+  // The library PDFs the sheets use (a sheet with only an old fileId matches none)
   const selectedPdfIds = selectedPdfs
-    .map((p) => {
-      // If PDF has an id, use it directly
-      if (p.id) return p.id;
-      // Otherwise, find the library PDF by matching fileId to filename
-      return libraryPdfs.find((lib) => lib.filename === p.fileId)?.id;
-    })
+    .map((p) => p.mediaId ?? p.id)
     .filter(Boolean) as string[];
 
   return (

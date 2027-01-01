@@ -17,9 +17,6 @@ const apiBase = (): string => {
 /** The address of an API path, e.g. apiUrl("/systems") */
 export const apiUrl = (path: string): string => `${apiBase()}${path}`;
 
-/** The address of a file the API server serves from its public folder, e.g. "img/media/a.png" */
-export const publicFileUrl = (path: string): string => `${new URL(apiBase()).origin}/public/${path}`;
-
 /**
  * A media library address as the API gives it: absolute with R2 storage, or
  * a path on the API server ("/public/media/...") with local storage

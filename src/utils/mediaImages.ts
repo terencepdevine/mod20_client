@@ -1,4 +1,4 @@
-import { GalleryImage, MediaImage } from "@mod20/types";
+import { DownloadableFileType, GalleryImage, ImageMediaType, MediaImage } from "@mod20/types";
 import { mediaUrl } from "../services/apiClient";
 
 /**
@@ -14,20 +14,27 @@ import { mediaUrl } from "../services/apiClient";
 
 export type MediaImageSize = keyof MediaImage["urls"];
 
+// An image as a response includes it, or as the admin media library lists it
+type AnyImage = MediaImage | ImageMediaType;
+
+// The original's size as displayed
+const originalSize = (image: AnyImage) => ("dimensions" in image ? image.dimensions : image);
+
 const BOXES = { thumbnail: 400, large: 1600 } as const;
 
 /** An image size's address */
-export const imageSrc = (image: MediaImage, size: MediaImageSize): string => mediaUrl(image.urls[size]);
+export const imageSrc = (image: AnyImage, size: MediaImageSize): string => mediaUrl(image.urls[size]);
 
 /**
  * An image size's width and height, for the img attributes, so the page
  * doesn't move while it loads. thumbnail and large fit their box without
  * being enlarged; hero is always 1920 x 530.
  */
-export const imageDimensions = (image: MediaImage, size: MediaImageSize): { width: number; height: number } => {
+export const imageDimensions = (image: AnyImage, size: MediaImageSize): { width: number; height: number } => {
   if (size === "hero") return { width: 1920, height: 530 };
-  const scale = Math.min(1, BOXES[size] / image.width, BOXES[size] / image.height);
-  return { width: Math.round(image.width * scale), height: Math.round(image.height * scale) };
+  const { width, height } = originalSize(image);
+  const scale = Math.min(1, BOXES[size] / width, BOXES[size] / height);
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
 };
 
 /**
@@ -44,3 +51,7 @@ export const galleryImages = (images: GalleryImage[] | undefined): MediaImage[] 
   [...(images ?? [])]
     .sort((a, b) => a.orderby - b.orderby)
     .flatMap((entry) => (entry.image ? [entry.image] : []));
+
+/** A character sheet's download: its media library file's address ("" until it has one) */
+export const getSheetUrl = (sheet: Pick<DownloadableFileType, "file">): string =>
+  sheet.file ? mediaUrl(sheet.file.url) : "";

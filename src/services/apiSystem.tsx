@@ -1,5 +1,4 @@
 import {
-  ImageType,
   RaceInput,
   RaceListSummary,
   RaceSortField,
@@ -74,16 +73,3 @@ export const updateRace = (systemSlug: string, sectionSlug: string, raceData: Pa
 export const deleteRace = (systemSlug: string, sectionSlug: string): Promise<void> =>
   deleteItem(`/systems/${systemSlug}/races/${sectionSlug}`, `Failed deleting race ${sectionSlug}`);
 
-// Media library: a system's images
-export const getImages = (systemId: string): Promise<ImageType[]> =>
-  getList(`/images?systemId=${encodeURIComponent(systemId)}`, "Failed getting the media library");
-
-export const getImage = (imageId: string): Promise<ImageType> => getItem(`/images/${imageId}`, `Failed getting image ${imageId}`);
-
-export const uploadImage = (formData: FormData): Promise<ImageType> => saveItem("POST", "/images", formData, "Failed uploading image");
-
-export const updateImage = (imageId: string, imageData: Partial<ImageType>): Promise<ImageType> =>
-  saveItem("PATCH", `/images/${imageId}`, imageData, "Failed updating image");
-
-// Refused while anything uses it: the message says what
-export const deleteImage = (imageId: string): Promise<void> => deleteItem(`/images/${imageId}`, "Failed deleting image");
